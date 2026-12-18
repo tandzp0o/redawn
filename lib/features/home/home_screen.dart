@@ -1,0 +1,621 @@
+import 'package:drift/drift.dart' hide Column;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:redawn/core/adapters/companion_display_adapter.dart';
+import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/empathy_engine_service.dart';
+import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
+import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
+
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _lovedCurrent = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Gentle greeting on first home mount if no bubble shown yet
+      final current = ref.read(inAppBubbleProvider).asData?.value;
+      if (current == null) {
+        ref.read(companionOrchestratorProvider).triggerCompanion(
+              triggerReason: 'tap_random',
+              explanation: 'Lời chào nhẹ khi mở trang Hôm nay',
+              expression: 'idle',
+              bypassGuardrails: true,
+              sendToOverlay: false,
+            );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.redawn;
+    final profileAsync = ref.watch(userProfileProvider);
+    final todosAsync = ref.watch(todosProvider);
+    final blocksAsync = ref.watch(routineBlocksProvider);
+    final petsAsync = ref.watch(petsProvider);
+    final bubble = ref.watch(inAppBubbleProvider).asData?.value;
+    final orchestrator = ref.read(companionOrchestratorProvider);
+
+    final profile = profileAsync.asData?.value;
+    final todos = todosAsync.asData?.value ?? const <Todo>[];
+    final blocks = blocksAsync.asData?.value ?? const <DailyRoutineBlock>[];
+    final pets = petsAsync.asData?.value ?? const <InstalledPet>[];
+
+    final activeBlock = EmpathyEngineService.findActiveBlock(
+      DateTime.now(),
+      blocks,
+    );
+
+    InstalledPet? activePet;
+    if (profile != null) {
+      for (final p in pets) {
+        if (p.id == profile.activePetId) {
+          activePet = p;
+          break;
+        }
+      }
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showAddTodoSheet(context),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Thêm việc'),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          children: [
+            _buildHeader(t, profile, activeBlock),
+            const SizedBox(height: 14),
+            _buildCompanionHero(
+              t,
+              profile,
+              activePet,
+              bubble,
+              orchestrator,
+            ),
+            const SizedBox(height: 14),
+            _buildMoodBar(t, orchestrator),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Text(
+                  'Việc cần làm',
+                  style: TextStyle(
+                    fontFamily: t.displayFontFamily,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: t.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: t.surfaceVariant,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    '${todos.where((e) => !e.isCompleted).length} việc',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (todos.isEmpty)
+              _buildEmptyTodos(t)
+            else
+              ...todos.map((todo) => _buildTodoCard(t, todo)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(
+    RedawnThemeTokens t,
+    UserProfile? profile,
+    DailyRoutineBlock? activeBlock,
+  ) {
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Chào buổi sáng'
+        : hour < 18
+            ? 'Buổi chiều dịu dàng'
+            : 'Buổi tối bình yên';
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$greeting, ${profile?.nickname ?? 'Bạn'}',
+                style: TextStyle(
+                  fontFamily: t.displayFontFamily,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: t.textPrimary,
+                ),
+              ),
+              if (activeBlock != null) ...[
+                const SizedBox(height: 4),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: t.secondary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    '${activeBlock.label} · ${_fmtMin(activeBlock.startMinute)}–${_fmtMin(activeBlock.endMinute)}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompanionHero(
+    RedawnThemeTokens t,
+    UserProfile? profile,
+    InstalledPet? pet,
+    CompanionBubblePayload? bubble,
+    CompanionOrchestrator orchestrator,
+  ) {
+    final fallbackText =
+        'Chạm vào ${profile?.companionPronoun ?? 'mình'} bất cứ lúc nào để trò chuyện nhé.';
+    final displayText =
+        (bubble != null && bubble.text.isNotEmpty) ? bubble.text : fallbackText;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: ComicSpeechBubble(
+                text: displayText,
+                backgroundColor: t.bubbleBackground,
+                borderColor: t.bubbleBorder,
+                textColor: t.bubbleText,
+                accentColor: t.primary,
+                borderWidth: t.bubbleBorderWidth,
+                fontFamily: t.bubbleFontFamily,
+                tailSide: BubbleTailSide.right,
+                maxWidth: 260,
+                microActionLabel: bubble?.microActionLabel,
+                isLoved: _lovedCurrent,
+                onLove: bubble != null && bubble.interactionId > 0
+                    ? () {
+                        setState(() => _lovedCurrent = true);
+                        ref.read(companionDisplayProvider).emitInAppAction(
+                              CompanionUserAction(
+                                action: 'loved',
+                                interactionId: bubble.interactionId,
+                              ),
+                            );
+                      }
+                    : null,
+                onMicroAction: bubble?.microActionType != null
+                    ? () {
+                        ref.read(companionDisplayProvider).emitInAppAction(
+                              CompanionUserAction(
+                                action: 'micro_action',
+                                interactionId: bubble!.interactionId,
+                                microActionType: bubble.microActionType,
+                              ),
+                            );
+                      }
+                    : null,
+              ),
+            ),
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: () {
+                setState(() => _lovedCurrent = false);
+                orchestrator.triggerCompanion(
+                  triggerReason: 'tap_random',
+                  explanation: 'Bạn vừa chạm vào nhân vật trên trang Hôm nay',
+                  expression: 'happy',
+                  bypassGuardrails: true,
+                  sendToOverlay: false,
+                );
+              },
+              child: FutureBuilder<String>(
+                future: orchestrator.resolvePetImagePath(
+                  petRow: pet,
+                  expression: 'idle',
+                ),
+                builder: (context, snap) {
+                  return PetCharacterView(
+                    imagePath: bubble?.petImagePath ??
+                        snap.data ??
+                        'assets/pets/gentle_female/idle.png',
+                    isCustomFile: pet?.isCustom ?? false,
+                    size: 98,
+                    isSpeaking: bubble != null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoodBar(
+    RedawnThemeTokens t,
+    CompanionOrchestrator orchestrator,
+  ) {
+    final moods = [
+      ('low_battery', '🪫', 'Cạn pin'),
+      ('overwhelmed', '🌀', 'Hơi rối'),
+      ('calm', '☁️', 'Bình thường'),
+      ('energized', '☀️', 'Ổn áp'),
+    ];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hôm nay tâm trạng thế nào?',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: t.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: moods.map((m) {
+                return Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() => _lovedCurrent = false);
+                      orchestrator.handleMoodCheckin(m.$1);
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: t.surfaceVariant.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(m.$2, style: const TextStyle(fontSize: 20)),
+                          const SizedBox(height: 4),
+                          Text(
+                            m.$3,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: t.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyTodos(RedawnThemeTokens t) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Icon(
+              Icons.spa_outlined,
+              size: 40,
+              color: t.secondary,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Danh sách hôm nay đang trống',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Thêm 1–3 đầu việc quan trọng để ReDawn nhắc nhẹ và đọc cùng bạn vào buổi sáng.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: t.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTodoCard(RedawnThemeTokens t, Todo todo) {
+    final db = ref.read(appDatabaseProvider);
+    final orchestrator = ref.read(companionOrchestratorProvider);
+
+    final effortLabel = switch (todo.effortTag) {
+      'heavy' => 'Nặng',
+      'light' => 'Nhẹ',
+      _ => 'Vừa',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            children: [
+              Checkbox(
+                value: todo.isCompleted,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                onChanged: (val) async {
+                  final done = val ?? false;
+                  await (db.update(db.todos)
+                        ..where((row) => row.id.equals(todo.id)))
+                      .write(
+                    TodosCompanion(
+                      isCompleted: Value(done),
+                      completedAt: Value(done ? DateTime.now() : null),
+                    ),
+                  );
+                  if (done) {
+                    await orchestrator.onTodoCompleted(todo);
+                  }
+                },
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      todo.title,
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        decoration: todo.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: todo.isCompleted
+                            ? t.textSecondary
+                            : t.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        _smallBadge(
+                          t,
+                          effortLabel,
+                          todo.effortTag == 'heavy'
+                              ? t.primary.withValues(alpha: 0.16)
+                              : t.surfaceVariant,
+                        ),
+                        if (todo.rescheduleCount > 0)
+                          _smallBadge(
+                            t,
+                            'Đã dời ${todo.rescheduleCount}x',
+                            t.secondary.withValues(alpha: 0.18),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (!todo.isCompleted)
+                IconButton(
+                  tooltip: 'Dời sang ngày mai',
+                  icon: Icon(
+                    Icons.event_repeat_rounded,
+                    size: 20,
+                    color: t.textSecondary,
+                  ),
+                  onPressed: () async {
+                    final tomorrow =
+                        DateTime.now().add(const Duration(days: 1));
+                    await (db.update(db.todos)
+                          ..where((row) => row.id.equals(todo.id)))
+                        .write(
+                      TodosCompanion(
+                        dueDate: Value(tomorrow),
+                        rescheduleCount: Value(todo.rescheduleCount + 1),
+                      ),
+                    );
+                    await orchestrator.onTodoRescheduled(todo);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã dời công việc sang ngày mai'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              IconButton(
+                tooltip: 'Xóa',
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: t.textSecondary.withValues(alpha: 0.7),
+                ),
+                onPressed: () async {
+                  await (db.delete(db.todos)
+                        ..where((row) => row.id.equals(todo.id)))
+                      .go();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _smallBadge(RedawnThemeTokens t, String text, Color bg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: t.textPrimary,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAddTodoSheet(BuildContext context) async {
+    final titleCtrl = TextEditingController();
+    var effort = 'normal';
+    var priority = 2;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Thêm việc cần làm',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: titleCtrl,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Tên công việc...',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Mức độ nặng nhẹ',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Nhẹ'),
+                        selected: effort == 'light',
+                        onSelected: (_) => setSheetState(() => effort = 'light'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Vừa'),
+                        selected: effort == 'normal',
+                        onSelected: (_) =>
+                            setSheetState(() => effort = 'normal'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Nặng'),
+                        selected: effort == 'heavy',
+                        onSelected: (_) => setSheetState(() {
+                          effort = 'heavy';
+                          priority = 3;
+                        }),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () async {
+                        final title = titleCtrl.text.trim();
+                        if (title.isEmpty) return;
+                        final db = ref.read(appDatabaseProvider);
+                        await db.into(db.todos).insert(
+                              TodosCompanion.insert(
+                                title: title,
+                                dueDate: Value(DateTime.now()),
+                                priority: Value(priority),
+                                effortTag: Value(effort),
+                              ),
+                            );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        await ref
+                            .read(companionOrchestratorProvider)
+                            .onTodoAddedOrEdited();
+                      },
+                      child: const Text('Lưu công việc'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _fmtMin(int totalMin) {
+    final h = (totalMin ~/ 60).toString().padLeft(2, '0');
+    final m = (totalMin % 60).toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+}

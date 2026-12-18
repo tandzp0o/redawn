@@ -1,0 +1,385 @@
+import 'dart:io';
+import 'package:drift/drift.dart' hide Column;
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/test_lab/test_lab_section.dart';
+import 'package:redawn/features/theme_studio/custom_theme_editor_screen.dart';
+import 'package:share_plus/share_plus.dart';
+
+class ThemeStudioScreen extends ConsumerWidget {
+  const ThemeStudioScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.redawn;
+    final profile = ref.watch(userProfileProvider).asData?.value;
+    final themes = ref.watch(themesProvider).asData?.value ?? const [];
+    final activeTheme = ref.watch(activeThemeConfigProvider);
+
+    if (profile == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final db = ref.read(appDatabaseProvider);
+    final display = ref.read(companionDisplayProvider);
+    final orchestrator = ref.read(companionOrchestratorProvider);
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          children: [
+            Text(
+              'Giao diện & Cài đặt',
+              style: TextStyle(
+                fontFamily: t.displayFontFamily,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                const Text(
+                  'Mẫu Theme Cozy',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            CustomThemeEditorScreen(baseTheme: activeTheme),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.palette_outlined, size: 18),
+                  label: const Text('Tạo Theme riêng'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 108,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: themes.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, idx) {
+                  final row = themes[idx];
+                  final cfg = RedawnThemeConfig.fromJsonString(row.configJson);
+                  final selected = profile.activeThemeId == row.id;
+                  final bg = parseHexColor(cfg.background);
+                  final pri = parseHexColor(cfg.primary);
+                  final txt = parseHexColor(cfg.textPrimary);
+
+                  return InkWell(
+                    onTap: () async {
+                      await db.updateProfile(
+                        UserProfilesCompanion(activeThemeId: Value(row.id)),
+                      );
+                      await orchestrator.syncIdleOverlay();
+                    },
+                    borderRadius: BorderRadius.circular(t.cardRadius),
+                    child: Container(
+                      width: 122,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(t.cardRadius),
+                        border: Border.all(
+                          color: selected
+                              ? pri
+                              : t.textSecondary.withValues(alpha: 0.25),
+                          width: selected ? 2.5 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(radius: 10, backgroundColor: pri),
+                              const Spacer(),
+                              if (selected)
+                                Icon(Icons.check_circle, color: pri, size: 18),
+                            ],
+                          ),
+                          const Spacer(),
+                          Text(
+                            cfg.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: txt,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pet Overlay & Bong bóng Truyện tranh',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Bật Pet nổi trên màn hình khác'),
+                      subtitle: const Text(
+                        'Nhỏ gọn bám mép màn hình, bung thoại truyện tranh khi có tin nhắn',
+                      ),
+                      value: profile.overlayEnabled,
+                      onChanged: (v) async {
+                        if (v && !await display.hasOverlayPermission()) {
+                          final ok = await display.requestOverlayPermission();
+                          if (!ok) return;
+                        }
+                        await db.updateProfile(
+                          UserProfilesCompanion(overlayEnabled: Value(v)),
+                        );
+                        await orchestrator.syncIdleOverlay();
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Text('Cạnh bám:'),
+                        const SizedBox(width: 12),
+                        SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment(value: 'left', label: Text('Trái')),
+                            ButtonSegment(value: 'right', label: Text('Phải')),
+                          ],
+                          selected: {profile.overlayEdgeSide},
+                          onSelectionChanged: (s) async {
+                            await db.updateProfile(
+                              UserProfilesCompanion(
+                                overlayEdgeSide: Value(s.first),
+                              ),
+                            );
+                            await orchestrator.syncIdleOverlay();
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Kích thước Pet: ${(profile.overlaySize * 100).round()}%',
+                    ),
+                    Slider(
+                      value: profile.overlaySize,
+                      min: 0.8,
+                      max: 1.3,
+                      onChanged: (v) => db.updateProfile(
+                        UserProfilesCompanion(overlaySize: Value(v)),
+                      ),
+                      onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
+                    ),
+                    Text(
+                      'Độ mờ khi nghỉ: ${(profile.overlayOpacity * 100).round()}%',
+                    ),
+                    Slider(
+                      value: profile.overlayOpacity,
+                      min: 0.45,
+                      max: 1.0,
+                      onChanged: (v) => db.updateProfile(
+                        UserProfilesCompanion(overlayOpacity: Value(v)),
+                      ),
+                      onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Chế độ Âm thanh & Hiển thị',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(
+                          value: 'text_only',
+                          label: Text('Chỉ chữ'),
+                        ),
+                        ButtonSegment(
+                          value: 'sound_only',
+                          label: Text('Chỉ tiếng'),
+                        ),
+                        ButtonSegment(
+                          value: 'both',
+                          label: Text('Cả hai'),
+                        ),
+                      ],
+                      selected: {profile.outputMode},
+                      onSelectionChanged: (s) {
+                        db.updateProfile(
+                          UserProfilesCompanion(outputMode: Value(s.first)),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Chế độ Yên tĩnh hoàn toàn'),
+                      subtitle: const Text(
+                        'Pet không tự bật tin nhắn chủ động, chỉ nói khi bạn chạm vào',
+                      ),
+                      value: profile.quietModeEnabled,
+                      onChanged: (v) => db.updateProfile(
+                        UserProfilesCompanion(quietModeEnabled: Value(v)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            const TestLabSection(),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Sao lưu Cục bộ & Quyền riêng tư (0 Telemetry)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Toàn bộ dữ liệu nằm hoàn toàn trên máy bạn. ReDawn không gửi bất kỳ dữ liệu nào ra ngoài.',
+                      style: TextStyle(fontSize: 12.5, color: t.textSecondary),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _exportBackup(context, db),
+                          icon: const Icon(Icons.upload_file_outlined, size: 18),
+                          label: const Text('Xuất file sao lưu'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _importBackup(context, db),
+                          icon:
+                              const Icon(Icons.download_for_offline_outlined, size: 18),
+                          label: const Text('Khôi phục backup'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFD16666),
+                          ),
+                          onPressed: () => _confirmWipe(context, db, display),
+                          icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                          label: const Text('Xóa sạch dữ liệu'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportBackup(BuildContext context, AppDatabase db) async {
+    final json = await db.exportBackupJson();
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/redawn_backup.json');
+    await file.writeAsString(json);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        subject: 'ReDawn Local Backup',
+      ),
+    );
+  }
+
+  Future<void> _importBackup(BuildContext context, AppDatabase db) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    if (files.isEmpty || files.first.path == null) return;
+    final raw = await File(files.first.path!).readAsString();
+    await db.importBackupJson(raw);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã khôi phục dữ liệu thành công')),
+      );
+    }
+  }
+
+  Future<void> _confirmWipe(
+    BuildContext context,
+    AppDatabase db,
+    dynamic display,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa toàn bộ dữ liệu?'),
+        content: const Text(
+          'Tất cả To-do, báo thức, lịch trình và theme tự tạo trên máy sẽ bị xóa về trạng thái ban đầu.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xóa sạch'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await display.stopOverlay();
+      await db.wipeAllUserData();
+    }
+  }
+}
