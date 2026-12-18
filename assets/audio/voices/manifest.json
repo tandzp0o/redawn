@@ -1,0 +1,892 @@
+{
+  "engine": "VieNeu-TTS-v3-Turbo (Apache-2.0)",
+  "generatedAt": "2026-12-19",
+  "personas": {
+    "gentle_female": {
+      "voiceName": "Ngọc Huyền",
+      "accent": "Nữ · Bắc · Tự nhiên ấm áp"
+    },
+    "cheerful_female": {
+      "voiceName": "Trúc Ly",
+      "accent": "Nữ · Bắc · Tươi sáng hoạt bát"
+    },
+    "attentive_butler": {
+      "voiceName": "Thiện Minh",
+      "accent": "Nam · Bắc · Điềm đạm lịch thiệp"
+    },
+    "cold_ceo_male": {
+      "voiceName": "Đức Trí",
+      "accent": "Nam · Nam · Trầm sâu khí chất"
+    },
+    "mochi_cat": {
+      "voiceName": "Mỹ Duyên",
+      "accent": "Nữ · Nam · Dễ thương tinh nghịch"
+    }
+  },
+  "clips": [
+    {
+      "personaId": "gentle_female",
+      "trigger": "morning_greeting",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "chào buổi sáng cậu hôm nay cứ đi từng bước nhẹ nhàng thôi nhé có mình ở bên rồi",
+      "asset": "assets/audio/voices/gentle_female/morning_greeting_default_0.m4a",
+      "durationMs": 4320
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "morning_greeting",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "sáng an lành nha cậu mình đã mở sẵn rèm nắng cho cậu bắt đầu ngày mới rồi nè",
+      "asset": "assets/audio/voices/gentle_female/morning_greeting_default_1.m4a",
+      "durationMs": 4320
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "closing",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "cứ từng bước một thôi mình luôn ở đây lắng nghe cậu",
+      "asset": "assets/audio/voices/gentle_female/closing_default_0.m4a",
+      "durationMs": 2880
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "closing",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "chúc cậu một ngày thật êm ái và bình yên nhé",
+      "asset": "assets/audio/voices/gentle_female/closing_default_1.m4a",
+      "durationMs": 2480
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "tap_random",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "hít thở sâu một nhịp nào cậu mọi chuyện rồi sẽ ổn thôi",
+      "asset": "assets/audio/voices/gentle_female/tap_random_default_0.m4a",
+      "durationMs": 3040
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "tap_random",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "cậu uống một ngụm nước ấm chưa đừng để bản thân quá sức nhé",
+      "asset": "assets/audio/voices/gentle_female/tap_random_default_1.m4a",
+      "durationMs": 3280
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "morning_snooze_drift",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "hôm nay có vẻ hơi thiếu ngủ đúng không cậu chọn 1 việc nhẹ nhất làm trước thôi nhé",
+      "asset": "assets/audio/voices/gentle_female/morning_snooze_drift_default_0.m4a",
+      "durationMs": 4320
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "morning_snooze_drift",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "dậy chậm một chút cũng không sao đâu cậu ưu tiên giữ sức đã nè",
+      "asset": "assets/audio/voices/gentle_female/morning_snooze_drift_default_1.m4a",
+      "durationMs": 3520
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "late_night_overtime",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "đã quá giờ ngủ rồi đó cậu tạm gác lại để giữ sức cho ngày mai nhé",
+      "asset": "assets/audio/voices/gentle_female/late_night_overtime_default_0.m4a",
+      "durationMs": 3840
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "late_night_overtime",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "khuya rồi cậu ơi phần còn lại để sáng mai mình phụ nhắc cho",
+      "asset": "assets/audio/voices/gentle_female/late_night_overtime_default_1.m4a",
+      "durationMs": 3360
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "task_reschedule_pileup",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "hình như mấy việc này hơi nặng đúng không cậu mình chia nhỏ hoặc dời bớt sang mai cho nhẹ đầu nhé",
+      "asset": "assets/audio/voices/gentle_female/task_reschedule_pileup_default_0.m4a",
+      "durationMs": 4640
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "completion_drop",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "những ngày chậm lại cũng là bình thường mà cậu hôm nay thử làm 1 việc nhỏ 5 phút thôi nhé",
+      "asset": "assets/audio/voices/gentle_female/completion_drop_default_0.m4a",
+      "durationMs": 4800
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "comeback_after_absence",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "mừng cậu quay lại không sao hết hôm nay chỉ cần làm 1 việc nhỏ thôi là đủ rồi",
+      "asset": "assets/audio/voices/gentle_female/comeback_after_absence_default_0.m4a",
+      "durationMs": 4400
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "heavy_task_completed",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "giỏi lắm cậu việc khó nhất xong rồi uống ngụm nước nghỉ ngơi chút nhé",
+      "asset": "assets/audio/voices/gentle_female/heavy_task_completed_default_0.m4a",
+      "durationMs": 3920
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "end_of_workday_decompress",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "gần hết giờ làm rồi đó cậu khép lại công việc để dành thời gian cho bản thân nha",
+      "asset": "assets/audio/voices/gentle_female/end_of_workday_decompress_default_0.m4a",
+      "durationMs": 4480
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "afternoon_slump_boost",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "giờ này dễ buồn ngủ lắm nè đứng dậy vươn vai một chút nhé cậu",
+      "asset": "assets/audio/voices/gentle_female/afternoon_slump_boost_default_0.m4a",
+      "durationMs": 3600
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "manual_mood_low",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "hôm nay pin hơi cạn rồi à cậu không sao đâu cho phép mình làm chậm lại nhé",
+      "asset": "assets/audio/voices/gentle_female/manual_mood_low_default_0.m4a",
+      "durationMs": 4240
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "đừng nhìn cả núi việc một lúc nhé cậu mình chỉ làm đúng 1 việc nhỏ ngay trước mắt thôi",
+      "asset": "assets/audio/voices/gentle_female/manual_mood_overwhelmed_default_0.m4a",
+      "durationMs": 4400
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "manual_mood_energized",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "thấy cậu tràn đầy năng lượng là mình vui lắm luôn tiến lên nhẹ nhàng nhé",
+      "asset": "assets/audio/voices/gentle_female/manual_mood_energized_default_0.m4a",
+      "durationMs": 3760
+    },
+    {
+      "personaId": "gentle_female",
+      "trigger": "focus_done",
+      "variant": "default",
+      "voiceName": "Ngọc Huyền",
+      "matchKey": "hết giờ tập trung rồi nè cậu đứng dậy vươn vai uống ngụm nước nghỉ 5 phút nhé",
+      "asset": "assets/audio/voices/gentle_female/focus_done_default_0.m4a",
+      "durationMs": 4320
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "morning_greeting",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "dậy thôi cậu ơi nắng lên rồi hôm nay tụi mình xử gọn hết nhé",
+      "asset": "assets/audio/voices/cheerful_female/morning_greeting_default_0.m4a",
+      "durationMs": 3200
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "closing",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "chiến hết mình nha cậu có tớ làm cổ động viên vip phía sau nè",
+      "asset": "assets/audio/voices/cheerful_female/closing_default_0.m4a",
+      "durationMs": 3440
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "tap_random",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "này cậu đừng ngồi lì nữa vươn vai một cái cho tỉnh nào",
+      "asset": "assets/audio/voices/cheerful_female/tap_random_default_0.m4a",
+      "durationMs": 2880
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "tap_random",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "cố lên xíu nữa thôi cậu ơi xong việc lát tự thưởng trà sữa nha",
+      "asset": "assets/audio/voices/cheerful_female/tap_random_default_1.m4a",
+      "durationMs": 3520
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "morning_snooze_drift",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "bấm hoãn hơi nhiều rồi nha cậu bật dậy vươn vai cái là tỉnh liền nè",
+      "asset": "assets/audio/voices/cheerful_female/morning_snooze_drift_default_0.m4a",
+      "durationMs": 3360
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "late_night_overtime",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "êy giờ này còn cày gì nữa đó cậu đi ngủ mau không mai lại gật gù bây giờ",
+      "asset": "assets/audio/voices/cheerful_female/late_night_overtime_default_0.m4a",
+      "durationMs": 3840
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "task_reschedule_pileup",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "dời lịch hoài là bị dồn cục đó nha cậu chọn 1 cái dễ nhất xử luôn cho sướng tay đi",
+      "asset": "assets/audio/voices/cheerful_female/task_reschedule_pileup_default_0.m4a",
+      "durationMs": 4400
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "completion_drop",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "không sao đâu nè cậu ai cũng có hôm tụt mood hết á làm 1 việc tí xíu lấy đà lại nào",
+      "asset": "assets/audio/voices/cheerful_female/completion_drop_default_0.m4a",
+      "durationMs": 4560
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "comeback_after_absence",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "lâu lắm mới thấy mặt nha cậu không cần bù hết đâu khởi động nhẹ nhàng thôi",
+      "asset": "assets/audio/voices/cheerful_female/comeback_after_absence_default_0.m4a",
+      "durationMs": 3840
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "heavy_task_completed",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "đỉnh quá trời ơi cậu xong ca khó rồi tự thưởng một chút gì ngon đi nha",
+      "asset": "assets/audio/voices/cheerful_female/heavy_task_completed_default_0.m4a",
+      "durationMs": 3520
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "end_of_workday_decompress",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "chuông tan làm reo trong lòng rồi đó đóng sổ lại và đi xả hơi thôi cậu",
+      "asset": "assets/audio/voices/cheerful_female/end_of_workday_decompress_default_0.m4a",
+      "durationMs": 3520
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "afternoon_slump_boost",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "tới giờ tụt pin buổi chiều rồi phải không cậu làm ngụm nước mát cái đi",
+      "asset": "assets/audio/voices/cheerful_female/afternoon_slump_boost_default_0.m4a",
+      "durationMs": 3440
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "manual_mood_low",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "ôi cạn pin rồi hả tớ gửi cậu một cái ôm nạp điện nè nghỉ xíu đi nha",
+      "asset": "assets/audio/voices/cheerful_female/manual_mood_low_default_0.m4a",
+      "durationMs": 3840
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "khoan khoan cậu hít vào thở ra đưa tớ giữ bớt việc cho làm đúng 1 cái thôi",
+      "asset": "assets/audio/voices/cheerful_female/manual_mood_overwhelmed_default_0.m4a",
+      "durationMs": 3920
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "manual_mood_energized",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "năng lượng đỉnh cao thế này thì hôm nay bất khả chiến bại rồi cậu ơi",
+      "asset": "assets/audio/voices/cheerful_female/manual_mood_energized_default_0.m4a",
+      "durationMs": 3120
+    },
+    {
+      "personaId": "cheerful_female",
+      "trigger": "focus_done",
+      "variant": "default",
+      "voiceName": "Trúc Ly",
+      "matchKey": "ding dong hết phiên tập trung rồi cậu ơi nghỉ mắt 5 phút nào",
+      "asset": "assets/audio/voices/cheerful_female/focus_done_default_0.m4a",
+      "durationMs": 3120
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "morning_greeting",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "chào buổi sáng cậu chủ chúc cậu chủ một ngày mới thật thuận lợi và thanh thản ạ",
+      "asset": "assets/audio/voices/attentive_butler/morning_greeting_cau_chu_1.m4a",
+      "durationMs": 4000
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "closing",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "tôi luôn túc trực bất cứ khi nào cậu chủ cần phân phó ạ",
+      "asset": "assets/audio/voices/attentive_butler/closing_cau_chu_0.m4a",
+      "durationMs": 2960
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "tap_random",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cậu chủ xin phép nhắc nhẹ cậu chủ nghỉ mắt ít phút và dùng chút nước ấm để giữ sự minh mẫn ạ",
+      "asset": "assets/audio/voices/attentive_butler/tap_random_cau_chu_1.m4a",
+      "durationMs": 5680
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "tap_random",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "mọi việc vẫn đang trong tầm kiểm soát của tôi mời cậu chủ cứ thong thả giải quyết từng đầu việc ạ",
+      "asset": "assets/audio/voices/attentive_butler/tap_random_cau_chu_2.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "morning_snooze_drift",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "có vẻ cậu chủ chưa thật sự đủ giấc tôi xin phép gợi ý dời bớt việc phụ sang buổi chiều ạ",
+      "asset": "assets/audio/voices/attentive_butler/morning_snooze_drift_cau_chu_0.m4a",
+      "durationMs": 4800
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "late_night_overtime",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cậu chủ đã quá giờ nghỉ ngơi theo lịch rồi ạ tôi xin phép thu dọn bàn làm việc và dời phần còn lại sang ngày mai",
+      "asset": "assets/audio/voices/attentive_butler/late_night_overtime_cau_chu_0.m4a",
+      "durationMs": 6000
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "task_reschedule_pileup",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cậu chủ một số đầu việc đang bị hoãn nhiều lần xin phép cậu chủ cân nhắc chia nhỏ để bớt áp lực ạ",
+      "asset": "assets/audio/voices/attentive_butler/task_reschedule_pileup_cau_chu_0.m4a",
+      "durationMs": 5440
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "completion_drop",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "nhịp độ đôi khi chậm lại là điều tự nhiên xin mời cậu chủ khởi đầu từ một việc thật nhẹ nhàng hôm nay ạ",
+      "asset": "assets/audio/voices/attentive_butler/completion_drop_cau_chu_0.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "comeback_after_absence",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "chào mừng cậu chủ trở lại mọi thứ trong phủ đã được tôi giữ gọn gàng mình bắt đầu từ tốn thôi ạ",
+      "asset": "assets/audio/voices/attentive_butler/comeback_after_absence_cau_chu_0.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "heavy_task_completed",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "xin chúc mừng cậu chủ hạng mục trọng yếu nhất đã hoàn tất mỹ mãn mời cậu chủ nghỉ giải lao đôi chút ạ",
+      "asset": "assets/audio/voices/attentive_butler/heavy_task_completed_cau_chu_0.m4a",
+      "durationMs": 5520
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "end_of_workday_decompress",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "đã đến giờ kết thúc công việc kính mong cậu chủ tạm gác âu lo sang một bên để tận hưởng buổi tối ạ",
+      "asset": "assets/audio/voices/attentive_butler/end_of_workday_decompress_cau_chu_0.m4a",
+      "durationMs": 5760
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "afternoon_slump_boost",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cậu chủ đã sang khung giờ dễ mỏi buổi chiều mời cậu chủ dùng chút trà ấm để lấy lại tinh thần ạ",
+      "asset": "assets/audio/voices/attentive_butler/afternoon_slump_boost_cau_chu_0.m4a",
+      "durationMs": 5440
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_low",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "tôi đã rõ ạ hôm nay xin cậu chủ ưu tiên nghỉ ngơi mọi việc nhẹ để tôi dời sang ngày mai",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_low_cau_chu_0.m4a",
+      "durationMs": 5280
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "xin cậu chủ chớ bận tâm quá nhiều việc cùng lúc hãy giao bớt cho tôi cậu chủ chỉ cần xử lý 1 việc ưu tiên thôi ạ",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_overwhelmed_cau_chu_0.m4a",
+      "durationMs": 6000
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_energized",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thật vinh hạnh khi thấy cậu chủ đang có phong độ tuyệt vời chúc cậu chủ một ngày làm việc hanh thông ạ",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_energized_cau_chu_0.m4a",
+      "durationMs": 5040
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "focus_done",
+      "variant": "cau_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cậu chủ phiên tập trung đã khép lại đúng giờ kính mời cậu chủ đứng dậy thư giãn ít phút ạ",
+      "asset": "assets/audio/voices/attentive_butler/focus_done_cau_chu_0.m4a",
+      "durationMs": 5040
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "morning_greeting",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "chào buổi sáng cô chủ chúc cô chủ một ngày mới thật thuận lợi và thanh thản ạ",
+      "asset": "assets/audio/voices/attentive_butler/morning_greeting_co_chu_1.m4a",
+      "durationMs": 4080
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "closing",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "tôi luôn túc trực bất cứ khi nào cô chủ cần phân phó ạ",
+      "asset": "assets/audio/voices/attentive_butler/closing_co_chu_0.m4a",
+      "durationMs": 3280
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "tap_random",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cô chủ xin phép nhắc nhẹ cô chủ nghỉ mắt ít phút và dùng chút nước ấm để giữ sự minh mẫn ạ",
+      "asset": "assets/audio/voices/attentive_butler/tap_random_co_chu_1.m4a",
+      "durationMs": 5600
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "tap_random",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "mọi việc vẫn đang trong tầm kiểm soát của tôi mời cô chủ cứ thong thả giải quyết từng đầu việc ạ",
+      "asset": "assets/audio/voices/attentive_butler/tap_random_co_chu_2.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "morning_snooze_drift",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "có vẻ cô chủ chưa thật sự đủ giấc tôi xin phép gợi ý dời bớt việc phụ sang buổi chiều ạ",
+      "asset": "assets/audio/voices/attentive_butler/morning_snooze_drift_co_chu_0.m4a",
+      "durationMs": 4880
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "late_night_overtime",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cô chủ đã quá giờ nghỉ ngơi theo lịch rồi ạ tôi xin phép thu dọn bàn làm việc và dời phần còn lại sang ngày mai",
+      "asset": "assets/audio/voices/attentive_butler/late_night_overtime_co_chu_0.m4a",
+      "durationMs": 5920
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "heavy_task_completed",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "xin chúc mừng cô chủ hạng mục trọng yếu nhất đã hoàn tất mỹ mãn mời cô chủ nghỉ giải lao đôi chút ạ",
+      "asset": "assets/audio/voices/attentive_butler/heavy_task_completed_co_chu_0.m4a",
+      "durationMs": 5760
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_low",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "tôi đã rõ ạ hôm nay xin cô chủ ưu tiên nghỉ ngơi mọi việc nhẹ để tôi dời sang ngày mai",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_low_co_chu_0.m4a",
+      "durationMs": 4960
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "xin cô chủ chớ bận tâm quá nhiều việc cùng lúc hãy giao bớt cho tôi cô chủ chỉ cần xử lý 1 việc ưu tiên thôi ạ",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_overwhelmed_co_chu_0.m4a",
+      "durationMs": 6240
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "manual_mood_energized",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thật vinh hạnh khi thấy cô chủ đang có phong độ tuyệt vời chúc cô chủ một ngày làm việc hanh thông ạ",
+      "asset": "assets/audio/voices/attentive_butler/manual_mood_energized_co_chu_0.m4a",
+      "durationMs": 5040
+    },
+    {
+      "personaId": "attentive_butler",
+      "trigger": "focus_done",
+      "variant": "co_chu",
+      "voiceName": "Thiện Minh",
+      "matchKey": "thưa cô chủ phiên tập trung đã khép lại đúng giờ kính mời cô chủ đứng dậy thư giãn ít phút ạ",
+      "asset": "assets/audio/voices/attentive_butler/focus_done_co_chu_0.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "morning_greeting",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "chào em cà phê anh để sẵn trên bàn rồi xem qua lịch hôm nay rồi bắt đầu đi",
+      "asset": "assets/audio/voices/cold_ceo_male/morning_greeting_anh_em_1.m4a",
+      "durationMs": 6400
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "closing",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "đừng cố quá sức có chuyện gì cứ nói thẳng với anh anh giải quyết cho",
+      "asset": "assets/audio/voices/cold_ceo_male/closing_anh_em_0.m4a",
+      "durationMs": 5680
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "tap_random",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "đừng im ỉm tự chịu một mình mệt thì nói một tiếng với anh",
+      "asset": "assets/audio/voices/cold_ceo_male/tap_random_anh_em_1.m4a",
+      "durationMs": 4400
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "tap_random",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "làm việc hiệu quả không nằm ở việc cắm đầu vào màn hình ngẩng lên thở một hơi đi em",
+      "asset": "assets/audio/voices/cold_ceo_male/tap_random_anh_em_2.m4a",
+      "durationMs": 6880
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "morning_snooze_drift",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "ngủ cố thêm cũng chỉ mệt hơn thôi dậy đi hôm nay chỉ cần xong đúng việc chính phần còn lại anh lo",
+      "asset": "assets/audio/voices/cold_ceo_male/morning_snooze_drift_anh_em_0.m4a",
+      "durationMs": 9120
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "late_night_overtime",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "chào em khuya rồi đấy tắt máy ngay anh không cần một người thức trắng đêm rồi gục vào sáng mai",
+      "asset": "assets/audio/voices/cold_ceo_male/late_night_overtime_anh_em_0.m4a",
+      "durationMs": 6960
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "late_night_overtime",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "sức khỏe của em không phải để tiêu xài kiểu đó ngủ đi lệnh của anh đấy",
+      "asset": "assets/audio/voices/cold_ceo_male/late_night_overtime_anh_em_1.m4a",
+      "durationMs": 5840
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "task_reschedule_pileup",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "cứ dời mãi thế không phải phong cách của chúng ta để anh gạt mấy việc lặt vặt sang mai em giữ đúng 1 việc trọng tâm thôi",
+      "asset": "assets/audio/voices/cold_ceo_male/task_reschedule_pileup_anh_em_0.m4a",
+      "durationMs": 8720
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "completion_drop",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "phong độ có lúc chùng xuống là chuyện bình thường hôm nay làm xong 1 việc nhỏ cho anh xem thế là đủ",
+      "asset": "assets/audio/voices/cold_ceo_male/completion_drop_anh_em_0.m4a",
+      "durationMs": 7520
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "comeback_after_absence",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "cuối cùng em cũng chịu xuất hiện rồi à đừng tự trách mình nữa lại đây bắt đầu từ việc nhẹ nhất",
+      "asset": "assets/audio/voices/cold_ceo_male/comeback_after_absence_anh_em_0.m4a",
+      "durationMs": 7200
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "heavy_task_completed",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "không tệ xem ra người của anh cũng có bản lĩnh đấy nghỉ tay 5 phút đi lát anh thưởng",
+      "asset": "assets/audio/voices/cold_ceo_male/heavy_task_completed_anh_em_0.m4a",
+      "durationMs": 6880
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "end_of_workday_decompress",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "hết giờ rồi còn ôm việc làm gì đóng lại và đi ăn tối đàng hoàng đi em",
+      "asset": "assets/audio/voices/cold_ceo_male/end_of_workday_decompress_anh_em_0.m4a",
+      "durationMs": 6400
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "afternoon_slump_boost",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "trông em sắp gục tới nơi rồi đấy đứng dậy đi lại 3 phút ngay đừng để anh phải nhắc lần hai",
+      "asset": "assets/audio/voices/cold_ceo_male/afternoon_slump_boost_anh_em_0.m4a",
+      "durationMs": 6800
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "manual_mood_low",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "kiệt sức rồi thì dừng lại không ai bắt em phải gồng cả ngày đâu việc nhẹ để anh gạt hết sang mai em chỉ cần nghỉ ngơi thôi",
+      "asset": "assets/audio/voices/cold_ceo_male/manual_mood_low_anh_em_0.m4a",
+      "durationMs": 9280
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "rối thì dừng lại 30 giây nhìn anh này chọn đúng 1 việc quan trọng nhất mọi thứ còn lại bỏ qua một bên đi",
+      "asset": "assets/audio/voices/cold_ceo_male/manual_mood_overwhelmed_anh_em_0.m4a",
+      "durationMs": 8480
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "manual_mood_energized",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "khí thế này mới đáng khen chứ giữ nguyên phong độ đấy nhé em",
+      "asset": "assets/audio/voices/cold_ceo_male/manual_mood_energized_anh_em_0.m4a",
+      "durationMs": 4800
+    },
+    {
+      "personaId": "cold_ceo_male",
+      "trigger": "focus_done",
+      "variant": "anh_em",
+      "voiceName": "Đức Trí",
+      "matchKey": "hết giờ rồi dừng tay lại ngay uống ngụm nước và rời mắt khỏi màn hình 5 phút cho anh",
+      "asset": "assets/audio/voices/cold_ceo_male/focus_done_anh_em_0.m4a",
+      "durationMs": 6720
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "morning_greeting",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "grừ rừ nắng chiếu tới râu rồi sen ơi dậy khởi động nhẹ nào",
+      "asset": "assets/audio/voices/mochi_cat/morning_greeting_mochi_sen_1.m4a",
+      "durationMs": 4960
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "closing",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo cứ làm từ từ thôi sen mochi nằm ngay mép màn hình canh cho nè",
+      "asset": "assets/audio/voices/mochi_cat/closing_mochi_sen_0.m4a",
+      "durationMs": 5120
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "tap_random",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "rừ rừ sen uống nước chưa đừng để khô họng rồi quên cưng mochi nha",
+      "asset": "assets/audio/voices/mochi_cat/tap_random_mochi_sen_1.m4a",
+      "durationMs": 5200
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "tap_random",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "này sen mochi vừa duỗi chân một cái là thấy sen chăm chỉ hẳn lên luôn",
+      "asset": "assets/audio/voices/mochi_cat/tap_random_mochi_sen_2.m4a",
+      "durationMs": 5600
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "morning_snooze_drift",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo sen bấm hoãn nữa là mochi nhảy lên mặt gọi dậy thật đó nha",
+      "asset": "assets/audio/voices/mochi_cat/morning_snooze_drift_mochi_sen_0.m4a",
+      "durationMs": 5680
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "late_night_overtime",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "khuya rồi sen mochi ngồi đè lên bàn phím bây giờ đó tắt đèn đi ngủ mau",
+      "asset": "assets/audio/voices/mochi_cat/late_night_overtime_mochi_sen_0.m4a",
+      "durationMs": 5600
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "task_reschedule_pileup",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo mấy việc này cồng kềnh quá đúng không sen đẩy bớt sang mai cho nhẹ râu đi",
+      "asset": "assets/audio/voices/mochi_cat/task_reschedule_pileup_mochi_sen_0.m4a",
+      "durationMs": 5760
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "completion_drop",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "hôm nay lười một xíu cũng không sao đâu sen mèo còn ngủ 16 tiếng mà làm 1 việc tí xíu thôi nhé",
+      "asset": "assets/audio/voices/mochi_cat/completion_drop_mochi_sen_0.m4a",
+      "durationMs": 7360
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "comeback_after_absence",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo sen đi đâu mấy bữa nay vậy mochi nhớ muốn xù lông rồi nè",
+      "asset": "assets/audio/voices/mochi_cat/comeback_after_absence_mochi_sen_0.m4a",
+      "durationMs": 5040
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "heavy_task_completed",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "xuất sắc quá sen ơi cho mochi cọ đầu khen một cái nè thưởng cho mình ly nước ngon đi",
+      "asset": "assets/audio/voices/mochi_cat/heavy_task_completed_mochi_sen_0.m4a",
+      "durationMs": 6560
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "end_of_workday_decompress",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo tan ca rồi sen tới giờ cưng nựng hoàng thượng và nghỉ ngơi rồi đó",
+      "asset": "assets/audio/voices/mochi_cat/end_of_workday_decompress_mochi_sen_0.m4a",
+      "durationMs": 5280
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "afternoon_slump_boost",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "ngáp dài rồi kìa sen vươn vai kiểu mèo giống mochi cho tỉnh táo nào",
+      "asset": "assets/audio/voices/mochi_cat/afternoon_slump_boost_mochi_sen_0.m4a",
+      "durationMs": 4960
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "manual_mood_low",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo pin yếu rồi hả sen lại đây mochi phát tiếng rừ rừ sạc pin cho nè nghỉ bớt đi nha",
+      "asset": "assets/audio/voices/mochi_cat/manual_mood_low_mochi_sen_0.m4a",
+      "durationMs": 7120
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "manual_mood_overwhelmed",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "đừng cuống sen ơi hít sâu cùng mochi làm đúng 1 việc bé xíu thôi còn lại tính sau",
+      "asset": "assets/audio/voices/mochi_cat/manual_mood_overwhelmed_mochi_sen_0.m4a",
+      "durationMs": 6960
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "manual_mood_energized",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "mắt sen sáng rực luôn rồi kìa hôm nay bách phát bách trúng nha",
+      "asset": "assets/audio/voices/mochi_cat/manual_mood_energized_mochi_sen_0.m4a",
+      "durationMs": 4240
+    },
+    {
+      "personaId": "mochi_cat",
+      "trigger": "focus_done",
+      "variant": "mochi_sen",
+      "voiceName": "Mỹ Duyên",
+      "matchKey": "meo hết giờ tập trung rồi sen tới giờ vươn vai và vuốt đầu mochi 5 phút nè",
+      "asset": "assets/audio/voices/mochi_cat/focus_done_mochi_sen_0.m4a",
+      "durationMs": 5920
+    }
+  ]
+}
