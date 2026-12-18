@@ -440,12 +440,14 @@ class EmpathyEngineService {
   }) {
     final effectiveGreeting =
         greetingCall.trim().isNotEmpty ? greetingCall : nickname;
-    return template
+    final result = template
         .replaceAll('{greeting_call}', effectiveGreeting)
         .replaceAll('{nickname}', nickname)
         .replaceAll('{user_pronoun}', userPronoun)
         .replaceAll('{companion_pronoun}', companionPronoun)
         .replaceAll('{pending_count}', '$pendingCount')
         .replaceAll('{completed_count}', '$completedCount');
+    if (result.isEmpty) return result;
+    return result[0].toUpperCase() + result.substring(1);
   }
 }
