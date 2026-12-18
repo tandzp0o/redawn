@@ -6,18 +6,29 @@ ReDawn kết hợp **báo thức buổi sáng**, **danh sách việc cần làm*
 
 ---
 
-## Tải xuống APK Android (`v0.2.1-beta`)
+## Tải xuống APK Android (`v0.3.0-beta`)
 
 - **Tải nhanh cho đa số điện thoại Android (ARM64 — Khuyên dùng):**  
-  [redawn-v0.2.1-beta-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.2.1-beta-arm64-v8a.apk)
+  [redawn-v0.3.0-beta-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.0-beta-arm64-v8a.apk)
 - **Tải bản đầy đủ cho mọi kiến trúc máy (Universal):**  
-  [redawn-v0.2.1-beta-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.2.1-beta-universal.apk)
+  [redawn-v0.3.0-beta-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.0-beta-universal.apk)
 - **Xem tất cả các bản phát hành:** [GitHub Releases (Latest)](https://github.com/tandzp0o/redawn/releases/latest)
 
 ---
 
-## Điểm nổi bật (`v0.2.1-beta`)
-- **Giọng AI tiếng Việt Offline tích hợp tải 1 chạm (`sherpa_onnx` Piper VITS):** Chạy 100% offline trên **mọi máy Android kể cả ROM Trung Quốc nội địa không có Google TTS**! Bấm 1 chạm tải gói `vits-piper-vi_VN-vais1000-medium-int8` (~22 MB) trực tiếp từ GitHub Releases chính thức, giải nén nền bằng Isolate và dùng ngay trong app.
+## Điểm nổi bật (`v0.3.0-beta`)
+- **Hệ thống Giọng nói Lai 2 Lớp cho 5 Nhân vật (100% Mã nguồn mở miễn phí, không ElevenLabs, không cần Google TTS):**
+  - **Lớp 1 — Giọng Studio có sẵn Offline ngay khi cài app (`VieNeu-TTS v3 Turbo`, Apache-2.0, 48 kHz → AAC `-16 LUFS`, 96 clip / chỉ 2.27 MB):**
+    - *Linh — Dịu dàng:* **Ngọc Huyền** (Nữ · Bắc · ấm áp)
+    - *Na — Nhí nhảnh:* **Trúc Ly** (Nữ · Bắc · tươi sáng hoạt bát)
+    - *Quản gia Sebastian:* **Thiện Minh** (Nam · Bắc · điềm đạm lịch thiệp, hỗ trợ cả bản *Cậu chủ* & *Cô chủ*)
+    - *Tổng tài Minh Triết:* **Đức Trí** (Nam · Nam · trầm sâu khí chất)
+    - *Mèo Mochi Hoàng Thượng:* **Mỹ Duyên** (Nữ · Nam · dễ thương tinh nghịch) + **hiệu ứng `cat_meow.wav` / `cat_purr.wav`**
+  - **Lớp 2 — Giọng đọc động ONNX đa nhân vật (`sherpa_onnx 2.0.4`):** Tùy chọn tải riêng để đọc tiêu đề To-do, ngày giờ & tên gọi tùy chỉnh bằng đúng giọng Nam/Nữ của từng nhân vật kèm bộ chuẩn hóa phát âm & ngắt nhịp tiếng Việt:
+    - `vais1000_int8` (~21 MB, CC BY 4.0 — Nữ sáng cho Na & Mochi)
+    - `altotram` (~61 MB, VoxCPM2/Lessac phi thương mại — Nữ trầm ấm cho Linh)
+    - `diemdam` (~61 MB, VoxCPM2/Lessac phi thương mại — Nam điềm đạm cho Quản gia Sebastian)
+    - `tramvang` (~61 MB, VoxCPM2/Lessac phi thương mại — Nam trầm vang cho Tổng tài Minh Triết)
 - **Logo App cố định & Logo Thông báo động theo Pet:** Logo ứng dụng giữ nguyên biểu tượng bình minh ReDawn; icon thanh trạng thái và avatar thông báo đổi động theo từng Pet bạn chọn.
 - **Giọng nói tiếng Việt Android & Chẩn đoán nhanh:** Hỗ trợ `TTS_SERVICE` trên Android 11+, chọn giọng nam/nữ tiếng Việt theo Persona, không bị nhạc nền/SFX tranh AudioFocus, kèm nút kiểm tra giọng đọc trong phần Giao diện & Cài đặt.
 - **5 Cá tính Bạn đồng hành / Quản gia với Xưng hô theo Giới tính & Tuổi (phối tự do với 5 mẫu Pet hoặc ảnh từ máy):**

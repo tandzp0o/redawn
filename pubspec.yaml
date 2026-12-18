@@ -1,7 +1,7 @@
 name: redawn
 description: "ReDawn — Local-First Cozy Alarm, To-do & Companion App"
 publish_to: 'none'
-version: 0.2.1+6
+version: 0.3.0+7
 
 environment:
   sdk: ^3.14.3
@@ -50,6 +50,12 @@ flutter:
     - assets/audio/rings/
     - assets/audio/bgm/
     - assets/audio/sfx/
+    - assets/audio/voices/
+    - assets/audio/voices/gentle_female/
+    - assets/audio/voices/cheerful_female/
+    - assets/audio/voices/attentive_butler/
+    - assets/audio/voices/cold_ceo_male/
+    - assets/audio/voices/mochi_cat/
   fonts:
     - family: BeVietnamPro
       fonts:
