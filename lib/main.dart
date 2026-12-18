@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:redawn/app.dart';
 import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
 import 'package:redawn/features/overlay/overlay_app.dart';
@@ -12,24 +12,46 @@ void overlayMain() {
   runApp(const OverlayPetApp());
 }
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  final alarmEngine = AlarmEngineAdapter();
-  await alarmEngine.init();
-
-  const androidSettings =
-      AndroidInitializationSettings('@drawable/ic_notif_redawn');
+Future<void> _initNotificationsSafely() async {
+  final plugin = FlutterLocalNotificationsPlugin();
   const darwinSettings = DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
     requestSoundPermission: false,
   );
-  const initSettings = InitializationSettings(
-    android: androidSettings,
-    iOS: darwinSettings,
-  );
-  await FlutterLocalNotificationsPlugin().initialize(settings: initSettings);
+  try {
+    await plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('ic_notif_redawn'),
+        iOS: darwinSettings,
+      ),
+    );
+  } catch (e) {
+    debugPrint('ReDawn notification init (ic_notif_redawn) failed: $e');
+    try {
+      await plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          iOS: darwinSettings,
+        ),
+      );
+    } catch (e2) {
+      debugPrint('ReDawn notification init fallback failed: $e2');
+    }
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    final alarmEngine = AlarmEngineAdapter();
+    await alarmEngine.init();
+  } catch (e) {
+    debugPrint('ReDawn alarmEngine init failed: $e');
+  }
+
+  await _initNotificationsSafely();
 
   runApp(
     const ProviderScope(

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notif_redawn,@drawable/ic_notif_pet_gentle_female,@drawable/ic_notif_pet_cheerful_female,@drawable/ic_notif_pet_attentive_butler,@drawable/ic_notif_pet_cold_ceo,@drawable/ic_notif_pet_mochi_cat" />

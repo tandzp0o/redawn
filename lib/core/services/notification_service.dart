@@ -11,19 +11,30 @@ class NotificationService {
 
   Future<void> ensureInitialized() async {
     if (_initialized) return;
-    const androidSettings =
-        AndroidInitializationSettings('@drawable/ic_notif_redawn');
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: darwinSettings,
-    );
-    await _plugin.initialize(settings: initSettings);
-    _initialized = true;
+    try {
+      await _plugin.initialize(
+        settings: const InitializationSettings(
+          android: AndroidInitializationSettings('ic_notif_redawn'),
+          iOS: darwinSettings,
+        ),
+      );
+      _initialized = true;
+    } catch (_) {
+      try {
+        await _plugin.initialize(
+          settings: const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            iOS: darwinSettings,
+          ),
+        );
+        _initialized = true;
+      } catch (_) {}
+    }
   }
 
   Future<Uint8List?> loadPetAvatarBytes({
@@ -66,32 +77,54 @@ class NotificationService {
       isCustomPetFile: isCustomPetFile,
     );
     final smallIcon = notificationSmallIconForPet(petId);
-
-    final androidDetails = AndroidNotificationDetails(
-      'redawn_companion_channel',
-      'ReDawn Bạn đồng hành',
-      channelDescription: 'Thông báo nhẹ nhàng mang biểu tượng Pet bạn đã chọn',
-      importance: Importance.high,
-      priority: Priority.high,
-      icon: smallIcon,
-      largeIcon:
-          avatarBytes != null ? ByteArrayAndroidBitmap(avatarBytes) : null,
-      color: accentColor,
-    );
+    final largeIconBitmap =
+        avatarBytes != null ? ByteArrayAndroidBitmap(avatarBytes) : null;
 
     const darwinDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentSound: true,
     );
 
-    await _plugin.show(
-      id: id,
-      title: title,
-      body: body,
-      notificationDetails: NotificationDetails(
-        android: androidDetails,
-        iOS: darwinDetails,
-      ),
-    );
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'redawn_companion_channel',
+            'ReDawn Bạn đồng hành',
+            channelDescription:
+                'Thông báo nhẹ nhàng mang biểu tượng Pet bạn đã chọn',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: smallIcon,
+            largeIcon: largeIconBitmap,
+            color: accentColor,
+          ),
+          iOS: darwinDetails,
+        ),
+      );
+    } on PlatformException {
+      // Retry with default notification icon while keeping Pet largeIcon.
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'redawn_companion_channel',
+            'ReDawn Bạn đồng hành',
+            channelDescription:
+                'Thông báo nhẹ nhàng mang biểu tượng Pet bạn đã chọn',
+            importance: Importance.high,
+            priority: Priority.high,
+            largeIcon: largeIconBitmap,
+            color: accentColor,
+          ),
+          iOS: darwinDetails,
+        ),
+      );
+    }
   }
 }
