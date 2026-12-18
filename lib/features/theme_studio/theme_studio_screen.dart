@@ -6,16 +6,55 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/test_lab/test_lab_section.dart';
 import 'package:redawn/features/theme_studio/custom_theme_editor_screen.dart';
 import 'package:share_plus/share_plus.dart';
 
-class ThemeStudioScreen extends ConsumerWidget {
+class ThemeStudioScreen extends ConsumerStatefulWidget {
   const ThemeStudioScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
+}
+
+class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
+  TtsDiagnosticReport? _ttsReport;
+  bool _checkingVoice = false;
+
+  Future<void> _testVietnameseVoice(UserProfile profile) async {
+    setState(() => _checkingVoice = true);
+    final addr = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '',
+          )
+        : resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+    final sample =
+        'Chào ${addr.greetingCall}, giọng đọc tiếng Việt của ReDawn đã hoạt động rồi nhé.';
+    final report = await ref.read(audioAgentProvider).speakDiagnosticSample(
+          personaId: profile.activePersonaId,
+          sampleText: sample,
+        );
+    if (mounted) {
+      setState(() {
+        _ttsReport = report;
+        _checkingVoice = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.redawn;
     final profile = ref.watch(userProfileProvider).asData?.value;
     final themes = ref.watch(themesProvider).asData?.value ?? const [];
@@ -246,10 +285,11 @@ class ThemeStudioScreen extends ConsumerWidget {
                         ),
                       ],
                       selected: {profile.outputMode},
-                      onSelectionChanged: (s) {
-                        db.updateProfile(
+                      onSelectionChanged: (s) async {
+                        await db.updateProfile(
                           UserProfilesCompanion(outputMode: Value(s.first)),
                         );
+                        await orchestrator.syncIdleOverlay();
                       },
                     ),
                     const SizedBox(height: 8),
@@ -260,10 +300,61 @@ class ThemeStudioScreen extends ConsumerWidget {
                         'Pet không tự bật tin nhắn chủ động, chỉ nói khi bạn chạm vào',
                       ),
                       value: profile.quietModeEnabled,
-                      onChanged: (v) => db.updateProfile(
-                        UserProfilesCompanion(quietModeEnabled: Value(v)),
-                      ),
+                      onChanged: (v) async {
+                        await db.updateProfile(
+                          UserProfilesCompanion(quietModeEnabled: Value(v)),
+                        );
+                      },
                     ),
+                    const SizedBox(height: 6),
+                    OutlinedButton.icon(
+                      onPressed: _checkingVoice
+                          ? null
+                          : () => _testVietnameseVoice(profile),
+                      icon: _checkingVoice
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.record_voice_over_rounded, size: 18),
+                      label: const Text('Kiểm tra giọng nói tiếng Việt'),
+                    ),
+                    if (_ttsReport != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: _ttsReport!.hasVietnamese
+                              ? t.secondary.withValues(alpha: 0.14)
+                              : t.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _ttsReport!.hasVietnamese
+                                  ? '✓ Giọng đọc: ${_ttsReport!.selectedVoice}'
+                                  : '⚠ Cần gói giọng tiếng Việt',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _ttsReport!.message,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

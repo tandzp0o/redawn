@@ -5,6 +5,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/alarm/morning_briefing_screen.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 
 class TestLabSection extends ConsumerWidget {
   const TestLabSection({super.key});
@@ -118,8 +119,12 @@ class TestLabSection extends ConsumerWidget {
                 ),
                 OutlinedButton.icon(
                   onPressed: () async {
+                    final profile = await db.getProfile();
                     await alarmEngine.scheduleQuickTestAlarm(
                       delay: const Duration(seconds: 10),
+                      notificationIcon:
+                          notificationSmallIconForPet(profile.activePetId),
+                      iconColor: t.primary,
                     );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -133,6 +138,22 @@ class TestLabSection extends ConsumerWidget {
                   },
                   icon: const Icon(Icons.alarm_on_rounded, size: 18),
                   label: const Text('Test Chuông sau 10s'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    await orchestrator.sendTestPetNotification();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Đã gửi thông báo mang Logo Pet đang chọn!',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                  label: const Text('Thử Thông báo Logo Pet'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () {

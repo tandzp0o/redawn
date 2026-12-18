@@ -8,35 +8,175 @@ import 'package:redawn/core/database/app_database.dart';
 
 enum EffectiveOutputMode { textOnly, soundOnly, both }
 
+class TtsDiagnosticReport {
+  const TtsDiagnosticReport({
+    required this.isInitialized,
+    required this.hasVietnamese,
+    required this.engineName,
+    required this.selectedVoice,
+    required this.availableViVoiceCount,
+    required this.message,
+  });
+
+  final bool isInitialized;
+  final bool hasVietnamese;
+  final String engineName;
+  final String selectedVoice;
+  final int availableViVoiceCount;
+  final String message;
+}
+
 class AudioAgentService {
   AudioAgentService() {
-    _initTts();
+    unawaited(ensureTtsReady());
   }
 
-  final AudioPlayer _bgmPlayer = AudioPlayer();
-  final AudioPlayer _sfxPlayer = AudioPlayer();
+  // Disable just_audio auto interruption/session activation so short SFX &
+  // ducked BGM never steal audio focus away from FlutterTts.
+  final AudioPlayer _bgmPlayer = AudioPlayer(
+    handleInterruptions: false,
+    handleAudioSessionActivation: false,
+  );
+  final AudioPlayer _sfxPlayer = AudioPlayer(
+    handleInterruptions: false,
+    handleAudioSessionActivation: false,
+  );
   final FlutterTts _tts = FlutterTts();
-  bool _ttsInitialized = false;
+
+  Future<bool>? _initFuture;
+  bool _ttsReady = false;
   bool _isBriefingPlaying = false;
+  String _activeEngine = '';
+  String _activeLocale = 'vi-VN';
+  List<Map<String, String>> _viVoices = const [];
 
   bool get isBriefingPlaying => _isBriefingPlaying;
 
-  Future<void> _initTts() async {
-    if (_ttsInitialized) return;
+  Future<bool> ensureTtsReady() {
+    if (_ttsReady) return Future.value(true);
+    if (_initFuture != null) return _initFuture!;
+    _initFuture = _performTtsInit().whenComplete(() {
+      _initFuture = null;
+    });
+    return _initFuture!;
+  }
+
+  Future<bool> _performTtsInit() async {
     try {
-      await _tts.setLanguage('vi-VN');
-      await _tts.awaitSpeakCompletion(true);
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        await _tts.setQueueMode(1);
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        try {
+          final enginesRaw = await _tts.getEngines;
+          final engines = (enginesRaw is List)
+              ? enginesRaw.map((e) => e.toString()).toList()
+              : const <String>[];
+          if (engines.contains('com.google.android.tts')) {
+            await _tts.setEngine('com.google.android.tts');
+            _activeEngine = 'com.google.android.tts';
+          } else {
+            final defEngine = await _tts.getDefaultEngine;
+            _activeEngine = defEngine?.toString() ?? '';
+          }
+        } catch (_) {}
+
+        try {
+          await _tts.setQueueMode(0); // QUEUE_FLUSH so rapid taps never jam
+        } catch (_) {}
       }
-      _ttsInitialized = true;
-    } catch (_) {}
+
+      await _tts.awaitSpeakCompletion(true);
+
+      bool viAvailable = false;
+      try {
+        final okViVn = await _tts.isLanguageAvailable('vi-VN');
+        if (okViVn == true || okViVn == 1) {
+          _activeLocale = 'vi-VN';
+          viAvailable = true;
+        } else {
+          final okVi = await _tts.isLanguageAvailable('vi');
+          if (okVi == true || okVi == 1) {
+            _activeLocale = 'vi';
+            viAvailable = true;
+          }
+        }
+      } catch (_) {}
+
+      await _tts.setLanguage(_activeLocale);
+
+      try {
+        final rawVoices = await _tts.getVoices;
+        if (rawVoices is List) {
+          final parsed = <Map<String, String>>[];
+          for (final item in rawVoices) {
+            if (item is Map) {
+              final name = item['name']?.toString() ?? '';
+              final locale = item['locale']?.toString() ?? '';
+              if (name.isNotEmpty &&
+                  locale.toLowerCase().startsWith('vi')) {
+                parsed.add({
+                  'name': name,
+                  'locale': locale,
+                  'gender': item['gender']?.toString() ?? '',
+                });
+              }
+            }
+          }
+          _viVoices = parsed;
+        }
+      } catch (_) {}
+
+      _ttsReady = viAvailable || _viVoices.isNotEmpty;
+      return _ttsReady;
+    } catch (_) {
+      _ttsReady = false;
+      return false;
+    }
+  }
+
+  Map<String, String>? _pickVoiceForGender(String voiceGender) {
+    if (_viVoices.isEmpty) return null;
+    final wantMale = voiceGender.toLowerCase() == 'male';
+    for (final v in _viVoices) {
+      final g = v['gender']!.toLowerCase();
+      final n = v['name']!.toLowerCase();
+      if (wantMale) {
+        if (g.contains('male') && !g.contains('female')) {
+          return {'name': v['name']!, 'locale': v['locale']!};
+        }
+        // Google Android TTS Vietnamese male voices commonly use -vic/-vid/-vif
+        if (n.contains('-vic') || n.contains('-vid') || n.contains('male')) {
+          return {'name': v['name']!, 'locale': v['locale']!};
+        }
+      } else {
+        if (g.contains('female')) {
+          return {'name': v['name']!, 'locale': v['locale']!};
+        }
+        if (n.contains('-via') || n.contains('-vie') || n.contains('female')) {
+          return {'name': v['name']!, 'locale': v['locale']!};
+        }
+      }
+    }
+    final first = _viVoices.first;
+    return {'name': first['name']!, 'locale': first['locale']!};
   }
 
   Future<void> _configureAudioSession() async {
     try {
       final session = await AudioSession.instance;
-      await session.configure(const AudioSessionConfiguration.speech());
+      await session.configure(
+        const AudioSessionConfiguration(
+          avAudioSessionCategory: AVAudioSessionCategory.playback,
+          avAudioSessionCategoryOptions:
+              AVAudioSessionCategoryOptions.duckOthers,
+          avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+          androidAudioAttributes: AndroidAudioAttributes(
+            contentType: AndroidAudioContentType.speech,
+            usage: AndroidAudioUsage.media,
+          ),
+          androidAudioFocusGainType:
+              AndroidAudioFocusGainType.gainTransientMayDuck,
+          androidWillPauseWhenDucked: false,
+        ),
+      );
       await session.setActive(true);
     } catch (_) {}
   }
@@ -65,8 +205,6 @@ class AudioAgentService {
             return name.contains('wired') || name.contains('bluetooth');
           },
         );
-        // Note: without platform-specific ringer-mode channel, we preserve user choice
-        // when headset is connected and keep normal playback otherwise.
         if (hasHeadset) return parsed;
       } catch (_) {}
     }
@@ -77,18 +215,19 @@ class AudioAgentService {
     try {
       await _sfxPlayer.stop();
       await _sfxPlayer.setAsset(assetPath);
-      await _sfxPlayer.setVolume(0.55);
+      await _sfxPlayer.setVolume(0.45);
       await _sfxPlayer.play();
     } catch (_) {}
   }
 
-  Future<void> speakPersonaLine({
+  Future<bool> speakPersonaLine({
     required String text,
     required String personaId,
     double? customRate,
     double? customPitch,
   }) async {
-    await _initTts();
+    if (text.trim().isEmpty) return false;
+    final ready = await ensureTtsReady();
     await _configureAudioSession();
     final persona = builtinPersonas.firstWhere(
       (p) => p.id == personaId,
@@ -96,11 +235,66 @@ class AudioAgentService {
     );
     try {
       await _tts.stop();
+      await _tts.setLanguage(_activeLocale);
+      final chosenVoice = _pickVoiceForGender(persona.voiceGender);
+      if (chosenVoice != null) {
+        try {
+          await _tts.setVoice(chosenVoice);
+        } catch (_) {}
+      }
       await _tts.setSpeechRate(customRate ?? persona.speechRate);
       await _tts.setPitch(customPitch ?? persona.speechPitch);
       await _tts.setVolume(1.0);
-      await _tts.speak(text);
-    } catch (_) {}
+      final res = await _tts.speak(text);
+      return ready || res == 1;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<TtsDiagnosticReport> inspectTtsStatus({
+    String personaId = 'gentle_female',
+  }) async {
+    _ttsReady = false;
+    final ready = await ensureTtsReady();
+    final persona = builtinPersonas.firstWhere(
+      (p) => p.id == personaId,
+      orElse: () => builtinPersonas.first,
+    );
+    final chosen = _pickVoiceForGender(persona.voiceGender);
+    final hasVi = _viVoices.isNotEmpty || ready;
+    final msg = hasVi
+        ? 'Sẵn sàng giọng tiếng Việt (${_viVoices.length} giọng${_activeEngine.isNotEmpty ? ', $_activeEngine' : ''}).'
+        : 'Chưa phát hiện gói giọng đọc tiếng Việt (vi-VN) trên máy. Hãy cài/bật "Nhận dạng & Tổng hợp lời nói của Google" trong Cài đặt Android → Ngôn ngữ & Nhập liệu → Chuyển văn bản thành giọng nói.';
+    return TtsDiagnosticReport(
+      isInitialized: ready,
+      hasVietnamese: hasVi,
+      engineName: _activeEngine.isEmpty ? 'Hệ thống mặc định' : _activeEngine,
+      selectedVoice: chosen?['name'] ?? 'Mặc định ($_activeLocale)',
+      availableViVoiceCount: _viVoices.length,
+      message: msg,
+    );
+  }
+
+  Future<TtsDiagnosticReport> speakDiagnosticSample({
+    required String personaId,
+    required String sampleText,
+  }) async {
+    final report = await inspectTtsStatus(personaId: personaId);
+    final spoken = await speakPersonaLine(
+      text: sampleText,
+      personaId: personaId,
+    );
+    return TtsDiagnosticReport(
+      isInitialized: report.isInitialized,
+      hasVietnamese: report.hasVietnamese || spoken,
+      engineName: report.engineName,
+      selectedVoice: report.selectedVoice,
+      availableViVoiceCount: report.availableViVoiceCount,
+      message: spoken
+          ? '${report.message} Đã phát thử câu thoại mẫu.'
+          : report.message,
+    );
   }
 
   /// Plays the 3-layer Morning Briefing:
