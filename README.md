@@ -6,17 +6,18 @@ ReDawn kết hợp **báo thức buổi sáng**, **danh sách việc cần làm*
 
 ---
 
-## Tải xuống APK Android (`v0.1.3-alpha`)
+## Tải xuống APK Android (`v0.2.0-beta`)
 
 - **Tải nhanh cho đa số điện thoại Android (ARM64 — Khuyên dùng):**  
-  [redawn-v0.1.3-alpha-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.1.3-alpha-arm64-v8a.apk)
+  [redawn-v0.2.0-beta-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.2.0-beta-arm64-v8a.apk)
 - **Tải bản đầy đủ cho mọi kiến trúc máy (Universal):**  
-  [redawn-v0.1.3-alpha-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.1.3-alpha-universal.apk)
+  [redawn-v0.2.0-beta-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.2.0-beta-universal.apk)
 - **Xem tất cả các bản phát hành:** [GitHub Releases (Latest)](https://github.com/tandzp0o/redawn/releases/latest)
 
 ---
 
-## Điểm nổi bật (`v0.1.3-alpha`)
+## Điểm nổi bật (`v0.2.0-beta`)
+- **Giọng AI tiếng Việt Offline tích hợp tải 1 chạm (`sherpa_onnx` Piper VITS):** Chạy 100% offline trên **mọi máy Android kể cả ROM Trung Quốc nội địa không có Google TTS**! Bấm 1 chạm tải gói `vits-piper-vi_VN-vais1000-medium-int8` (~22 MB) trực tiếp từ GitHub Releases chính thức, giải nén nền bằng Isolate và dùng ngay trong app.
 - **Logo App cố định & Logo Thông báo động theo Pet:** Logo ứng dụng giữ nguyên biểu tượng bình minh ReDawn; icon thanh trạng thái và avatar thông báo đổi động theo từng Pet bạn chọn.
 - **Giọng nói tiếng Việt Android & Chẩn đoán nhanh:** Hỗ trợ `TTS_SERVICE` trên Android 11+, chọn giọng nam/nữ tiếng Việt theo Persona, không bị nhạc nền/SFX tranh AudioFocus, kèm nút kiểm tra giọng đọc trong phần Giao diện & Cài đặt.
 - **5 Cá tính Bạn đồng hành / Quản gia với Xưng hô theo Giới tính & Tuổi (phối tự do với 5 mẫu Pet hoặc ảnh từ máy):**
