@@ -29,18 +29,18 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `3`
-- `project_version`: `0.1.1-alpha`
+- `memory_revision`: `4`
+- `project_version`: `0.1.1-alpha` (`0.1.1+2`)
 - `branch`: `main` (duy nhất)
 - `github_repo`: `https://github.com/tandzp0o/redawn`
-- `latest_release`: `v0.1.0-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.0-alpha`)
+- `latest_release`: `v0.1.1-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.1-alpha`)
 - `last_updated`: `2026-12-19`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
 - `last_verified`:
   - `flutter analyze`: **0 issues** (`No issues found!`)
   - `flutter test`: **9/9 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`)
-  - Release APKs built: `app-arm64-v8a-release.apk` (26.3 MB), `app-armeabi-v7a-release.apk` (24.2 MB), `app-x86_64-release.apk` (27.6 MB)
+  - Release APKs built (`0.1.1+2`): `redawn-v0.1.1-alpha-arm64-v8a.apk` (26.3 MB), `redawn-v0.1.1-alpha-universal.apk` (66.1 MB)
 
 ---
 
