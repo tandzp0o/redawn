@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 import 'package:alarm/alarm.dart' as alarm_pkg;
 import 'package:alarm/utils/alarm_set.dart';
 import 'package:flutter/foundation.dart';
@@ -11,7 +12,12 @@ class AlarmEngineAdapter {
 
   Stream<AlarmSet> get ringingStream => alarm_pkg.Alarm.ringing;
 
-  Future<void> scheduleAlarm(Alarm alarmRow) async {
+  Future<void> scheduleAlarm(
+    Alarm alarmRow, {
+    String? notificationIcon,
+    Color? iconColor,
+    String? bodyOverride,
+  }) async {
     if (!alarmRow.isEnabled) {
       await cancelAlarm(alarmRow.id);
       return;
@@ -42,9 +48,11 @@ class AlarmEngineAdapter {
           : alarm_pkg.VolumeSettings.fixed(volume: alarmRow.volume),
       notificationSettings: alarm_pkg.NotificationSettings(
         title: alarmRow.label,
-        body: 'Chạm để tắt chuông & nghe ReDawn chào buổi sáng',
+        body: bodyOverride ?? 'Chạm để tắt chuông & nghe ReDawn chào buổi sáng',
         stopButton: 'Tắt báo thức',
         androidSnoozeButton: 'Hoãn ${alarmRow.snoozeMinutes} phút',
+        icon: notificationIcon ?? 'ic_notif_redawn',
+        iconColor: iconColor,
       ),
     );
 
@@ -55,6 +63,9 @@ class AlarmEngineAdapter {
     int id = 9999,
     Duration delay = const Duration(seconds: 10),
     String ringtoneAsset = 'assets/audio/rings/morning_chime.wav',
+    String? notificationIcon,
+    Color? iconColor,
+    String? bodyOverride,
   }) async {
     final target = DateTime.now().add(delay);
     final settings = alarm_pkg.AlarmSettings(
@@ -70,11 +81,13 @@ class AlarmEngineAdapter {
         volume: 0.75,
         fadeDuration: const Duration(seconds: 3),
       ),
-      notificationSettings: const alarm_pkg.NotificationSettings(
+      notificationSettings: alarm_pkg.NotificationSettings(
         title: 'Test Báo thức ReDawn',
-        body: 'Chạm để tắt chuông & mở Morning Briefing',
+        body: bodyOverride ?? 'Chạm để tắt chuông & mở Morning Briefing',
         stopButton: 'Tắt báo thức',
         androidSnoozeButton: 'Hoãn 5 phút',
+        icon: notificationIcon ?? 'ic_notif_redawn',
+        iconColor: iconColor,
       ),
     );
     await alarm_pkg.Alarm.set(alarmSettings: settings);

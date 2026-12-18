@@ -18,7 +18,8 @@ Future<void> main() async {
   final alarmEngine = AlarmEngineAdapter();
   await alarmEngine.init();
 
-  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+  const androidSettings =
+      AndroidInitializationSettings('@drawable/ic_notif_redawn');
   const darwinSettings = DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,

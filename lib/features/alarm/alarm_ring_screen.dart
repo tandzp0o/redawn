@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/alarm/morning_briefing_screen.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 
 class AlarmRingScreen extends ConsumerStatefulWidget {
@@ -49,9 +50,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
     final empathy = ref.read(empathyEngineProvider);
     await engine.stopAlarm(widget.alarmId);
     await empathy.logBehaviorEvent('ALARM_SNOOZE', scoreDelta: 15);
+    final profile = await ref.read(appDatabaseProvider).getProfile();
     await engine.scheduleQuickTestAlarm(
       id: widget.alarmId,
       delay: Duration(minutes: widget.snoozeMinutes),
+      notificationIcon: notificationSmallIconForPet(profile.activePetId),
     );
     if (mounted) Navigator.of(context).pop();
   }

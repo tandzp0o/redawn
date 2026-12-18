@@ -7,6 +7,7 @@ import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 
 class AlarmScreen extends ConsumerWidget {
   const AlarmScreen({super.key});
@@ -293,6 +294,14 @@ class AlarmScreen extends ConsumerWidget {
                               ? 'Báo thức'
                               : labelCtrl.text.trim();
 
+                          final profile = await db.getProfile();
+                          final notifIcon = notificationSmallIconForPet(
+                            profile.activePetId,
+                          );
+                          final accent = parseHexColor(
+                            ref.read(activeThemeConfigProvider).primary,
+                          );
+
                           if (existing == null) {
                             final newId = await db.into(db.alarms).insert(
                                   AlarmsCompanion.insert(
@@ -309,7 +318,11 @@ class AlarmScreen extends ConsumerWidget {
                             final created = await (db.select(db.alarms)
                                   ..where((r) => r.id.equals(newId)))
                                 .getSingle();
-                            await engine.scheduleAlarm(created);
+                            await engine.scheduleAlarm(
+                              created,
+                              notificationIcon: notifIcon,
+                              iconColor: accent,
+                            );
                           } else {
                             await (db.update(db.alarms)
                                   ..where((r) => r.id.equals(existing.id)))
@@ -329,7 +342,11 @@ class AlarmScreen extends ConsumerWidget {
                             final updated = await (db.select(db.alarms)
                                   ..where((r) => r.id.equals(existing.id)))
                                 .getSingle();
-                            await engine.scheduleAlarm(updated);
+                            await engine.scheduleAlarm(
+                              updated,
+                              notificationIcon: notifIcon,
+                              iconColor: accent,
+                            );
                           }
                           if (ctx.mounted) Navigator.pop(ctx);
                         },
@@ -420,7 +437,13 @@ class _AlarmCard extends ConsumerWidget {
                     final updated = await (db.select(db.alarms)
                           ..where((r) => r.id.equals(alarm.id)))
                         .getSingle();
-                    await engine.scheduleAlarm(updated);
+                    final profile = await db.getProfile();
+                    await engine.scheduleAlarm(
+                      updated,
+                      notificationIcon:
+                          notificationSmallIconForPet(profile.activePetId),
+                      iconColor: t.primary,
+                    );
                   },
                 ),
               ],
