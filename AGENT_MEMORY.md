@@ -29,9 +29,11 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `1`
+- `memory_revision`: `2`
 - `project_version`: `0.1.0-alpha`
 - `branch`: `main` (duy nhất)
+- `github_repo`: `https://github.com/tandzp0o/redawn`
+- `latest_release`: `v0.1.0-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.0-alpha`)
 - `last_updated`: `2026-12-18`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
