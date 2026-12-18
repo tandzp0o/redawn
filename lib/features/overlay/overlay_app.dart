@@ -143,11 +143,16 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     if (!_soundEnabled || text.trim().isEmpty) return;
     try {
       final tts = _localTts ??= FlutterTts();
-      await tts.setLanguage('vi-VN');
-      await tts.setSpeechRate(_payload?.speechRate ?? 0.46);
-      await tts.setPitch(_payload?.speechPitch ?? 1.0);
-      await tts.stop();
-      await tts.speak(text);
+      await tts.awaitSpeakCompletion(false).timeout(const Duration(seconds: 2));
+      await tts.setLanguage('vi-VN').timeout(const Duration(seconds: 2));
+      await tts
+          .setSpeechRate(_payload?.speechRate ?? 0.46)
+          .timeout(const Duration(seconds: 2));
+      await tts
+          .setPitch(_payload?.speechPitch ?? 1.0)
+          .timeout(const Duration(seconds: 2));
+      await tts.stop().timeout(const Duration(seconds: 2));
+      await tts.speak(text).timeout(const Duration(seconds: 3));
     } catch (_) {}
   }
 

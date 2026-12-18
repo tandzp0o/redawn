@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 
@@ -317,6 +318,68 @@ void main() {
       expect(decoded.topTodos.length, 1);
       expect(decoded.topTodos.first.title, 'Gửi báo cáo');
       expect(decoded.fallbackLines, ['Nhìn anh làm gì?']);
+    });
+
+    test('filterInstalledLocalViVoices keeps only installed local Vietnamese voices', () {
+      final raw = [
+        {
+          'name': 'vi-vn-x-gft-network',
+          'locale': 'vi-VN',
+          'network_required': '1',
+          'features': '',
+        },
+        {
+          'name': 'vi-vn-x-vic-local',
+          'locale': 'vi-VN',
+          'network_required': '0',
+          'features': 'notInstalled',
+        },
+        {
+          'name': 'vi-vn-x-gft-local',
+          'locale': 'vi-VN',
+          'network_required': '0',
+          'features': 'defaultVoice',
+        },
+        {
+          'name': 'vi-vn-x-vid-local',
+          'locale': 'vi-VN',
+          'network_required': '0',
+          'features': '',
+        },
+        {
+          'name': 'en-us-x-sfg-local',
+          'locale': 'en-US',
+          'network_required': '0',
+          'features': '',
+        },
+      ];
+
+      final filtered = AudioAgentService.filterInstalledLocalViVoices(raw);
+      expect(filtered.length, 2);
+      expect(filtered.map((e) => e['name']).toList(), [
+        'vi-vn-x-gft-local',
+        'vi-vn-x-vid-local',
+      ]);
+
+      final male = AudioAgentService.pickInstalledLocalViVoice(
+        filtered,
+        voiceGender: 'male',
+      );
+      expect(male?['name'], 'vi-vn-x-vid-local');
+
+      final female = AudioAgentService.pickInstalledLocalViVoice(
+        filtered,
+        voiceGender: 'female',
+      );
+      expect(female?['name'], 'vi-vn-x-gft-local');
+
+      expect(
+        AudioAgentService.pickInstalledLocalViVoice(
+          const [],
+          voiceGender: 'female',
+        ),
+        isNull,
+      );
     });
   });
 }

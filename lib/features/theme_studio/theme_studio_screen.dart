@@ -26,30 +26,50 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
 
   Future<void> _testVietnameseVoice(UserProfile profile) async {
     setState(() => _checkingVoice = true);
-    final addr = profile.useCustomPronouns
-        ? PersonaAddressing(
-            userPronoun: profile.userPronoun,
-            companionPronoun: profile.companionPronoun,
-            greetingCall: profile.nickname,
-            shortTag: '',
-          )
-        : resolvePersonaAddressing(
+    try {
+      final addr = profile.useCustomPronouns
+          ? PersonaAddressing(
+              userPronoun: profile.userPronoun,
+              companionPronoun: profile.companionPronoun,
+              greetingCall: profile.nickname,
+              shortTag: '',
+            )
+          : resolvePersonaAddressing(
+              personaId: profile.activePersonaId,
+              userGender: profile.userGender,
+              userAge: profile.userAge,
+              nickname: profile.nickname,
+            );
+      final sample =
+          'Chào ${addr.greetingCall}, giọng đọc tiếng Việt của ReDawn đã hoạt động rồi nhé.';
+      final report = await ref
+          .read(audioAgentProvider)
+          .speakDiagnosticSample(
             personaId: profile.activePersonaId,
-            userGender: profile.userGender,
-            userAge: profile.userAge,
-            nickname: profile.nickname,
+            sampleText: sample,
+          )
+          .timeout(const Duration(seconds: 8));
+      if (mounted) {
+        setState(() => _ttsReport = report);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _ttsReport = TtsDiagnosticReport(
+            isInitialized: false,
+            hasVietnamese: false,
+            engineName: 'Không xác định',
+            selectedVoice: 'Chưa sẵn sàng',
+            availableViVoiceCount: 0,
+            message:
+                'Không kiểm tra được giọng đọc kịp thời ($e). Hãy kiểm tra Google Speech Services và gói Tiếng Việt trong Cài đặt Android.',
           );
-    final sample =
-        'Chào ${addr.greetingCall}, giọng đọc tiếng Việt của ReDawn đã hoạt động rồi nhé.';
-    final report = await ref.read(audioAgentProvider).speakDiagnosticSample(
-          personaId: profile.activePersonaId,
-          sampleText: sample,
-        );
-    if (mounted) {
-      setState(() {
-        _ttsReport = report;
-        _checkingVoice = false;
-      });
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _checkingVoice = false);
+      }
     }
   }
 
