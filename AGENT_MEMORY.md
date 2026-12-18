@@ -29,18 +29,18 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `4`
-- `project_version`: `0.1.1-alpha` (`0.1.1+2`)
+- `memory_revision`: `5`
+- `project_version`: `0.1.2-alpha` (`0.1.2+3`)
 - `branch`: `main` (duy nhất)
 - `github_repo`: `https://github.com/tandzp0o/redawn`
-- `latest_release`: `v0.1.1-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.1-alpha`)
+- `latest_release`: `v0.1.2-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.2-alpha`)
 - `last_updated`: `2026-12-19`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
 - `last_verified`:
   - `flutter analyze`: **0 issues** (`No issues found!`)
   - `flutter test`: **9/9 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`)
-  - Release APKs built (`0.1.1+2`): `redawn-v0.1.1-alpha-arm64-v8a.apk` (26.3 MB), `redawn-v0.1.1-alpha-universal.apk` (66.1 MB)
+  - Release APKs built (`0.1.2+3`): `redawn-v0.1.2-alpha-arm64-v8a.apk` (26.4 MB), `redawn-v0.1.2-alpha-universal.apk` (66.1 MB), verified all 6 `ic_notif_*` drawables via `aapt2 dump resources`
 
 ---
 
@@ -59,6 +59,7 @@
 - **Flutter 3.50 Material:** Dùng `package:material_ui/material_ui.dart` (`material_ui: ^1.14.0` trong `pubspec.yaml`), KHÔNG import `package:flutter/material.dart`.
 - **`file_picker` v13.6.3:** Dùng `FilePicker.pickFiles(...)`, KHÔNG dùng `FilePicker.platform.pickFiles()`.
 - **`flutter_local_notifications` v23.2.0:** `initialize(settings: ...)` và `show(id: ..., ...)` dùng **named parameters**. Cần `isCoreLibraryDesugaringEnabled = true` (`desugar_jdk_libs:2.1.4`).
+- **R8 resource shrinking & màn hình đen khi khởi động:** Mọi icon thông báo động chỉ được gọi qua chuỗi Dart (`ic_notif_redawn`, `ic_notif_pet_*`) **PHẢI** khai báo trong `android/app/src/main/res/raw/keep.xml` (`tools:keep="..."`), nếu không R8 sẽ xóa khỏi APK release và `FlutterLocalNotificationsPlugin.initialize()` ném `PlatformException(invalid_icon)` trước `runApp()`. Luôn bọc `try/catch` kèm fallback `@mipmap/ic_launcher` trong `lib/main.dart`.
 - **Android 11+ `flutter_tts` & `just_audio`:** Phải khai báo `<action android:name="android.intent.action.TTS_SERVICE" />` trong `<queries>` của `AndroidManifest.xml`. Khởi tạo `AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false)` cho BGM/SFX để không cướp AudioFocus của TTS.
 - **`alarm` v5.15.0:** `AlarmSet` từ `package:alarm/utils/alarm_set.dart`. `VolumeSettings.fade(...)` KHÔNG đặt `const`. `NotificationSettings` hỗ trợ `icon` (drawable name) & `iconColor`.
 - **`flutter_overlay_window` v1.0.2:**
@@ -80,7 +81,8 @@
 
 ## 6. Completed Milestones
 - **Phase 0 & Phase 1 (`v0.1.0-alpha`):** Hoàn tất bộ spec v2.0, assets offline, Drift DB 12 bảng, Theme Engine 5 theme + Custom Editor, Empathy Engine 3 tầng, Alarm + Morning Briefing, Android Comic Pet Overlay, Test Lab, 7/7 tests pass, build APK release đầu tiên.
-- **v0.1.1-alpha Feedback Upgrade:** Logo app ReDawn cố định + icon/avatar thông báo động theo Pet; sửa giọng nói tiếng Việt Android (`TTS_SERVICE`, AudioFocus, kiểm tra TTS); nâng cấp Drift `v2` & 5 cá tính riêng biệt (thêm Mèo Mochi, xưng hô Quản gia/Tổng tài theo giới tính & tuổi); nâng cấp Pet Overlay thành menu trợ lý mini (To-do, Focus 25p/Nghỉ 5p, Mood, Mở app, Ẩn Pet, fallback offline), 9/9 tests pass, build APK release mới.
+- **v0.1.1-alpha Feedback Upgrade:** Logo app ReDawn cố định + icon/avatar thông báo động theo Pet; sửa giọng nói tiếng Việt Android (`TTS_SERVICE`, AudioFocus, kiểm tra TTS); nâng cấp Drift `v2` & 5 cá tính riêng biệt (thêm Mèo Mochi, xưng hô Quản gia/Tổng tài theo giới tính & tuổi); nâng cấp Pet Overlay thành menu trợ lý mini (To-do, Focus 25p/Nghỉ 5p, Mood, Mở app, Ẩn Pet, fallback offline), 9/9 tests pass.
+- **v0.1.2-alpha Hotfix:** Sửa lỗi màn hình đen khi mở app ở `v0.1.1-alpha` do R8 xóa `ic_notif_*` drawables (thêm `android/app/src/main/res/raw/keep.xml`, bọc `try/catch` fallback trong `main.dart` & `notification_service.dart`, xác nhận đủ 6 icon bằng `aapt2`).
 
 ---
 
