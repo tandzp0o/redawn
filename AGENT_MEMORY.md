@@ -29,18 +29,18 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `5`
-- `project_version`: `0.1.2-alpha` (`0.1.2+3`)
+- `memory_revision`: `6`
+- `project_version`: `0.1.3-alpha` (`0.1.3+4`)
 - `branch`: `main` (duy nhất)
 - `github_repo`: `https://github.com/tandzp0o/redawn`
-- `latest_release`: `v0.1.2-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.2-alpha`)
+- `latest_release`: `v0.1.3-alpha` (`https://github.com/tandzp0o/redawn/releases/tag/v0.1.3-alpha`)
 - `last_updated`: `2026-12-19`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
 - `last_verified`:
   - `flutter analyze`: **0 issues** (`No issues found!`)
-  - `flutter test`: **9/9 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`)
-  - Release APKs built (`0.1.2+3`): `redawn-v0.1.2-alpha-arm64-v8a.apk` (26.4 MB), `redawn-v0.1.2-alpha-universal.apk` (66.1 MB), verified all 6 `ic_notif_*` drawables via `aapt2 dump resources`
+  - `flutter test`: **10/10 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`)
+  - Release APKs built (`0.1.3+4`): `redawn-v0.1.3-alpha-arm64-v8a.apk` (26.4 MB), `redawn-v0.1.3-alpha-universal.apk` (66.1 MB), verified all 6 `ic_notif_*` drawables via `aapt2 dump resources`
 
 ---
 
@@ -60,7 +60,7 @@
 - **`file_picker` v13.6.3:** Dùng `FilePicker.pickFiles(...)`, KHÔNG dùng `FilePicker.platform.pickFiles()`.
 - **`flutter_local_notifications` v23.2.0:** `initialize(settings: ...)` và `show(id: ..., ...)` dùng **named parameters**. Cần `isCoreLibraryDesugaringEnabled = true` (`desugar_jdk_libs:2.1.4`).
 - **R8 resource shrinking & màn hình đen khi khởi động:** Mọi icon thông báo động chỉ được gọi qua chuỗi Dart (`ic_notif_redawn`, `ic_notif_pet_*`) **PHẢI** khai báo trong `android/app/src/main/res/raw/keep.xml` (`tools:keep="..."`), nếu không R8 sẽ xóa khỏi APK release và `FlutterLocalNotificationsPlugin.initialize()` ném `PlatformException(invalid_icon)` trước `runApp()`. Luôn bọc `try/catch` kèm fallback `@mipmap/ic_launcher` trong `lib/main.dart`.
-- **Android 11+ `flutter_tts` & `just_audio`:** Phải khai báo `<action android:name="android.intent.action.TTS_SERVICE" />` trong `<queries>` của `AndroidManifest.xml`. Khởi tạo `AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false)` cho BGM/SFX để không cướp AudioFocus của TTS.
+- **Android 11+ `flutter_tts` v4.2.5 & `just_audio`:** Phải khai báo `<action android:name="android.intent.action.TTS_SERVICE" />` trong `<queries>`. **BẮT BUỘC giữ `awaitSpeakCompletion(false)`** vì `FlutterTtsPlugin.kt` (`onError`) không gọi `speakResult.success(0)` khiến `await speak()` treo vĩnh viễn khi TTS lỗi. Luôn lọc bỏ giọng `network_required == '1'` hoặc `features` chứa `notInstalled`, gắn `.timeout(3s)` cho mọi platform call, và dùng `Completer` + completion/cancel/error handlers khi cần chờ đọc tuần tự. Khởi tạo `AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false)` cho BGM/SFX để không cướp AudioFocus.
 - **`alarm` v5.15.0:** `AlarmSet` từ `package:alarm/utils/alarm_set.dart`. `VolumeSettings.fade(...)` KHÔNG đặt `const`. `NotificationSettings` hỗ trợ `icon` (drawable name) & `iconColor`.
 - **`flutter_overlay_window` v1.0.2:**
   - `@pragma('vm:entry-point') void overlayMain()` phải đặt tại `lib/main.dart`. Hỗ trợ `notificationIcon` và `updateNotification(...)`.
@@ -83,6 +83,7 @@
 - **Phase 0 & Phase 1 (`v0.1.0-alpha`):** Hoàn tất bộ spec v2.0, assets offline, Drift DB 12 bảng, Theme Engine 5 theme + Custom Editor, Empathy Engine 3 tầng, Alarm + Morning Briefing, Android Comic Pet Overlay, Test Lab, 7/7 tests pass, build APK release đầu tiên.
 - **v0.1.1-alpha Feedback Upgrade:** Logo app ReDawn cố định + icon/avatar thông báo động theo Pet; sửa giọng nói tiếng Việt Android (`TTS_SERVICE`, AudioFocus, kiểm tra TTS); nâng cấp Drift `v2` & 5 cá tính riêng biệt (thêm Mèo Mochi, xưng hô Quản gia/Tổng tài theo giới tính & tuổi); nâng cấp Pet Overlay thành menu trợ lý mini (To-do, Focus 25p/Nghỉ 5p, Mood, Mở app, Ẩn Pet, fallback offline), 9/9 tests pass.
 - **v0.1.2-alpha Hotfix:** Sửa lỗi màn hình đen khi mở app ở `v0.1.1-alpha` do R8 xóa `ic_notif_*` drawables (thêm `android/app/src/main/res/raw/keep.xml`, bọc `try/catch` fallback trong `main.dart` & `notification_service.dart`, xác nhận đủ 6 icon bằng `aapt2`).
+- **v0.1.3-alpha TTS Fix:** Sửa lỗi treo spinner "Kiểm tra giọng nói tiếng Việt" do bug `awaitSpeakCompletion(true)` của `flutter_tts` 4.2.5, lọc bỏ giọng `network_required`/`notInstalled`, thêm timeout 3s cho toàn bộ platform call & `Completer` an toàn cho Morning Briefing, 10/10 tests pass.
 
 ---
 
