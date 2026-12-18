@@ -77,7 +77,7 @@ class OfflineVoicePanel extends ConsumerWidget {
                 const SizedBox(height: 3),
                 Text(
                   status.errorMessage!,
-                  maxLines: 2,
+                  maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 11.5,

@@ -70,17 +70,14 @@ void _ttsWorkerEntry(_WorkerInitArgs args) {
     sherpa_onnx.initBindings();
     final hasLexicon =
         args.lexiconPath.isNotEmpty && File(args.lexiconPath).existsSync();
-    final hasDataDir =
-        args.dataDir.isNotEmpty && Directory(args.dataDir).existsSync();
     final hasRuleFsts =
         args.ruleFstsPath.isNotEmpty && File(args.ruleFstsPath).existsSync();
 
-    sherpa_onnx.OfflineTts buildConfig({required bool useLexicon}) {
+    sherpa_onnx.OfflineTts buildConfig({required bool useRuleFsts}) {
       final vitsConfig = sherpa_onnx.OfflineTtsVitsModelConfig(
         model: args.modelPath,
         tokens: args.tokensPath,
-        lexicon: useLexicon ? args.lexiconPath : '',
-        dataDir: hasDataDir ? args.dataDir : '',
+        lexicon: hasLexicon ? args.lexiconPath : '',
         noiseScale: 0.667,
         noiseScaleW: 0.8,
         lengthScale: 1.0,
@@ -92,20 +89,20 @@ void _ttsWorkerEntry(_WorkerInitArgs args) {
           provider: 'cpu',
           debug: false,
         ),
-        ruleFsts: hasRuleFsts ? args.ruleFstsPath : '',
+        ruleFsts: (useRuleFsts && hasRuleFsts) ? args.ruleFstsPath : '',
         maxNumSentences: 1,
       );
       return sherpa_onnx.OfflineTts(config);
     }
 
-    if (hasLexicon) {
+    if (hasRuleFsts) {
       try {
-        tts = buildConfig(useLexicon: true);
+        tts = buildConfig(useRuleFsts: true);
       } catch (_) {
-        tts = buildConfig(useLexicon: false);
+        tts = buildConfig(useRuleFsts: false);
       }
     } else {
-      tts = buildConfig(useLexicon: false);
+      tts = buildConfig(useRuleFsts: false);
     }
 
     args.replyPort.send(commandPort.sendPort);
@@ -123,7 +120,7 @@ void _ttsWorkerEntry(_WorkerInitArgs args) {
       commandPort.close();
       return;
     }
-    if (message is Map<String, dynamic>) {
+    if (message is Map) {
       final id = message['id'] as int;
       final text = message['text'] as String;
       final speed = (message['speed'] as num).toDouble();
@@ -165,6 +162,14 @@ Future<void> _extractArchiveInIsolate(List<String> paths) async {
   await extractFileToDisk(archivePath, outputDir, throwOnError: true);
 }
 
+/// Top-level wrapper so `Isolate.run` never captures an instance `this`
+/// (which holds unsendable `ReceivePort` / `Completer` / `ValueNotifier` fields).
+Future<void> _extractInBackground(String archivePath, String outputDir) {
+  return Isolate.run(
+    () => _extractArchiveInIsolate([archivePath, outputDir]),
+  );
+}
+
 /// Manages 1-tap download, extraction, storage, and background-isolate synthesis
 /// for the open-source offline Vietnamese Piper VITS model via `sherpa_onnx`.
 /// Works on all Android devices including China-ROM phones without Google TTS.
@@ -199,6 +204,15 @@ class OfflineAiVoiceService {
   int _nextReqId = 1;
   final Map<int, Completer<String?>> _pendingReqs = {};
   bool _downloadCancelled = false;
+  String? _lastWorkerError;
+
+  @visibleForTesting
+  static Future<void> extractArchiveInBackground(
+    String archivePath,
+    String outputDir,
+  ) {
+    return _extractInBackground(archivePath, outputDir);
+  }
 
   /// Maps FlutterTTS persona rate (~0.43..0.52) to sherpa_onnx speed (~0.85..1.15).
   static double mapPersonaRateToSherpaSpeed(double personaSpeechRate) {
@@ -236,9 +250,13 @@ class OfflineAiVoiceService {
       final modelDir = Directory(p.join(root.path, modelFolderName));
       final onnx = File(p.join(modelDir.path, modelFileName));
       final tokens = File(p.join(modelDir.path, 'tokens.txt'));
+      final lexicon = File(p.join(root.path, 'lexicon-vi.txt'));
+      // sherpa_onnx v2.0+ ignores espeak dataDir and requires lexicon-vi.txt.
       return await onnx.exists() &&
           await onnx.length() > 1000000 &&
-          await tokens.exists();
+          await tokens.exists() &&
+          await lexicon.exists() &&
+          await lexicon.length() > 10000;
     } catch (_) {
       return false;
     }
@@ -328,41 +346,50 @@ class OfflineAiVoiceService {
         await existingDir.delete(recursive: true);
       }
 
-      await Isolate.run(
-        () => _extractArchiveInIsolate([tmpModelArchive.path, root.path]),
-      );
+      await extractArchiveInBackground(tmpModelArchive.path, root.path);
       await _safeDelete(tmpModelArchive);
 
-      // Optional lexicon + Vietnamese text normalization FST for dates/numbers
+      if (_downloadCancelled) {
+        await refreshStatus();
+        return false;
+      }
+
+      // lexicon-vi.txt is REQUIRED by sherpa_onnx v2.0+ (espeak dataDir ignored).
       statusNotifier.value = const OfflineVoiceStatus(
         state: OfflineVoiceState.downloading,
-        progress: 0.88,
+        progress: 0.87,
         stageLabel: 'Đang tải bộ từ điển phát âm tiếng Việt...',
       );
-      try {
-        await _downloadFileWithProgress(
-          url: lexiconUrl,
-          destination: lexiconFile,
-          timeout: const Duration(seconds: 30),
-        );
-      } catch (_) {}
+      await _downloadFileWithProgress(
+        url: lexiconUrl,
+        destination: lexiconFile,
+        timeout: const Duration(seconds: 45),
+      );
+      if (_downloadCancelled) {
+        await refreshStatus();
+        return false;
+      }
+      if (!await lexiconFile.exists() || await lexiconFile.length() <= 10000) {
+        throw StateError('Tải từ điển phát âm tiếng Việt (lexicon-vi.txt) chưa hoàn tất.');
+      }
 
+      // Optional Vietnamese text normalization FST for dates/numbers/currency.
       try {
         await _downloadFileWithProgress(
           url: tnArchiveUrl,
           destination: tmpTnArchive,
           timeout: const Duration(seconds: 30),
         );
-        await Isolate.run(
-          () => _extractArchiveInIsolate([tmpTnArchive.path, root.path]),
-        );
+        if (!_downloadCancelled) {
+          await extractArchiveInBackground(tmpTnArchive.path, root.path);
+        }
         await _safeDelete(tmpTnArchive);
       } catch (_) {
         await _safeDelete(tmpTnArchive);
       }
 
       if (!await isModelInstalled()) {
-        throw StateError('Không tìm thấy file model sau khi giải nén.');
+        throw StateError('Thiếu tệp mô hình hoặc từ điển sau khi giải nén.');
       }
 
       statusNotifier.value = const OfflineVoiceStatus(
@@ -374,7 +401,11 @@ class OfflineAiVoiceService {
       _stopWorker();
       final loaded = await ensureEngineLoaded();
       if (!loaded) {
-        throw StateError('Không khởi tạo được engine sherpa_onnx trên máy này.');
+        final detail =
+            _lastWorkerError != null ? ' ($_lastWorkerError)' : '';
+        throw StateError(
+          'Không khởi tạo được engine sherpa_onnx trên máy này$detail',
+        );
       }
 
       final mb = await _estimateInstalledMb();
@@ -453,6 +484,7 @@ class OfflineAiVoiceService {
 
   Future<bool> _spawnWorker() async {
     if (!await isModelInstalled()) return false;
+    _lastWorkerError = null;
     try {
       final root = await _voicesRootDir();
       final modelDir = p.join(root.path, modelFolderName);
@@ -470,6 +502,7 @@ class OfflineAiVoiceService {
           if (msg is SendPort) {
             initCompleter.complete(msg);
           } else {
+            _lastWorkerError = msg?.toString() ?? 'Unknown worker init error';
             initCompleter.complete(null);
           }
           return;
@@ -502,6 +535,7 @@ class OfflineAiVoiceService {
         onTimeout: () => null,
       );
       if (sendPort == null) {
+        _lastWorkerError ??= 'Timed out waiting for TTS worker isolate';
         isolate.kill(priority: Isolate.immediate);
         replyPort.close();
         return false;
@@ -511,7 +545,8 @@ class OfflineAiVoiceService {
       _workerReplyPort = replyPort;
       _workerSendPort = sendPort;
       return true;
-    } catch (_) {
+    } catch (e) {
+      _lastWorkerError = e.toString();
       _stopWorker();
       return false;
     }
