@@ -1,0 +1,66 @@
+name: redawn
+description: "ReDawn — Local-First Cozy Alarm, To-do & Companion App"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  alarm: ^5.15.0
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
+  flutter_tts: ^4.2.5
+  flutter_overlay_window: ^1.0.2
+  flutter_local_notifications: ^23.2.0
+  permission_handler: ^13.1.1
+  image_picker: ^1.2.4
+  file_picker: ^13.6.3
+  share_plus: ^13.3.1
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/pets/gentle_female/
+    - assets/pets/cheerful_female/
+    - assets/pets/attentive_butler/
+    - assets/pets/cold_ceo/
+    - assets/pets/mochi_cat/
+    - assets/audio/rings/
+    - assets/audio/bgm/
+    - assets/audio/sfx/
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Variable.ttf
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf
+          weight: 400
