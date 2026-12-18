@@ -6,13 +6,24 @@ ReDawn kết hợp **báo thức buổi sáng**, **danh sách việc cần làm*
 
 ---
 
-## Điểm nổi bật (`v0.1.0-alpha`)
+## Tải xuống APK Android (`v0.1.1-alpha`)
+
+- **Tải nhanh cho đa số điện thoại Android (ARM64 — Khuyên dùng):**  
+  [redawn-v0.1.1-alpha-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.1.1-alpha-arm64-v8a.apk)
+- **Tải bản đầy đủ cho mọi kiến trúc máy (Universal):**  
+  [redawn-v0.1.1-alpha-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.1.1-alpha-universal.apk)
+- **Xem tất cả các bản phát hành:** [GitHub Releases (Latest)](https://github.com/tandzp0o/redawn/releases/latest)
+
+---
+
+## Điểm nổi bật (`v0.1.1-alpha`)
+- **Logo App cố định & Logo Thông báo động theo Pet:** Logo ứng dụng giữ nguyên biểu tượng bình minh ReDawn; icon thanh trạng thái và avatar thông báo đổi động theo từng Pet bạn chọn.
+- **Giọng nói tiếng Việt Android & Chẩn đoán nhanh:** Hỗ trợ `TTS_SERVICE` trên Android 11+, chọn giọng nam/nữ tiếng Việt theo Persona, không bị nhạc nền/SFX tranh AudioFocus, kèm nút kiểm tra giọng đọc trong phần Giao diện & Cài đặt.
+- **5 Cá tính Bạn đồng hành / Quản gia với Xưng hô theo Giới tính & Tuổi (phối tự do với 5 mẫu Pet hoặc ảnh từ máy):**
+  - *Linh — Dịu dàng* · *Na — Nhí nhảnh* · *Quản gia Sebastian* (`Cậu chủ`/`Cô chủ`/`Ngài`/`Phu nhân`) · *Tổng tài Minh Triết* (luôn xưng `anh` – gọi `em`) · *Mèo Mochi Hoàng Thượng* (`Mochi` – `sen`).
+- **Pet Overlay Trợ lý mini ngoài màn hình:** Chạm vào Pet mở menu nhanh gồm **Trò chuyện**, **Đọc việc**, **Focus 25p / Nghỉ 5p**, **Tâm trạng**, **Tick nhanh To-do**, **Mở app** và **Ẩn Pet**, vẫn phản hồi kể cả khi app chính ngủ nền.
 - **Bảo mật & Riêng tư tuyệt đối:** 12 bảng SQLite (`drift`) lưu cục bộ trên máy, không tài khoản, không backend, không Firebase/Crashlytics, không gọi font qua mạng. Có **Xuất/Nhập sao lưu `.json`** và **Xóa sạch dữ liệu 1 chạm**.
-- **Pet Overlay Bong bóng Truyện tranh:** Nhân vật anime/chibi nhỏ gọn bám mép màn hình, bung thoại truyện tranh trỏ đuôi đúng hướng nhân vật; hỗ trợ 3 chế độ `Chỉ chữ` / `Chỉ âm thanh` / `Cả hai`.
-- **4 Cá tính Bạn đồng hành / Quản gia (phối tự do với 5 mẫu Pet hoặc ảnh từ máy):**
-  - *Bạn đồng hành Dịu dàng* (Mặc định) · *Bạn thân Nhí nhảnh* · *Quản gia Tận tâm* · *Tổng tài Lạnh lùng*
-- **On-Device Empathy Engine:** Kết hợp **Lịch trình hằng ngày** + **Đường cơ sở cá nhân (EMA)** + **12 Trigger 2 chiều** (an ủi lúc mệt & khen thưởng lúc hoàn thành) + vòng học phản hồi 1 chạm (`♡` / `×`).
-- **Cozy Theme Engine:** 5 theme cài sẵn (*Kem Sáng Ấm*, *Đêm Mưa Lo-fi*, *Trà Matcha*, *Hoàng Hôn Pastel*, *Truyện Tranh Minimal*) + trình tạo Theme cá nhân.
+- **On-Device Empathy Engine & Cozy Theme Engine:** 5 theme cài sẵn (*Kem Sáng Ấm*, *Đêm Mưa Lo-fi*, *Trà Matcha*, *Hoàng Hôn Pastel*, *Truyện Tranh Minimal*) + trình tạo Theme cá nhân.
 
 ---
 
