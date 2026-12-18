@@ -1,19 +1,121 @@
 import 'dart:convert';
 import 'package:drift/drift.dart' hide Column;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 import 'package:redawn/features/routine/routine_editor_screen.dart';
 
-class CompanionScreen extends ConsumerWidget {
+class CompanionScreen extends ConsumerStatefulWidget {
   const CompanionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CompanionScreen> createState() => _CompanionScreenState();
+}
+
+class _CompanionScreenState extends ConsumerState<CompanionScreen> {
+  bool _syncPetAndPersona = true;
+
+  String _genderLabel(String code) {
+    return switch (code) {
+      'male' => 'Nam',
+      'female' => 'Nữ',
+      'other' => 'Khác',
+      _ => 'Chưa chọn',
+    };
+  }
+
+  Future<void> _selectPersona(
+    InstalledPersona persona,
+    UserProfile profile,
+  ) async {
+    final db = ref.read(appDatabaseProvider);
+    final orchestrator = ref.read(companionOrchestratorProvider);
+
+    final addressing = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: persona.id,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+
+    await db.updateProfile(
+      UserProfilesCompanion(
+        activePersonaId: Value(persona.id),
+        activePetId: _syncPetAndPersona
+            ? Value(linkedPetIdForPersona(persona.id))
+            : const Value.absent(),
+        userPronoun: Value(addressing.userPronoun),
+        companionPronoun: Value(addressing.companionPronoun),
+      ),
+    );
+    await orchestrator.syncIdleOverlay();
+    await orchestrator.triggerCompanion(
+      triggerReason: 'tap_random',
+      explanation: 'Bạn vừa chuyển sang ${persona.name}',
+      expression: 'happy',
+      bypassGuardrails: true,
+    );
+  }
+
+  Future<void> _selectPet(
+    InstalledPet pet,
+    UserProfile profile,
+  ) async {
+    final db = ref.read(appDatabaseProvider);
+    final orchestrator = ref.read(companionOrchestratorProvider);
+    final linkedPersonaId = _syncPetAndPersona ? linkedPersonaIdForPet(pet.id) : null;
+
+    if (linkedPersonaId != null) {
+      final addressing = profile.useCustomPronouns
+          ? PersonaAddressing(
+              userPronoun: profile.userPronoun,
+              companionPronoun: profile.companionPronoun,
+              greetingCall: profile.nickname,
+              shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+            )
+          : resolvePersonaAddressing(
+              personaId: linkedPersonaId,
+              userGender: profile.userGender,
+              userAge: profile.userAge,
+              nickname: profile.nickname,
+            );
+      await db.updateProfile(
+        UserProfilesCompanion(
+          activePetId: Value(pet.id),
+          activePersonaId: Value(linkedPersonaId),
+          userPronoun: Value(addressing.userPronoun),
+          companionPronoun: Value(addressing.companionPronoun),
+        ),
+      );
+    } else {
+      await db.updateProfile(
+        UserProfilesCompanion(activePetId: Value(pet.id)),
+      );
+    }
+
+    await orchestrator.syncIdleOverlay();
+    await orchestrator.triggerCompanion(
+      triggerReason: 'tap_random',
+      explanation: 'Bạn vừa chọn ${pet.name}',
+      expression: 'happy',
+      bypassGuardrails: true,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.redawn;
     final profile = ref.watch(userProfileProvider).asData?.value;
     final personas = ref.watch(personasProvider).asData?.value ?? const [];
@@ -26,7 +128,19 @@ class CompanionScreen extends ConsumerWidget {
     }
 
     final db = ref.read(appDatabaseProvider);
-    final orchestrator = ref.read(companionOrchestratorProvider);
+    final effectiveAddr = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -53,7 +167,7 @@ class CompanionScreen extends ConsumerWidget {
                     Row(
                       children: [
                         const Text(
-                          'Xưng hô & Tên gọi',
+                          'Hồ sơ & Cách xưng hô',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -61,16 +175,20 @@ class CompanionScreen extends ConsumerWidget {
                         ),
                         const Spacer(),
                         TextButton.icon(
-                          onPressed: () =>
-                              _editPronouns(context, ref, profile),
+                          onPressed: () => _editPronouns(context, profile),
                           icon: const Icon(Icons.edit_outlined, size: 18),
                           label: const Text('Chỉnh sửa'),
                         ),
                       ],
                     ),
                     Text(
-                      'Tên bạn: ${profile.nickname}  ·  Xưng hô: ${profile.companionPronoun} – ${profile.userPronoun}',
-                      style: TextStyle(color: t.textSecondary),
+                      'Tên: ${profile.nickname}  ·  ${_genderLabel(profile.userGender)}, ${profile.userAge} tuổi',
+                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Xưng hô hiện tại: ${effectiveAddr.shortTag} (gọi: "${effectiveAddr.greetingCall}") · ${profile.useCustomPronouns ? 'Tùy chỉnh tay' : 'Tự động theo từng Pet'}',
+                      style: TextStyle(fontSize: 13, color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -90,7 +208,7 @@ class CompanionScreen extends ConsumerWidget {
                         .where((p) => p.id == profile.activePersonaId)
                         .firstOrNull;
                     if (active != null) {
-                      _editCustomLine(context, ref, active);
+                      _editCustomLine(context, active);
                     }
                   },
                   child: const Text('+ Thêm câu thoại'),
@@ -105,29 +223,17 @@ class CompanionScreen extends ConsumerWidget {
                 cfg = jsonDecode(persona.configJson) as Map<String, dynamic>;
               } catch (_) {}
               final tagline = (cfg['tagline'] as String?) ?? '';
+              final previewAddr = resolvePersonaAddressing(
+                personaId: persona.id,
+                userGender: profile.userGender,
+                userAge: profile.userAge,
+                nickname: profile.nickname,
+              );
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: InkWell(
-                  onTap: () async {
-                    final userPronoun =
-                        (cfg['defaultUserPronoun'] as String?) ?? 'bạn';
-                    final compPronoun =
-                        (cfg['defaultCompanionPronoun'] as String?) ?? 'mình';
-                    await db.updateProfile(
-                      UserProfilesCompanion(
-                        activePersonaId: Value(persona.id),
-                        userPronoun: Value(userPronoun),
-                        companionPronoun: Value(compPronoun),
-                      ),
-                    );
-                    await orchestrator.triggerCompanion(
-                      triggerReason: 'tap_random',
-                      explanation: 'Bạn vừa chuyển sang ${persona.name}',
-                      expression: 'happy',
-                      bypassGuardrails: true,
-                    );
-                  },
+                  onTap: () => _selectPersona(persona, profile),
                   borderRadius: BorderRadius.circular(t.cardRadius),
                   child: Container(
                     padding: const EdgeInsets.all(14),
@@ -149,12 +255,37 @@ class CompanionScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                persona.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15.5,
-                                ),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      persona.name,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15.5,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: t.primary.withValues(alpha: 0.10),
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Text(
+                                      previewAddr.shortTag,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: t.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               if (tagline.isNotEmpty) ...[
                                 const SizedBox(height: 3),
@@ -177,22 +308,34 @@ class CompanionScreen extends ConsumerWidget {
                 ),
               );
             }),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Row(
               children: [
-                const Text(
-                  'Hình ảnh Pet hiển thị (Phối tự do)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                const Expanded(
+                  child: Text(
+                    'Hình ảnh Pet (Logo thông báo theo Pet)',
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  ),
                 ),
-                const Spacer(),
                 TextButton.icon(
-                  onPressed: () => _pickCustomPet(context, ref),
+                  onPressed: () => _pickCustomPet(context),
                   icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
                   label: const Text('Ảnh từ máy'),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Đổi tính cách & giọng nói đi kèm Pet'),
+              subtitle: const Text(
+                'Tắt nếu muốn phối tự do hình Pet này với tính cách khác',
+                style: TextStyle(fontSize: 12),
+              ),
+              value: _syncPetAndPersona,
+              onChanged: (v) => setState(() => _syncPetAndPersona = v),
+            ),
+            const SizedBox(height: 6),
             SizedBox(
               height: 132,
               child: ListView.separated(
@@ -211,15 +354,10 @@ class CompanionScreen extends ConsumerWidget {
                   } catch (_) {}
 
                   return InkWell(
-                    onTap: () async {
-                      await db.updateProfile(
-                        UserProfilesCompanion(activePetId: Value(pet.id)),
-                      );
-                      await orchestrator.syncIdleOverlay();
-                    },
+                    onTap: () => _selectPet(pet, profile),
                     borderRadius: BorderRadius.circular(t.cardRadius),
                     child: Container(
-                      width: 106,
+                      width: 108,
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: selected
@@ -382,77 +520,182 @@ class CompanionScreen extends ConsumerWidget {
 
   Future<void> _editPronouns(
     BuildContext context,
-    WidgetRef ref,
     UserProfile profile,
   ) async {
     final nickCtrl = TextEditingController(text: profile.nickname);
     final userCtrl = TextEditingController(text: profile.userPronoun);
     final compCtrl = TextEditingController(text: profile.companionPronoun);
+    var gender = profile.userGender;
+    var age = profile.userAge.clamp(10, 99);
+    var autoMode = !profile.useCustomPronouns;
 
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tên & Xưng hô'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nickCtrl,
-              decoration: const InputDecoration(labelText: 'Tên của bạn'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: compCtrl,
-              decoration:
-                  const InputDecoration(labelText: 'AI tự xưng (mình/em/tôi)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: userCtrl,
-              decoration: const InputDecoration(
-                labelText: 'AI gọi bạn (bạn/anh/cậu chủ)',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await ref.read(appDatabaseProvider).updateProfile(
-                    UserProfilesCompanion(
-                      nickname: Value(
-                        nickCtrl.text.trim().isEmpty
-                            ? 'Bạn'
-                            : nickCtrl.text.trim(),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final preview = resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: gender,
+            userAge: age,
+            nickname: nickCtrl.text.trim().isEmpty
+                ? 'Bạn'
+                : nickCtrl.text.trim(),
+          );
+          return AlertDialog(
+            title: const Text('Hồ sơ & Xưng hô'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: nickCtrl,
+                    onChanged: (_) => setDialogState(() {}),
+                    decoration: const InputDecoration(labelText: 'Tên của bạn'),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Giới tính',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Nam'),
+                        selected: gender == 'male',
+                        onSelected: (_) =>
+                            setDialogState(() => gender = 'male'),
                       ),
-                      companionPronoun: Value(
-                        compCtrl.text.trim().isEmpty
-                            ? 'mình'
-                            : compCtrl.text.trim(),
+                      ChoiceChip(
+                        label: const Text('Nữ'),
+                        selected: gender == 'female',
+                        onSelected: (_) =>
+                            setDialogState(() => gender = 'female'),
                       ),
-                      userPronoun: Value(
-                        userCtrl.text.trim().isEmpty
-                            ? 'bạn'
-                            : userCtrl.text.trim(),
+                      ChoiceChip(
+                        label: const Text('Khác'),
+                        selected: gender == 'other',
+                        onSelected: (_) =>
+                            setDialogState(() => gender = 'other'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text(
+                        'Tuổi:',
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.remove_circle_outline),
+                        onPressed:
+                            age > 10 ? () => setDialogState(() => age--) : null,
+                      ),
+                      Text(
+                        '$age',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        onPressed:
+                            age < 99 ? () => setDialogState(() => age++) : null,
+                      ),
+                    ],
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Tự động đổi xưng hô theo từng Pet'),
+                    subtitle: Text(
+                      autoMode
+                          ? 'Hiện tại: ${preview.shortTag} (gọi: "${preview.greetingCall}")'
+                          : 'Đang dùng xưng hô tự nhập',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    value: autoMode,
+                    onChanged: (v) => setDialogState(() => autoMode = v),
+                  ),
+                  if (!autoMode) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: compCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'AI tự xưng (mình/anh/tôi/Mochi)',
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: userCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'AI gọi bạn (bạn/em/cậu chủ/cô chủ)',
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Hủy'),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  final nick = nickCtrl.text.trim().isEmpty
+                      ? 'Bạn'
+                      : nickCtrl.text.trim();
+                  final autoAddr = resolvePersonaAddressing(
+                    personaId: profile.activePersonaId,
+                    userGender: gender,
+                    userAge: age,
+                    nickname: nick,
                   );
-              if (ctx.mounted) Navigator.pop(ctx);
-            },
-            child: const Text('Lưu'),
-          ),
-        ],
+                  await ref.read(appDatabaseProvider).updateProfile(
+                        UserProfilesCompanion(
+                          nickname: Value(nick),
+                          userGender: Value(gender),
+                          userAge: Value(age),
+                          useCustomPronouns: Value(!autoMode),
+                          companionPronoun: Value(
+                            autoMode
+                                ? autoAddr.companionPronoun
+                                : (compCtrl.text.trim().isEmpty
+                                    ? 'mình'
+                                    : compCtrl.text.trim()),
+                          ),
+                          userPronoun: Value(
+                            autoMode
+                                ? autoAddr.userPronoun
+                                : (userCtrl.text.trim().isEmpty
+                                    ? 'bạn'
+                                    : userCtrl.text.trim()),
+                          ),
+                        ),
+                      );
+                  await ref
+                      .read(companionOrchestratorProvider)
+                      .syncIdleOverlay();
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('Lưu'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
   Future<void> _editCustomLine(
     BuildContext context,
-    WidgetRef ref,
     InstalledPersona persona,
   ) async {
     final lineCtrl = TextEditingController();
@@ -465,7 +708,7 @@ class CompanionScreen extends ConsumerWidget {
           maxLines: 3,
           decoration: const InputDecoration(
             hintText:
-                'Ví dụ: Cố lên {nickname}, chỉ còn {pending_count} việc thôi!',
+                'Ví dụ: Cố lên {greeting_call}, chỉ còn {pending_count} việc thôi!',
           ),
         ),
         actions: [
@@ -504,7 +747,7 @@ class CompanionScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _pickCustomPet(BuildContext context, WidgetRef ref) async {
+  Future<void> _pickCustomPet(BuildContext context) async {
     final picker = ImagePicker();
     final file = await picker.pickImage(source: ImageSource.gallery);
     if (file == null) return;

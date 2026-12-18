@@ -6,6 +6,7 @@ import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -22,6 +23,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _selectedPersonaId = 'gentle_female';
   String _selectedPreset = 'office';
   String _chronotype = 'balanced';
+  String _userGender = 'male';
+  int _userAge = 22;
 
   @override
   void dispose() {
@@ -39,13 +42,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final nick = _nicknameController.text.trim().isEmpty
         ? 'Bạn'
         : _nicknameController.text.trim();
+    final addressing = resolvePersonaAddressing(
+      personaId: persona.id,
+      userGender: _userGender,
+      userAge: _userAge,
+      nickname: nick,
+    );
 
     await db.applyRoutinePreset(_selectedPreset);
     await db.updateProfile(
       UserProfilesCompanion(
         nickname: Value(nick),
-        userPronoun: Value(persona.defaultUserPronoun),
-        companionPronoun: Value(persona.defaultCompanionPronoun),
+        userGender: Value(_userGender),
+        userAge: Value(_userAge),
+        useCustomPronouns: const Value(false),
+        userPronoun: Value(addressing.userPronoun),
+        companionPronoun: Value(addressing.companionPronoun),
         chronotype: Value(_chronotype),
         activePersonaId: Value(persona.id),
         activePetId: Value(persona.defaultPetId),
@@ -78,6 +90,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(20, 14, 12, 6),
               child: Row(
                 children: [
+                  Image.asset(
+                    'assets/branding/redawn_logo.png',
+                    width: 28,
+                    height: 28,
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     'ReDawn',
                     style: TextStyle(
@@ -159,14 +177,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Center(
-          child: PetCharacterView(
-            imagePath: 'assets/pets/gentle_female/idle.png',
-            size: 148,
+          child: Image.asset(
+            'assets/branding/redawn_logo.png',
+            width: 108,
+            height: 108,
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Text(
           'Chào mừng đến với ReDawn',
           textAlign: TextAlign.center,
@@ -183,9 +202,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(color: t.textSecondary, height: 1.45),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         Text(
-          'Bạn muốn được gọi là gì?',
+          'Tên gọi của bạn',
           style: TextStyle(
             fontWeight: FontWeight.w600,
             color: t.textPrimary,
@@ -194,11 +213,73 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 8),
         TextField(
           controller: _nicknameController,
+          onChanged: (_) => setState(() {}),
           decoration: const InputDecoration(
-            hintText: 'Ví dụ: Minh, Lan, Cậu chủ...',
+            hintText: 'Ví dụ: Minh, Lan, An...',
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        Text(
+          'Giới tính & Tuổi (để Pet xưng hô đúng vai)',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: t.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  _choiceChip('Nam', 'male', _userGender, (v) {
+                    setState(() => _userGender = v);
+                  }),
+                  _choiceChip('Nữ', 'female', _userGender, (v) {
+                    setState(() => _userGender = v);
+                  }),
+                  _choiceChip('Khác', 'other', _userGender, (v) {
+                    setState(() => _userGender = v);
+                  }),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: t.surfaceVariant.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.remove_rounded, size: 18),
+                    onPressed: _userAge > 10
+                        ? () => setState(() => _userAge--)
+                        : null,
+                  ),
+                  Text(
+                    '$_userAge tuổi',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    onPressed: _userAge < 99
+                        ? () => setState(() => _userAge++)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
         Text(
           'Nhịp sinh hoạt tự nhiên của bạn?',
           style: TextStyle(
@@ -227,6 +308,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildPersonaStep(RedawnThemeTokens t) {
+    final nick = _nicknameController.text.trim().isEmpty
+        ? 'Bạn'
+        : _nicknameController.text.trim();
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -240,13 +324,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Mỗi cá tính có cách nói chuyện và chất giọng riêng. Bạn có thể đổi hoặc phối tự do với hình Pet bất cứ lúc nào.',
+          'Mỗi cá tính có cách nói chuyện và xưng hô riêng theo giới tính & tuổi của bạn. Bạn có thể đổi bất cứ lúc nào.',
           style: TextStyle(color: t.textSecondary),
         ),
         const SizedBox(height: 16),
         ...builtinPersonas.map((p) {
           final pet = builtinPets.firstWhere((e) => e.id == p.defaultPetId);
           final selected = _selectedPersonaId == p.id;
+          final addressing = resolvePersonaAddressing(
+            personaId: p.id,
+            userGender: _userGender,
+            userAge: _userAge,
+            nickname: nick,
+          );
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
@@ -284,12 +374,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               fontSize: 16,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           Text(
                             p.tagline,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12.5,
                               color: t.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.primary.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              'Gọi bạn: "${addressing.greetingCall}" (${addressing.shortTag})',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: t.primary,
+                              ),
                             ),
                           ),
                         ],

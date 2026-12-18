@@ -6,6 +6,11 @@ class UserProfiles extends Table {
   TextColumn get userPronoun => text().withDefault(const Constant('bạn'))();
   TextColumn get companionPronoun =>
       text().withDefault(const Constant('mình'))();
+  TextColumn get userGender =>
+      text().withDefault(const Constant('unspecified'))();
+  IntColumn get userAge => integer().withDefault(const Constant(22))();
+  BoolColumn get useCustomPronouns =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get chronotype =>
       text().withDefault(const Constant('balanced'))();
   BoolColumn get onboardingCompleted =>

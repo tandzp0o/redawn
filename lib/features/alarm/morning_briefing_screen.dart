@@ -36,16 +36,22 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
     final personaId = widget.personaIdOverride ?? profile.activePersonaId;
     final allTodos = await db.getAllTodos();
     final pending = allTodos.where((t) => !t.isCompleted).take(3).toList();
+    final pendingCount = allTodos.where((t) => !t.isCompleted).length;
+    final completedCount = allTodos.where((t) => t.isCompleted).length;
 
-    final greetingDecision = await empathy.buildDecisionForTrigger(
+    final greetingText = await empathy.formatLineForTrigger(
+      profile: profile,
       triggerReason: 'morning_greeting',
-      explanation: 'Morning Briefing',
-      bypassGuardrails: true,
+      personaIdOverride: personaId,
+      pendingCount: pendingCount,
+      completedCount: completedCount,
     );
-    final closingDecision = await empathy.buildDecisionForTrigger(
+    final closingText = await empathy.formatLineForTrigger(
+      profile: profile,
       triggerReason: 'closing',
-      explanation: 'Morning Briefing Closing',
-      bypassGuardrails: true,
+      personaIdOverride: personaId,
+      pendingCount: pendingCount,
+      completedCount: completedCount,
     );
 
     if (!mounted) return;
@@ -55,10 +61,9 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
     });
 
     await audio.playMorningBriefing(
-      greeting: greetingDecision?.text ??
-          'Chào buổi sáng ${profile.nickname}, chúc một ngày nhẹ nhàng.',
+      greeting: greetingText,
       topTodos: pending,
-      closing: closingDecision?.text ?? 'Cứ từng bước một thôi nhé.',
+      closing: closingText,
       personaId: personaId,
       soundEnabled: !_textOnly,
       onSubtitle: (sub) {

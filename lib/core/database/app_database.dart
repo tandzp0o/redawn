@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'redawn_local'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -36,28 +36,17 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await _seedInitialData();
         },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(userProfiles, userProfiles.userGender);
+            await m.addColumn(userProfiles, userProfiles.userAge);
+            await m.addColumn(userProfiles, userProfiles.useCustomPronouns);
+            await syncBuiltinPersonasAndPets();
+          }
+        },
       );
 
-  Future<void> _seedInitialData() async {
-    await into(userProfiles).insert(
-      const UserProfilesCompanion(id: Value(1)),
-      mode: InsertMode.insertOrIgnore,
-    );
-
-    await applyRoutinePreset('office');
-
-    for (final t in builtinThemes) {
-      await into(installedThemes).insert(
-        InstalledThemesCompanion.insert(
-          id: t.id,
-          name: t.name,
-          isBuiltin: const Value(true),
-          configJson: t.toJsonString(),
-        ),
-        mode: InsertMode.insertOrReplace,
-      );
-    }
-
+  Future<void> syncBuiltinPersonasAndPets() async {
     for (final p in builtinPersonas) {
       await into(installedPersonas).insert(
         InstalledPersonasCompanion.insert(
@@ -83,6 +72,29 @@ class AppDatabase extends _$AppDatabase {
         mode: InsertMode.insertOrReplace,
       );
     }
+  }
+
+  Future<void> _seedInitialData() async {
+    await into(userProfiles).insert(
+      const UserProfilesCompanion(id: Value(1)),
+      mode: InsertMode.insertOrIgnore,
+    );
+
+    await applyRoutinePreset('office');
+
+    for (final t in builtinThemes) {
+      await into(installedThemes).insert(
+        InstalledThemesCompanion.insert(
+          id: t.id,
+          name: t.name,
+          isBuiltin: const Value(true),
+          configJson: t.toJsonString(),
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+    }
+
+    await syncBuiltinPersonasAndPets();
 
     await _seedDefaultBaselines();
   }
@@ -272,12 +284,15 @@ class AppDatabase extends _$AppDatabase {
     final personas = await select(installedPersonas).get();
 
     final map = {
-      'schemaVersion': 1,
+      'schemaVersion': 2,
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'nickname': profile.nickname,
         'userPronoun': profile.userPronoun,
         'companionPronoun': profile.companionPronoun,
+        'userGender': profile.userGender,
+        'userAge': profile.userAge,
+        'useCustomPronouns': profile.useCustomPronouns,
         'chronotype': profile.chronotype,
         'outputMode': profile.outputMode,
         'autoTextOnSilent': profile.autoTextOnSilent,
@@ -375,6 +390,11 @@ class AppDatabase extends _$AppDatabase {
             userPronoun: Value((p['userPronoun'] as String?) ?? 'bạn'),
             companionPronoun:
                 Value((p['companionPronoun'] as String?) ?? 'mình'),
+            userGender:
+                Value((p['userGender'] as String?) ?? 'unspecified'),
+            userAge: Value((p['userAge'] as num?)?.toInt() ?? 22),
+            useCustomPronouns:
+                Value((p['useCustomPronouns'] as bool?) ?? false),
             chronotype: Value((p['chronotype'] as String?) ?? 'balanced'),
             outputMode: Value((p['outputMode'] as String?) ?? 'both'),
             autoTextOnSilent: Value((p['autoTextOnSilent'] as bool?) ?? true),

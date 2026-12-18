@@ -54,6 +54,45 @@ class $UserProfilesTable extends UserProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant('mình'),
   );
+  static const VerificationMeta _userGenderMeta = const VerificationMeta(
+    'userGender',
+  );
+  @override
+  late final GeneratedColumn<String> userGender = GeneratedColumn<String>(
+    'user_gender',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('unspecified'),
+  );
+  static const VerificationMeta _userAgeMeta = const VerificationMeta(
+    'userAge',
+  );
+  @override
+  late final GeneratedColumn<int> userAge = GeneratedColumn<int>(
+    'user_age',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(22),
+  );
+  static const VerificationMeta _useCustomPronounsMeta = const VerificationMeta(
+    'useCustomPronouns',
+  );
+  @override
+  late final GeneratedColumn<bool> useCustomPronouns = GeneratedColumn<bool>(
+    'use_custom_pronouns',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("use_custom_pronouns" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _chronotypeMeta = const VerificationMeta(
     'chronotype',
   );
@@ -298,6 +337,9 @@ class $UserProfilesTable extends UserProfiles
     nickname,
     userPronoun,
     companionPronoun,
+    userGender,
+    userAge,
+    useCustomPronouns,
     chronotype,
     onboardingCompleted,
     outputMode,
@@ -353,6 +395,27 @@ class $UserProfilesTable extends UserProfiles
         companionPronoun.isAcceptableOrUnknown(
           data['companion_pronoun']!,
           _companionPronounMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_gender')) {
+      context.handle(
+        _userGenderMeta,
+        userGender.isAcceptableOrUnknown(data['user_gender']!, _userGenderMeta),
+      );
+    }
+    if (data.containsKey('user_age')) {
+      context.handle(
+        _userAgeMeta,
+        userAge.isAcceptableOrUnknown(data['user_age']!, _userAgeMeta),
+      );
+    }
+    if (data.containsKey('use_custom_pronouns')) {
+      context.handle(
+        _useCustomPronounsMeta,
+        useCustomPronouns.isAcceptableOrUnknown(
+          data['use_custom_pronouns']!,
+          _useCustomPronounsMeta,
         ),
       );
     }
@@ -534,6 +597,18 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.string,
         data['${effectivePrefix}companion_pronoun'],
       )!,
+      userGender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_gender'],
+      )!,
+      userAge: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_age'],
+      )!,
+      useCustomPronouns: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}use_custom_pronouns'],
+      )!,
       chronotype: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}chronotype'],
@@ -620,6 +695,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final String nickname;
   final String userPronoun;
   final String companionPronoun;
+  final String userGender;
+  final int userAge;
+  final bool useCustomPronouns;
   final String chronotype;
   final bool onboardingCompleted;
   final String outputMode;
@@ -643,6 +721,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.nickname,
     required this.userPronoun,
     required this.companionPronoun,
+    required this.userGender,
+    required this.userAge,
+    required this.useCustomPronouns,
     required this.chronotype,
     required this.onboardingCompleted,
     required this.outputMode,
@@ -669,6 +750,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['nickname'] = Variable<String>(nickname);
     map['user_pronoun'] = Variable<String>(userPronoun);
     map['companion_pronoun'] = Variable<String>(companionPronoun);
+    map['user_gender'] = Variable<String>(userGender);
+    map['user_age'] = Variable<int>(userAge);
+    map['use_custom_pronouns'] = Variable<bool>(useCustomPronouns);
     map['chronotype'] = Variable<String>(chronotype);
     map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
     map['output_mode'] = Variable<String>(outputMode);
@@ -696,6 +780,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       nickname: Value(nickname),
       userPronoun: Value(userPronoun),
       companionPronoun: Value(companionPronoun),
+      userGender: Value(userGender),
+      userAge: Value(userAge),
+      useCustomPronouns: Value(useCustomPronouns),
       chronotype: Value(chronotype),
       onboardingCompleted: Value(onboardingCompleted),
       outputMode: Value(outputMode),
@@ -727,6 +814,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       nickname: serializer.fromJson<String>(json['nickname']),
       userPronoun: serializer.fromJson<String>(json['userPronoun']),
       companionPronoun: serializer.fromJson<String>(json['companionPronoun']),
+      userGender: serializer.fromJson<String>(json['userGender']),
+      userAge: serializer.fromJson<int>(json['userAge']),
+      useCustomPronouns: serializer.fromJson<bool>(json['useCustomPronouns']),
       chronotype: serializer.fromJson<String>(json['chronotype']),
       onboardingCompleted: serializer.fromJson<bool>(
         json['onboardingCompleted'],
@@ -759,6 +849,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'nickname': serializer.toJson<String>(nickname),
       'userPronoun': serializer.toJson<String>(userPronoun),
       'companionPronoun': serializer.toJson<String>(companionPronoun),
+      'userGender': serializer.toJson<String>(userGender),
+      'userAge': serializer.toJson<int>(userAge),
+      'useCustomPronouns': serializer.toJson<bool>(useCustomPronouns),
       'chronotype': serializer.toJson<String>(chronotype),
       'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
       'outputMode': serializer.toJson<String>(outputMode),
@@ -785,6 +878,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     String? nickname,
     String? userPronoun,
     String? companionPronoun,
+    String? userGender,
+    int? userAge,
+    bool? useCustomPronouns,
     String? chronotype,
     bool? onboardingCompleted,
     String? outputMode,
@@ -808,6 +904,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     nickname: nickname ?? this.nickname,
     userPronoun: userPronoun ?? this.userPronoun,
     companionPronoun: companionPronoun ?? this.companionPronoun,
+    userGender: userGender ?? this.userGender,
+    userAge: userAge ?? this.userAge,
+    useCustomPronouns: useCustomPronouns ?? this.useCustomPronouns,
     chronotype: chronotype ?? this.chronotype,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     outputMode: outputMode ?? this.outputMode,
@@ -838,6 +937,13 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       companionPronoun: data.companionPronoun.present
           ? data.companionPronoun.value
           : this.companionPronoun,
+      userGender: data.userGender.present
+          ? data.userGender.value
+          : this.userGender,
+      userAge: data.userAge.present ? data.userAge.value : this.userAge,
+      useCustomPronouns: data.useCustomPronouns.present
+          ? data.useCustomPronouns.value
+          : this.useCustomPronouns,
       chronotype: data.chronotype.present
           ? data.chronotype.value
           : this.chronotype,
@@ -900,6 +1006,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('nickname: $nickname, ')
           ..write('userPronoun: $userPronoun, ')
           ..write('companionPronoun: $companionPronoun, ')
+          ..write('userGender: $userGender, ')
+          ..write('userAge: $userAge, ')
+          ..write('useCustomPronouns: $useCustomPronouns, ')
           ..write('chronotype: $chronotype, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('outputMode: $outputMode, ')
@@ -928,6 +1037,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     nickname,
     userPronoun,
     companionPronoun,
+    userGender,
+    userAge,
+    useCustomPronouns,
     chronotype,
     onboardingCompleted,
     outputMode,
@@ -955,6 +1067,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.nickname == this.nickname &&
           other.userPronoun == this.userPronoun &&
           other.companionPronoun == this.companionPronoun &&
+          other.userGender == this.userGender &&
+          other.userAge == this.userAge &&
+          other.useCustomPronouns == this.useCustomPronouns &&
           other.chronotype == this.chronotype &&
           other.onboardingCompleted == this.onboardingCompleted &&
           other.outputMode == this.outputMode &&
@@ -980,6 +1095,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<String> nickname;
   final Value<String> userPronoun;
   final Value<String> companionPronoun;
+  final Value<String> userGender;
+  final Value<int> userAge;
+  final Value<bool> useCustomPronouns;
   final Value<String> chronotype;
   final Value<bool> onboardingCompleted;
   final Value<String> outputMode;
@@ -1003,6 +1121,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.nickname = const Value.absent(),
     this.userPronoun = const Value.absent(),
     this.companionPronoun = const Value.absent(),
+    this.userGender = const Value.absent(),
+    this.userAge = const Value.absent(),
+    this.useCustomPronouns = const Value.absent(),
     this.chronotype = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.outputMode = const Value.absent(),
@@ -1027,6 +1148,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.nickname = const Value.absent(),
     this.userPronoun = const Value.absent(),
     this.companionPronoun = const Value.absent(),
+    this.userGender = const Value.absent(),
+    this.userAge = const Value.absent(),
+    this.useCustomPronouns = const Value.absent(),
     this.chronotype = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.outputMode = const Value.absent(),
@@ -1051,6 +1175,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? nickname,
     Expression<String>? userPronoun,
     Expression<String>? companionPronoun,
+    Expression<String>? userGender,
+    Expression<int>? userAge,
+    Expression<bool>? useCustomPronouns,
     Expression<String>? chronotype,
     Expression<bool>? onboardingCompleted,
     Expression<String>? outputMode,
@@ -1075,6 +1202,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (nickname != null) 'nickname': nickname,
       if (userPronoun != null) 'user_pronoun': userPronoun,
       if (companionPronoun != null) 'companion_pronoun': companionPronoun,
+      if (userGender != null) 'user_gender': userGender,
+      if (userAge != null) 'user_age': userAge,
+      if (useCustomPronouns != null) 'use_custom_pronouns': useCustomPronouns,
       if (chronotype != null) 'chronotype': chronotype,
       if (onboardingCompleted != null)
         'onboarding_completed': onboardingCompleted,
@@ -1104,6 +1234,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<String>? nickname,
     Value<String>? userPronoun,
     Value<String>? companionPronoun,
+    Value<String>? userGender,
+    Value<int>? userAge,
+    Value<bool>? useCustomPronouns,
     Value<String>? chronotype,
     Value<bool>? onboardingCompleted,
     Value<String>? outputMode,
@@ -1128,6 +1261,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       nickname: nickname ?? this.nickname,
       userPronoun: userPronoun ?? this.userPronoun,
       companionPronoun: companionPronoun ?? this.companionPronoun,
+      userGender: userGender ?? this.userGender,
+      userAge: userAge ?? this.userAge,
+      useCustomPronouns: useCustomPronouns ?? this.useCustomPronouns,
       chronotype: chronotype ?? this.chronotype,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       outputMode: outputMode ?? this.outputMode,
@@ -1164,6 +1300,15 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     }
     if (companionPronoun.present) {
       map['companion_pronoun'] = Variable<String>(companionPronoun.value);
+    }
+    if (userGender.present) {
+      map['user_gender'] = Variable<String>(userGender.value);
+    }
+    if (userAge.present) {
+      map['user_age'] = Variable<int>(userAge.value);
+    }
+    if (useCustomPronouns.present) {
+      map['use_custom_pronouns'] = Variable<bool>(useCustomPronouns.value);
     }
     if (chronotype.present) {
       map['chronotype'] = Variable<String>(chronotype.value);
@@ -1231,6 +1376,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('nickname: $nickname, ')
           ..write('userPronoun: $userPronoun, ')
           ..write('companionPronoun: $companionPronoun, ')
+          ..write('userGender: $userGender, ')
+          ..write('userAge: $userAge, ')
+          ..write('useCustomPronouns: $useCustomPronouns, ')
           ..write('chronotype: $chronotype, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('outputMode: $outputMode, ')
@@ -6914,6 +7062,9 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<String> nickname,
       Value<String> userPronoun,
       Value<String> companionPronoun,
+      Value<String> userGender,
+      Value<int> userAge,
+      Value<bool> useCustomPronouns,
       Value<String> chronotype,
       Value<bool> onboardingCompleted,
       Value<String> outputMode,
@@ -6939,6 +7090,9 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<String> nickname,
       Value<String> userPronoun,
       Value<String> companionPronoun,
+      Value<String> userGender,
+      Value<int> userAge,
+      Value<bool> useCustomPronouns,
       Value<String> chronotype,
       Value<bool> onboardingCompleted,
       Value<String> outputMode,
@@ -6985,6 +7139,21 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<String> get companionPronoun => $composableBuilder(
     column: $table.companionPronoun,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userGender => $composableBuilder(
+    column: $table.userGender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get userAge => $composableBuilder(
+    column: $table.userAge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get useCustomPronouns => $composableBuilder(
+    column: $table.useCustomPronouns,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7108,6 +7277,21 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userGender => $composableBuilder(
+    column: $table.userGender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get userAge => $composableBuilder(
+    column: $table.userAge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get useCustomPronouns => $composableBuilder(
+    column: $table.useCustomPronouns,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get chronotype => $composableBuilder(
     column: $table.chronotype,
     builder: (column) => ColumnOrderings(column),
@@ -7221,6 +7405,19 @@ class $$UserProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get companionPronoun => $composableBuilder(
     column: $table.companionPronoun,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userGender => $composableBuilder(
+    column: $table.userGender,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get userAge =>
+      $composableBuilder(column: $table.userAge, builder: (column) => column);
+
+  GeneratedColumn<bool> get useCustomPronouns => $composableBuilder(
+    column: $table.useCustomPronouns,
     builder: (column) => column,
   );
 
@@ -7348,6 +7545,9 @@ class $$UserProfilesTableTableManager
                 Value<String> nickname = const Value.absent(),
                 Value<String> userPronoun = const Value.absent(),
                 Value<String> companionPronoun = const Value.absent(),
+                Value<String> userGender = const Value.absent(),
+                Value<int> userAge = const Value.absent(),
+                Value<bool> useCustomPronouns = const Value.absent(),
                 Value<String> chronotype = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<String> outputMode = const Value.absent(),
@@ -7371,6 +7571,9 @@ class $$UserProfilesTableTableManager
                 nickname: nickname,
                 userPronoun: userPronoun,
                 companionPronoun: companionPronoun,
+                userGender: userGender,
+                userAge: userAge,
+                useCustomPronouns: useCustomPronouns,
                 chronotype: chronotype,
                 onboardingCompleted: onboardingCompleted,
                 outputMode: outputMode,
@@ -7396,6 +7599,9 @@ class $$UserProfilesTableTableManager
                 Value<String> nickname = const Value.absent(),
                 Value<String> userPronoun = const Value.absent(),
                 Value<String> companionPronoun = const Value.absent(),
+                Value<String> userGender = const Value.absent(),
+                Value<int> userAge = const Value.absent(),
+                Value<bool> useCustomPronouns = const Value.absent(),
                 Value<String> chronotype = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<String> outputMode = const Value.absent(),
@@ -7419,6 +7625,9 @@ class $$UserProfilesTableTableManager
                 nickname: nickname,
                 userPronoun: userPronoun,
                 companionPronoun: companionPronoun,
+                userGender: userGender,
+                userAge: userAge,
+                useCustomPronouns: useCustomPronouns,
                 chronotype: chronotype,
                 onboardingCompleted: onboardingCompleted,
                 outputMode: outputMode,

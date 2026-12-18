@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 
 class TriggerDecision {
   const TriggerDecision({
@@ -221,6 +222,20 @@ class EmpathyEngineService {
           ..where((t) => t.id.equals(profile.activePersonaId)))
         .getSingleOrNull();
 
+    final addressing = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+
     final rawText = _pickScriptLine(
       personaConfigJson: persona?.configJson,
       fallbackPersonaId: profile.activePersonaId,
@@ -230,8 +245,9 @@ class EmpathyEngineService {
     final formatted = interpolateTokens(
       rawText,
       nickname: profile.nickname,
-      userPronoun: profile.userPronoun,
-      companionPronoun: profile.companionPronoun,
+      userPronoun: addressing.userPronoun,
+      companionPronoun: addressing.companionPronoun,
+      greetingCall: addressing.greetingCall,
       pendingCount: pendingCount,
       completedCount: completedCount,
     );
@@ -305,15 +321,127 @@ class EmpathyEngineService {
     return lines[_rng.nextInt(lines.length)];
   }
 
+  /// Builds pre-interpolated offline fallback lines for the Overlay isolate
+  /// so tapping the Pet still responds in-character if the main app pauses.
+  Future<List<String>> buildPersonalizedFallbackLines({
+    required UserProfile profile,
+    required int pendingCount,
+    required int completedCount,
+  }) async {
+    final persona = await (_db.select(_db.installedPersonas)
+          ..where((t) => t.id.equals(profile.activePersonaId)))
+        .getSingleOrNull();
+
+    final addressing = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+
+    Map<String, dynamic>? scriptsMap;
+    if (persona != null) {
+      try {
+        final parsed = jsonDecode(persona.configJson) as Map<String, dynamic>;
+        scriptsMap = parsed['scripts'] as Map<String, dynamic>?;
+      } catch (_) {}
+    }
+
+    final seed = builtinPersonas.firstWhere(
+      (p) => p.id == profile.activePersonaId,
+      orElse: () => builtinPersonas.first,
+    );
+
+    final rawLines = <String>[];
+    for (final key in const [
+      'tap_random',
+      'morning_greeting',
+      'afternoon_slump_boost',
+    ]) {
+      final list = (scriptsMap?[key] as List<dynamic>?)?.cast<String>() ??
+          seed.scripts[key] ??
+          const <String>[];
+      rawLines.addAll(list);
+    }
+
+    return rawLines
+        .take(6)
+        .map(
+          (line) => interpolateTokens(
+            line,
+            nickname: profile.nickname,
+            userPronoun: addressing.userPronoun,
+            companionPronoun: addressing.companionPronoun,
+            greetingCall: addressing.greetingCall,
+            pendingCount: pendingCount,
+            completedCount: completedCount,
+          ),
+        )
+        .toList();
+  }
+
+  /// Resolves a single formatted script line for an explicit trigger & persona.
+  Future<String> formatLineForTrigger({
+    required UserProfile profile,
+    required String triggerReason,
+    String? personaIdOverride,
+    int pendingCount = 0,
+    int completedCount = 0,
+  }) async {
+    final pid = personaIdOverride ?? profile.activePersonaId;
+    final persona = await (_db.select(_db.installedPersonas)
+          ..where((t) => t.id.equals(pid)))
+        .getSingleOrNull();
+    final addressing = profile.useCustomPronouns &&
+            pid == profile.activePersonaId
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: pid,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+    final raw = _pickScriptLine(
+      personaConfigJson: persona?.configJson,
+      fallbackPersonaId: pid,
+      triggerReason: triggerReason,
+    );
+    return interpolateTokens(
+      raw,
+      nickname: profile.nickname,
+      userPronoun: addressing.userPronoun,
+      companionPronoun: addressing.companionPronoun,
+      greetingCall: addressing.greetingCall,
+      pendingCount: pendingCount,
+      completedCount: completedCount,
+    );
+  }
+
   static String interpolateTokens(
     String template, {
     required String nickname,
     required String userPronoun,
     required String companionPronoun,
+    String greetingCall = '',
     required int pendingCount,
     required int completedCount,
   }) {
+    final effectiveGreeting =
+        greetingCall.trim().isNotEmpty ? greetingCall : nickname;
     return template
+        .replaceAll('{greeting_call}', effectiveGreeting)
         .replaceAll('{nickname}', nickname)
         .replaceAll('{user_pronoun}', userPronoun)
         .replaceAll('{companion_pronoun}', companionPronoun)

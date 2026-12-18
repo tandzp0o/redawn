@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 
@@ -142,6 +144,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : hour < 18
             ? 'Buổi chiều dịu dàng'
             : 'Buổi tối bình yên';
+    final callName = profile == null
+        ? 'Bạn'
+        : (profile.useCustomPronouns
+            ? profile.nickname
+            : resolvePersonaAddressing(
+                personaId: profile.activePersonaId,
+                userGender: profile.userGender,
+                userAge: profile.userAge,
+                nickname: profile.nickname,
+              ).greetingCall);
 
     return Row(
       children: [
@@ -150,7 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$greeting, ${profile?.nickname ?? 'Bạn'}',
+                '$greeting, $callName',
                 style: TextStyle(
                   fontFamily: t.displayFontFamily,
                   fontSize: 22,
@@ -191,8 +203,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     CompanionBubblePayload? bubble,
     CompanionOrchestrator orchestrator,
   ) {
+    final compPronoun = profile == null
+        ? 'mình'
+        : (profile.useCustomPronouns
+            ? profile.companionPronoun
+            : resolvePersonaAddressing(
+                personaId: profile.activePersonaId,
+                userGender: profile.userGender,
+                userAge: profile.userAge,
+                nickname: profile.nickname,
+              ).companionPronoun);
     final fallbackText =
-        'Chạm vào ${profile?.companionPronoun ?? 'mình'} bất cứ lúc nào để trò chuyện nhé.';
+        'Chạm vào $compPronoun bất cứ lúc nào để trò chuyện nhé.';
     final displayText =
         (bubble != null && bubble.text.isNotEmpty) ? bubble.text : fallbackText;
 
@@ -407,6 +429,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   if (done) {
                     await orchestrator.onTodoCompleted(todo);
                   }
+                  unawaited(orchestrator.syncIdleOverlay());
                 },
               ),
               Expanded(
@@ -468,6 +491,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     );
                     await orchestrator.onTodoRescheduled(todo);
+                    unawaited(orchestrator.syncIdleOverlay());
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -489,6 +513,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   await (db.delete(db.todos)
                         ..where((row) => row.id.equals(todo.id)))
                       .go();
+                  unawaited(orchestrator.syncIdleOverlay());
                 },
               ),
             ],
@@ -597,9 +622,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                             );
                         if (ctx.mounted) Navigator.pop(ctx);
-                        await ref
-                            .read(companionOrchestratorProvider)
-                            .onTodoAddedOrEdited();
+                        final orch = ref.read(companionOrchestratorProvider);
+                        await orch.onTodoAddedOrEdited();
+                        unawaited(orch.syncIdleOverlay());
                       },
                       child: const Text('Lưu công việc'),
                     ),

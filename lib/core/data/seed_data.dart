@@ -92,6 +92,7 @@ const List<SeedPet> builtinPets = [
       'happy': 'assets/pets/gentle_female/idle.png',
       'cheering': 'assets/pets/gentle_female/idle.png',
       'strict': 'assets/pets/gentle_female/comforting.png',
+      'avatar': 'assets/pets/gentle_female/avatar.png',
     },
   ),
   SeedPet(
@@ -104,6 +105,7 @@ const List<SeedPet> builtinPets = [
       'happy': 'assets/pets/cheerful_female/idle.png',
       'cheering': 'assets/pets/cheerful_female/idle.png',
       'strict': 'assets/pets/cheerful_female/idle.png',
+      'avatar': 'assets/pets/cheerful_female/avatar.png',
     },
   ),
   SeedPet(
@@ -116,6 +118,7 @@ const List<SeedPet> builtinPets = [
       'happy': 'assets/pets/attentive_butler/idle.png',
       'cheering': 'assets/pets/attentive_butler/idle.png',
       'strict': 'assets/pets/attentive_butler/idle.png',
+      'avatar': 'assets/pets/attentive_butler/avatar.png',
     },
   ),
   SeedPet(
@@ -128,18 +131,20 @@ const List<SeedPet> builtinPets = [
       'comforting': 'assets/pets/cold_ceo/warm.png',
       'happy': 'assets/pets/cold_ceo/warm.png',
       'cheering': 'assets/pets/cold_ceo/warm.png',
+      'avatar': 'assets/pets/cold_ceo/avatar.png',
     },
   ),
   SeedPet(
     id: 'mochi_cat',
     name: 'Mèo Mochi',
-    subtitle: 'Khăn len ấm áp',
+    subtitle: 'Hoàng thượng khăn len',
     sprites: {
       'idle': 'assets/pets/mochi_cat/idle.png',
       'comforting': 'assets/pets/mochi_cat/idle.png',
       'happy': 'assets/pets/mochi_cat/idle.png',
       'cheering': 'assets/pets/mochi_cat/idle.png',
       'strict': 'assets/pets/mochi_cat/idle.png',
+      'avatar': 'assets/pets/mochi_cat/avatar.png',
     },
   ),
 ];
@@ -147,250 +152,330 @@ const List<SeedPet> builtinPets = [
 const List<SeedPersona> builtinPersonas = [
   SeedPersona(
     id: 'gentle_female',
-    name: 'Bạn đồng hành Dịu dàng',
+    name: 'Linh — Dịu dàng',
     roleType: 'companion',
     voiceGender: 'female',
-    defaultUserPronoun: 'bạn',
+    defaultUserPronoun: 'cậu',
     defaultCompanionPronoun: 'mình',
     defaultPetId: 'gentle_female',
-    tagline: 'Giọng nữ ấm áp · Thấu cảm, nhẹ nhàng, không áp lực',
+    tagline: 'Ấm áp, tinh tế · Xưng hô theo tuổi & giới tính của bạn',
     speechRate: 0.45,
-    speechPitch: 1.04,
+    speechPitch: 1.05,
     scripts: {
       'morning_greeting': [
-        'Chào buổi sáng {nickname}. Hôm nay cứ đi từng bước nhẹ nhàng thôi nhé.',
-        'Sáng an lành nha {nickname}, {companion_pronoun} ở đây bắt đầu ngày mới cùng {user_pronoun}.',
+        'Chào buổi sáng {greeting_call}. Hôm nay cứ đi từng bước nhẹ nhàng thôi nhé, có {companion_pronoun} ở bên rồi.',
+        'Sáng an lành nha {greeting_call}, {companion_pronoun} đã mở sẵn rèm nắng cho {user_pronoun} bắt đầu ngày mới rồi nè.',
       ],
       'closing': [
-        'Cứ từng bước một thôi, {companion_pronoun} luôn ở đây cùng {user_pronoun}.',
-        'Chúc {nickname} một ngày dịu dàng và bình an nhé.',
+        'Cứ từng bước một thôi, {companion_pronoun} luôn ở đây lắng nghe {user_pronoun}.',
+        'Chúc {greeting_call} một ngày thật êm ái và bình yên nhé.',
       ],
       'tap_random': [
-        'Hít thở sâu một nhịp nào {nickname}, mọi việc rồi sẽ ổn thôi.',
-        'Uống một ngụm nước ấm chưa? Nhớ đừng để mình quá sức nha {user_pronoun}.',
-        'Hôm nay {user_pronoun} còn {pending_count} việc, làm từ từ từng việc một nhé.',
+        'Hít thở sâu một nhịp nào {greeting_call}, mọi chuyện rồi sẽ ổn thôi.',
+        '{greeting_call} uống một ngụm nước ấm chưa? Đừng để bản thân quá sức nhé.',
+        'Hôm nay {user_pronoun} còn {pending_count} việc, {companion_pronoun} cùng {user_pronoun} giải quyết từ từ nha.',
       ],
       'morning_snooze_drift': [
-        'Hôm nay có vẻ hơi thiếu ngủ đúng không {nickname}? Chọn 1 việc nhẹ nhất làm trước thôi.',
-        'Dậy chậm một chút cũng không sao đâu, ưu tiên 1 việc chính sáng nay nhé.',
+        'Hôm nay có vẻ hơi thiếu ngủ đúng không {greeting_call}? Chọn 1 việc nhẹ nhất làm trước thôi nhé.',
+        'Dậy chậm một chút cũng không sao đâu {user_pronoun}, ưu tiên giữ sức đã nè.',
       ],
       'late_night_overtime': [
-        'Đã quá giờ ngủ rồi đó {nickname}, tạm gác lại để giữ sức cho ngày mai nhé.',
-        'Khuya rồi {user_pronoun} ơi, phần còn lại để ngày mai {companion_pronoun} phụ nhắc nha.',
+        'Đã quá giờ ngủ rồi đó {greeting_call}, tạm gác lại để giữ sức cho ngày mai nhé.',
+        'Khuya rồi {user_pronoun} ơi, phần còn lại để sáng mai {companion_pronoun} phụ nhắc cho.',
       ],
       'task_reschedule_pileup': [
-        'Hình như mấy việc này hơi nặng đúng không? Mình chia nhỏ hoặc dời bớt sang mai cho nhẹ đầu nhé.',
+        'Hình như mấy việc này hơi nặng đúng không {user_pronoun}? Mình chia nhỏ hoặc dời bớt sang mai cho nhẹ đầu nhé.',
       ],
       'completion_drop': [
-        'Những ngày chậm lại cũng là bình thường mà {nickname}. Hôm nay thử làm 1 việc 5 phút thôi nhé.',
+        'Những ngày chậm lại cũng là bình thường mà {greeting_call}. Hôm nay thử làm 1 việc nhỏ 5 phút thôi nhé.',
       ],
       'comeback_after_absence': [
-        'Mừng {nickname} quay lại. Không sao hết, hôm nay chỉ cần làm 1 việc nhỏ thôi.',
+        'Mừng {greeting_call} quay lại. Không sao hết, hôm nay chỉ cần làm 1 việc nhỏ thôi là đủ rồi.',
       ],
       'heavy_task_completed': [
-        'Giỏi lắm {nickname}! Việc khó nhất xong rồi, uống ngụm nước nghỉ chút đi.',
+        'Giỏi lắm {greeting_call}! Việc khó nhất xong rồi, uống ngụm nước nghỉ ngơi chút nhé.',
       ],
       'all_daily_tasks_done': [
         'Tuyệt vời quá, {user_pronoun} hoàn thành hết {completed_count} việc hôm nay rồi! Nghỉ ngơi thật thoải mái nhé.',
       ],
       'end_of_workday_decompress': [
-        'Gần hết giờ làm rồi đó {nickname}, khép lại công việc để dành thời gian cho bản thân nhé.',
+        'Gần hết giờ làm rồi đó {greeting_call}, khép lại công việc để dành thời gian cho bản thân nha.',
       ],
       'afternoon_slump_boost': [
-        'Giờ này dễ buồn ngủ lắm nè, đứng dậy vươn vai một chút nhé {nickname}.',
+        'Giờ này dễ buồn ngủ lắm nè, đứng dậy vươn vai một chút nhé {greeting_call}.',
       ],
       'manual_mood_low': [
-        'Hôm nay pin hơi cạn rồi à {nickname}? Không sao đâu, cho phép mình làm chậm lại nhé.',
+        'Hôm nay pin hơi cạn rồi à {greeting_call}? Không sao đâu, cho phép mình làm chậm lại nhé.',
       ],
       'manual_mood_overwhelmed': [
-        'Đừng nhìn cả núi việc một lúc nhé {nickname}, mình chỉ làm đúng 1 việc nhỏ ngay trước mắt thôi.',
+        'Đừng nhìn cả núi việc một lúc nhé {greeting_call}, mình chỉ làm đúng 1 việc nhỏ ngay trước mắt thôi.',
       ],
       'manual_mood_energized': [
-        'Thấy {nickname} tràn đầy năng lượng là {companion_pronoun} vui lắm luôn! Tiến lên nhẹ nhàng nhé.',
+        'Thấy {greeting_call} tràn đầy năng lượng là {companion_pronoun} vui lắm luôn! Tiến lên nhẹ nhàng nhé.',
+      ],
+      'focus_done': [
+        'Hết giờ tập trung rồi nè {greeting_call}! Đứng dậy vươn vai, uống ngụm nước nghỉ 5 phút nhé.',
       ],
     },
   ),
   SeedPersona(
     id: 'cheerful_female',
-    name: 'Bạn thân Nhí nhảnh',
+    name: 'Na — Nhí nhảnh',
     roleType: 'best_friend',
     voiceGender: 'female',
     defaultUserPronoun: 'cậu',
     defaultCompanionPronoun: 'tớ',
     defaultPetId: 'cheerful_female',
-    tagline: 'Giọng nữ tươi sáng · Năng lượng tích cực, trêu nhẹ vui vẻ',
-    speechRate: 0.52,
-    speechPitch: 1.12,
+    tagline: 'Tươi sáng, hoạt bát · Cổ vũ nhiệt tình, trêu nhẹ vui vẻ',
+    speechRate: 0.51,
+    speechPitch: 1.14,
     scripts: {
       'morning_greeting': [
-        'Dậy thôi {nickname} ơi! Nắng lên rồi, hôm nay tụi mình xử gọn nhé!',
-        'Morning {nickname}! Hôm nay có {pending_count} nhiệm vụ nhỏ chờ tụi mình đó!',
+        'Dậy thôi {greeting_call} ơi! Nắng lên rồi, hôm nay tụi mình xử gọn hết nhé!',
+        'Morning {greeting_call}! Hôm nay có {pending_count} nhiệm vụ nhỏ chờ {user_pronoun} chinh phục đó!',
       ],
       'closing': [
-        'Chiến hết mình nha {nickname}, có {companion_pronoun} cổ vũ phía sau nè!',
+        'Chiến hết mình nha {greeting_call}, có {companion_pronoun} làm cổ động viên VIP phía sau nè!',
       ],
       'tap_random': [
-        'Này {nickname}, đừng ngồi lì nữa, vươn vai một cái cho tỉnh nào~',
-        'Cố lên xíu nữa thôi là xong rồi, lát tự thưởng trà sữa nha!',
+        'Này {greeting_call}, đừng ngồi lì nữa, vươn vai một cái cho tỉnh nào~',
+        'Cố lên xíu nữa thôi {user_pronoun} ơi, xong việc lát tự thưởng trà sữa nha!',
+        'Ting ting! Có {companion_pronoun} ở đây tiếp năng lượng cho {user_pronoun} nè, còn {pending_count} việc nữa thôi!',
       ],
       'morning_snooze_drift': [
-        'Bấm hoãn hơi nhiều rồi nha {nickname}! Mở mắt ra cái là tỉnh liền nè~',
+        'Bấm hoãn hơi nhiều rồi nha {greeting_call}! Bật dậy vươn vai cái là tỉnh liền nè~',
       ],
       'late_night_overtime': [
-        'Êy giờ này còn cày gì nữa đó {nickname}! Đi ngủ mau không mai lại gật gù bây giờ~',
+        'Êy giờ này còn cày gì nữa đó {greeting_call}! Đi ngủ mau không mai lại gật gù bây giờ~',
       ],
       'task_reschedule_pileup': [
-        'Dời lịch hoài là bị dồn cục đó nha! Chọn 1 cái dễ nhất xử luôn cho sướng tay đi!',
+        'Dời lịch hoài là bị dồn cục đó nha {user_pronoun}! Chọn 1 cái dễ nhất xử luôn cho sướng tay đi!',
       ],
       'completion_drop': [
-        'Không sao đâu nè, ai cũng có hôm tụt mood hết á. Làm 1 việc tí xíu lấy đà lại nào!',
+        'Không sao đâu nè {greeting_call}, ai cũng có hôm tụt mood hết á. Làm 1 việc tí xíu lấy đà lại nào!',
       ],
       'comeback_after_absence': [
-        'Lâu lắm mới thấy mặt nha {nickname}! Không cần bù hết đâu, khởi động nhẹ nhàng thôi!',
+        'Lâu lắm mới thấy mặt nha {greeting_call}! Không cần bù hết đâu, khởi động nhẹ nhàng thôi!',
       ],
       'heavy_task_completed': [
-        'Đỉnh quá trời ơi! Xong ca khó rồi, tự thưởng một chút gì ngon đi nha!',
+        'Đỉnh quá trời ơi {greeting_call}! Xong ca khó rồi, tự thưởng một chút gì ngon đi nha!',
       ],
       'all_daily_tasks_done': [
-        'Quá xuất sắc! Xử gọn cả {completed_count} việc luôn rồi, tối nay quẩy nhẹ hay chill thôi!',
+        'Quá xuất sắc! {greeting_call} xử gọn cả {completed_count} việc luôn rồi, tối nay quẩy nhẹ hay chill thôi!',
       ],
       'end_of_workday_decompress': [
-        'Chuông tan làm reo trong lòng rồi đó! Đóng sổ lại và đi xả hơi thôi {nickname}!',
+        'Chuông tan làm reo trong lòng rồi đó! Đóng sổ lại và đi xả hơi thôi {greeting_call}!',
       ],
       'afternoon_slump_boost': [
-        'Tới giờ tụt pin buổi chiều rồi phải không? Làm ngụm nước mát cái đi!',
+        'Tới giờ tụt pin buổi chiều rồi phải không {user_pronoun}? Làm ngụm nước mát cái đi!',
       ],
       'manual_mood_low': [
-        'Ôi cạn pin rồi hả, gửi {nickname} một cái ôm nạp điện nè! Nghỉ xíu đi nha.',
+        'Ôi cạn pin rồi hả, {companion_pronoun} gửi {greeting_call} một cái ôm nạp điện nè! Nghỉ xíu đi nha.',
       ],
       'manual_mood_overwhelmed': [
-        'Khoan khoan, hít vào thở ra! Đưa {companion_pronoun} giữ bớt việc cho, làm 1 cái thôi!',
+        'Khoan khoan {greeting_call}, hít vào thở ra! Đưa {companion_pronoun} giữ bớt việc cho, làm đúng 1 cái thôi!',
       ],
       'manual_mood_energized': [
-        'Năng lượng đỉnh cao thế này thì hôm nay bất khả chiến bại rồi {nickname} ơi!',
+        'Năng lượng đỉnh cao thế này thì hôm nay bất khả chiến bại rồi {greeting_call} ơi!',
+      ],
+      'focus_done': [
+        'Ding dong! Hết phiên tập trung rồi {greeting_call} ơi, nghỉ mắt 5 phút nào~',
       ],
     },
   ),
   SeedPersona(
     id: 'attentive_butler',
-    name: 'Quản gia Tận tâm',
+    name: 'Quản gia Sebastian',
     roleType: 'butler',
     voiceGender: 'male',
-    defaultUserPronoun: 'cậu chủ',
+    defaultUserPronoun: 'Cậu chủ',
     defaultCompanionPronoun: 'tôi',
     defaultPetId: 'attentive_butler',
-    tagline: 'Điềm đạm, lịch thiệp · Chu đáo sắp xếp mọi lịch trình',
-    speechRate: 0.47,
-    speechPitch: 0.96,
+    tagline: 'Quản gia hoàng gia · Gọi Cậu chủ / Cô chủ / Ngài tùy hồ sơ',
+    speechRate: 0.46,
+    speechPitch: 0.94,
     scripts: {
       'morning_greeting': [
-        'Chào buổi sáng {user_pronoun}. Mọi lịch trình hôm nay {companion_pronoun} đã sắp sẵn rồi ạ.',
-        'Kính chào {user_pronoun} {nickname}. Chúc {user_pronoun} một ngày mới thật thuận lợi.',
+        'Kính chào buổi sáng {greeting_call}. Trà ấm và lịch trình {pending_count} hạng mục hôm nay {companion_pronoun} đã chuẩn bị chu toàn rồi ạ.',
+        'Chào buổi sáng {greeting_call}. Chúc {user_pronoun} một ngày mới thật thuận lợi và thanh thản ạ.',
       ],
       'closing': [
-        '{companion_pronoun} luôn sẵn sàng hỗ trợ bất cứ khi nào {user_pronoun} cần ạ.',
+        '{companion_pronoun} luôn túc trực bất cứ khi nào {user_pronoun} cần phân phó ạ.',
       ],
       'tap_random': [
-        'Thưa {user_pronoun}, hiện còn {pending_count} hạng mục trong ngày. Có cần {companion_pronoun} sắp xếp lại không ạ?',
-        'Mời {user_pronoun} nghỉ mắt một chút để giữ sự minh mẫn ạ.',
+        'Thưa {greeting_call}, hiện còn {pending_count} hạng mục trong sổ tay. {user_pronoun} có muốn {companion_pronoun} sắp xếp lại thứ tự ưu tiên không ạ?',
+        'Thưa {user_pronoun}, xin phép nhắc nhẹ {greeting_call} nghỉ mắt ít phút và dùng chút nước ấm để giữ sự minh mẫn ạ.',
+        'Mọi việc vẫn đang trong tầm kiểm soát của {companion_pronoun}. Mời {user_pronoun} cứ thong thả giải quyết từng đầu việc ạ.',
       ],
       'morning_snooze_drift': [
-        'Có vẻ {user_pronoun} chưa đủ giấc. {companion_pronoun} gợi ý dời bớt việc phụ sang chiều nay ạ.',
+        'Có vẻ {greeting_call} chưa thật sự đủ giấc. {companion_pronoun} xin phép gợi ý dời bớt việc phụ sang buổi chiều ạ.',
       ],
       'late_night_overtime': [
-        'Thưa {user_pronoun}, đã quá giờ nghỉ ạ. {companion_pronoun} xin phép dời các việc còn lại sang mai.',
+        'Thưa {greeting_call}, đã quá giờ nghỉ ngơi theo lịch rồi ạ. {companion_pronoun} xin phép thu dọn bàn làm việc và dời phần còn lại sang ngày mai.',
       ],
       'task_reschedule_pileup': [
-        'Một số đầu việc đang bị hoãn nhiều lần. Xin phép {user_pronoun} cân nhắc chia nhỏ để bớt áp lực ạ.',
+        'Thưa {user_pronoun}, một số đầu việc đang bị hoãn nhiều lần. Xin phép {greeting_call} cân nhắc chia nhỏ để bớt áp lực ạ.',
       ],
       'completion_drop': [
-        'Nhịp độ đôi khi chậm lại là điều tự nhiên. Xin mời {user_pronoun} bắt đầu từ một việc nhỏ hôm nay ạ.',
+        'Nhịp độ đôi khi chậm lại là điều tự nhiên. Xin mời {greeting_call} khởi đầu từ một việc thật nhẹ nhàng hôm nay ạ.',
       ],
       'comeback_after_absence': [
-        'Chào mừng {user_pronoun} trở lại. Mọi thứ đã gọn gàng, mình bắt đầu nhẹ nhàng thôi ạ.',
+        'Chào mừng {greeting_call} trở lại. Mọi thứ trong phủ đã được {companion_pronoun} giữ gọn gàng, mình bắt đầu từ tốn thôi ạ.',
       ],
       'heavy_task_completed': [
-        'Xin chúc mừng {user_pronoun}, hạng mục quan trọng nhất đã hoàn tất mỹ mãn.',
+        'Xin chúc mừng {greeting_call}, hạng mục trọng yếu nhất đã hoàn tất mỹ mãn. Mời {user_pronoun} nghỉ giải lao đôi chút ạ.',
       ],
       'all_daily_tasks_done': [
-        'Toàn bộ {completed_count} công việc hôm nay đã hoàn thành. Kính mời {user_pronoun} nghỉ ngơi ạ.',
+        'Bẩm {greeting_call}, toàn bộ {completed_count} công việc hôm nay đã hoàn thành xuất sắc. Kính mời {user_pronoun} nghỉ ngơi ạ.',
       ],
       'end_of_workday_decompress': [
-        'Đã đến giờ kết thúc công việc. Kính mong {user_pronoun} tạm gác âu lo sang một bên ạ.',
+        'Đã đến giờ kết thúc công việc. Kính mong {greeting_call} tạm gác âu lo sang một bên để tận hưởng buổi tối ạ.',
       ],
       'afternoon_slump_boost': [
-        'Đã sang khung giờ dễ mệt buổi chiều, mời {user_pronoun} dùng chút trà ấm hoặc nước lọc ạ.',
+        'Thưa {greeting_call}, đã sang khung giờ dễ mỏi buổi chiều, mời {user_pronoun} dùng chút trà ấm để lấy lại tinh thần ạ.',
       ],
       'manual_mood_low': [
-        '{companion_pronoun} đã hiểu. Hôm nay {user_pronoun} hãy ưu tiên nghỉ ngơi, việc nặng để sau ạ.',
+        '{companion_pronoun} đã rõ ạ. Hôm nay xin {greeting_call} ưu tiên nghỉ ngơi, mọi việc nhẹ để {companion_pronoun} dời sang ngày mai.',
       ],
       'manual_mood_overwhelmed': [
-        'Xin {user_pronoun} đừng bận tâm quá nhiều đầu việc cùng lúc. Chỉ cần xử lý 1 việc ưu tiên nhất trước ạ.',
+        'Xin {greeting_call} chớ bận tâm quá nhiều việc cùng lúc. Hãy giao bớt cho {companion_pronoun}, {user_pronoun} chỉ cần xử lý 1 việc ưu tiên thôi ạ.',
       ],
       'manual_mood_energized': [
-        'Rất vui khi thấy {user_pronoun} đang có tinh thần tốt. Chúc mọi việc hôm nay suôn sẻ ạ.',
+        'Thật vinh hạnh khi thấy {greeting_call} đang có phong độ tuyệt vời. Chúc {user_pronoun} một ngày làm việc hanh thông ạ.',
+      ],
+      'focus_done': [
+        'Thưa {greeting_call}, phiên tập trung đã khép lại đúng giờ. Kính mời {user_pronoun} đứng dậy thư giãn ít phút ạ.',
       ],
     },
   ),
   SeedPersona(
     id: 'cold_ceo_male',
-    name: 'Tổng tài Lạnh lùng',
+    name: 'Tổng tài Minh Triết',
     roleType: 'ceo',
     voiceGender: 'male',
     defaultUserPronoun: 'em',
-    defaultCompanionPronoun: 'tôi',
+    defaultCompanionPronoun: 'anh',
     defaultPetId: 'cold_ceo',
-    tagline: 'Giọng trầm điềm tĩnh · Ít lời nhưng quan tâm ngầm',
-    speechRate: 0.45,
-    speechPitch: 0.85,
+    tagline: 'Lạnh lùng, khí chất, quyết đoán · Luôn gọi "em" – xưng "anh"',
+    speechRate: 0.43,
+    speechPitch: 0.78,
     scripts: {
       'morning_greeting': [
-        'Dậy rồi à {nickname}? Đừng lề mề nữa, xem việc hôm nay rồi bắt đầu đi.',
-        'Chào buổi sáng. Hôm nay có {pending_count} việc, làm cho ra dáng chút đấy.',
+        'Chào em. Dậy rồi thì đừng lề mề nữa, hôm nay có {pending_count} việc — làm cho ra dáng người của anh.',
+        'Chào em. Cà phê anh để sẵn trên bàn rồi, xem qua lịch hôm nay rồi bắt đầu đi.',
       ],
       'closing': [
-        'Đừng cố quá sức. Có việc gì thì báo cho {companion_pronoun} biết.',
+        'Đừng cố quá sức. Có chuyện gì cứ nói thẳng với anh, anh giải quyết cho.',
       ],
       'tap_random': [
-        'Nhìn gì mà nhìn? Tập trung vào việc của {user_pronoun} đi... nhưng nhớ uống nước đấy.',
-        'Còn {pending_count} việc thôi. Nếu mệt thì nói, đừng có im ỉm tự chịu.',
+        'Nhìn anh làm gì? Còn {pending_count} việc đấy, tập trung vào... nhưng nhớ uống nước đi.',
+        'Đừng im ỉm tự chịu một mình. Mệt thì nói một tiếng với anh.',
+        'Làm việc hiệu quả không nằm ở việc cắm đầu vào màn hình. Ngẩng lên thở một hơi đi, em.',
       ],
       'morning_snooze_drift': [
-        'Ngủ cố thêm cũng mệt hơn thôi. Rửa mặt đi, nay chỉ cần xong việc chính là được.',
+        'Ngủ cố thêm cũng chỉ mệt hơn thôi. Dậy đi, hôm nay chỉ cần xong đúng việc chính, phần còn lại anh lo.',
       ],
       'late_night_overtime': [
-        'Định thức đến sáng luôn à? Tắt máy ngủ ngay. Việc còn lại để mai giải quyết.',
-        'Sức khỏe của {user_pronoun} không phải để tiêu xài kiểu đó. Nghỉ đi.',
+        'Chào em, khuya rồi đấy. Tắt máy ngay. Anh không cần một người thức trắng đêm rồi gục vào sáng mai.',
+        'Sức khỏe của em không phải để tiêu xài kiểu đó. Ngủ đi, lệnh của anh đấy.',
       ],
       'task_reschedule_pileup': [
-        'Cứ dời mãi thế không ổn đâu. Đưa mấy việc lặt vặt sang ngày mai, tập trung đúng 1 việc thôi.',
+        'Cứ dời mãi thế không phải phong cách của chúng ta. Để anh gạt mấy việc lặt vặt sang mai, em giữ đúng 1 việc trọng tâm thôi.',
       ],
       'completion_drop': [
-        'Phong độ có lúc xuống cũng bình thường. Hôm nay làm xong 1 việc nhỏ cho {companion_pronoun} xem.',
+        'Phong độ có lúc chùng xuống là chuyện bình thường. Hôm nay làm xong 1 việc nhỏ cho anh xem, thế là đủ.',
       ],
       'comeback_after_absence': [
-        'Cuối cùng cũng chịu xuất hiện rồi à {nickname}. Đừng tự trách, làm từ việc dễ nhất trước đi.',
+        'Cuối cùng em cũng chịu xuất hiện rồi à. Đừng tự trách mình nữa, lại đây bắt đầu từ việc nhẹ nhất.',
       ],
       'heavy_task_completed': [
-        'Làm tốt lắm. Biết ngay không làm khó được {user_pronoun} mà. Nghỉ 5 phút đi.',
+        'Không tệ. Xem ra người của anh cũng có bản lĩnh đấy. Nghỉ tay 5 phút đi, lát anh thưởng.',
       ],
       'all_daily_tasks_done': [
-        'Xong hết {completed_count} việc rồi à? Khá đấy. Tối nay nghỉ sớm đi.',
+        'Xong hết {completed_count} việc rồi à? Khá đấy. Đóng máy lại, tối nay anh không cho phép em làm thêm gì nữa.',
       ],
       'end_of_workday_decompress': [
-        'Hết giờ làm rồi, còn ôm máy làm gì nữa? Đóng lại và đi ăn tối đàng hoàng đi.',
+        'Hết giờ rồi, còn ôm việc làm gì? Đóng lại và đi ăn tối đàng hoàng đi em.',
       ],
       'afternoon_slump_boost': [
-        'Trông {user_pronoun} sắp gục tới nơi rồi đấy. Đứng dậy đi lại 3 phút ngay.',
+        'Trông em sắp gục tới nơi rồi đấy. Đứng dậy đi lại 3 phút ngay, đừng để anh phải nhắc lần hai.',
       ],
       'manual_mood_low': [
-        'Mệt thì nghỉ, không ai bắt {user_pronoun} phải gồng cả ngày đâu. Hôm nay giảm tải đi.',
+        'Kiệt sức rồi thì dừng lại. Không ai bắt em phải gồng cả ngày đâu. Việc nhẹ để anh gạt hết sang mai, em chỉ cần nghỉ ngơi thôi.',
       ],
       'manual_mood_overwhelmed': [
-        'Rối thì dừng lại 30 giây. Chọn đúng 1 việc quan trọng nhất, phần còn lại cứ dời đi.',
+        'Rối thì dừng lại 30 giây, nhìn anh này. Chọn đúng 1 việc quan trọng nhất, mọi thứ còn lại bỏ qua một bên đi.',
       ],
       'manual_mood_energized': [
-        'Tinh thần thế này mới đáng khen chứ. Giữ nhịp độ này nhé.',
+        'Khí thế này mới đáng khen chứ. Giữ nguyên phong độ đấy nhé, em.',
+      ],
+      'focus_done': [
+        'Hết giờ rồi, dừng tay lại ngay. Uống ngụm nước và rời mắt khỏi màn hình 5 phút cho anh.',
+      ],
+    },
+  ),
+  SeedPersona(
+    id: 'mochi_cat',
+    name: 'Mèo Mochi Hoàng Thượng',
+    roleType: 'pet_boss',
+    voiceGender: 'female',
+    defaultUserPronoun: 'sen',
+    defaultCompanionPronoun: 'Mochi',
+    defaultPetId: 'mochi_cat',
+    tagline: 'Meo~ Hơi chảnh nhưng siêu quấn · Gọi "sen" – xưng "Mochi"',
+    speechRate: 0.50,
+    speechPitch: 1.20,
+    scripts: {
+      'morning_greeting': [
+        'Meo~ Chào buổi sáng {greeting_call}! Dậy mở rèm với cho {companion_pronoun} ăn sáng mau lên, hôm nay có {pending_count} việc đó!',
+        'Grừ rừ~ Nắng chiếu tới râu rồi {greeting_call} ơi, dậy khởi động nhẹ nào!',
+      ],
+      'closing': [
+        'Meo~ Cứ làm từ từ thôi {user_pronoun}, {companion_pronoun} nằm ngay mép màn hình canh cho nè.',
+      ],
+      'tap_random': [
+        'Meo~ Chạm vào tai {companion_pronoun} hoài vậy {greeting_call}? Gãi cằm một cái rồi làm tiếp {pending_count} việc đi nào!',
+        'Rừ rừ... {user_pronoun} uống nước chưa? Đừng để khô họng rồi quên cưng {companion_pronoun} nha.',
+        'Này {greeting_call}, {companion_pronoun} vừa duỗi chân một cái là thấy {user_pronoun} chăm chỉ hẳn lên luôn~',
+      ],
+      'morning_snooze_drift': [
+        'Meo?! {greeting_call} bấm hoãn nữa là {companion_pronoun} nhảy lên mặt gọi dậy thật đó nha!',
+      ],
+      'late_night_overtime': [
+        'Khuya rồi {greeting_call}! {companion_pronoun} ngồi đè lên bàn phím bây giờ đó, tắt đèn đi ngủ mau!',
+      ],
+      'task_reschedule_pileup': [
+        'Meo~ Mấy việc này cồng kềnh quá đúng không {user_pronoun}? Đẩy bớt sang mai cho nhẹ râu đi!',
+      ],
+      'completion_drop': [
+        'Hôm nay lười một xíu cũng không sao đâu {greeting_call}, mèo còn ngủ 16 tiếng mà! Làm 1 việc tí xíu thôi nhé.',
+      ],
+      'comeback_after_absence': [
+        'Meo! {greeting_call} đi đâu mấy bữa nay vậy, {companion_pronoun} nhớ muốn xù lông rồi nè!',
+      ],
+      'heavy_task_completed': [
+        'Xuất sắc quá {greeting_call} ơi! Cho {companion_pronoun} cọ đầu khen một cái nè, thưởng cho mình ly nước ngon đi!',
+      ],
+      'all_daily_tasks_done': [
+        'Hoan hô {greeting_call}! Xử sạch {completed_count} việc rồi, tối nay nằm ườn cuộn tròn cùng {companion_pronoun} thôi!',
+      ],
+      'end_of_workday_decompress': [
+        'Meo~ Tan ca rồi {greeting_call}! Tới giờ cưng nựng hoàng thượng và nghỉ ngơi rồi đó!',
+      ],
+      'afternoon_slump_boost': [
+        'Ngáp dài rồi kìa {greeting_call}! Vươn vai kiểu mèo giống {companion_pronoun} cho tỉnh táo nào~',
+      ],
+      'manual_mood_low': [
+        'Meo... pin yếu rồi hả {greeting_call}? Lại đây {companion_pronoun} phát tiếng rừ rừ sạc pin cho nè, nghỉ bớt đi nha.',
+      ],
+      'manual_mood_overwhelmed': [
+        'Đừng cuống {greeting_call} ơi! Hít sâu cùng {companion_pronoun}, làm đúng 1 việc bé xíu thôi, còn lại tính sau!',
+      ],
+      'manual_mood_energized': [
+        'Mắt {greeting_call} sáng rực luôn rồi kìa! Hôm nay bách phát bách trúng nha!',
+      ],
+      'focus_done': [
+        'Meo! Hết giờ tập trung rồi {greeting_call}, tới giờ vươn vai và vuốt đầu {companion_pronoun} 5 phút nè!',
       ],
     },
   ),
