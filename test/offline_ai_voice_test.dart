@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/core/services/voice_clip_registry.dart';
+import 'package:redawn/features/empathy/empathy_engine_service.dart';
 
 class _ServiceWithUnsendableFields {
   String status = 'idle';
@@ -63,6 +67,177 @@ void main() {
           await tmp.delete(recursive: true);
         }
       }
+    });
+
+    test('selectPackForPersona maps distinct voices and falls back cleanly', () {
+      const allPacks = {'vais1000_int8', 'altotram', 'diemdam', 'tramvang'};
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('cold_ceo_male', allPacks),
+        'tramvang',
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('attentive_butler', allPacks),
+        'diemdam',
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('gentle_female', allPacks),
+        'altotram',
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('cheerful_female', allPacks),
+        'vais1000_int8',
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('mochi_cat', allPacks),
+        'vais1000_int8',
+      );
+      // Single installed fallback
+      expect(
+        OfflineAiVoiceService.selectPackForPersona(
+          'cold_ceo_male',
+          const {'vais1000_int8'},
+        ),
+        'vais1000_int8',
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForPersona('cold_ceo_male', const {}),
+        isNull,
+      );
+    });
+
+    test('prepareVietnameseProsodyChunks expands loanwords and adds pauses', () {
+      final chunks = OfflineAiVoiceService.prepareVietnameseProsodyChunks(
+        'Chào em... Mochi nghỉ 5p nhé — đừng tụt mood! ReDawn VIP 100%.',
+        personaId: 'cold_ceo_male',
+      );
+      expect(chunks.length, greaterThanOrEqualTo(3));
+      final joined = chunks.map((c) => c.text).join(' ');
+      expect(joined.contains('mô chi'), isTrue);
+      expect(joined.contains('5 phút'), isTrue);
+      expect(joined.contains('mút'), isTrue);
+      expect(joined.contains('ri đon'), isTrue);
+      expect(joined.contains('vi ai pi'), isTrue);
+      expect(joined.contains('phần trăm'), isTrue);
+      expect(chunks.first.pauseAfterMs, greaterThan(150));
+      expect(chunks.last.pauseAfterMs, 0);
+    });
+  });
+
+  group('VoiceClipRegistry', () {
+    test('normalizes keys and resolves exact studio clips + Mochi SFX cues', () {
+      final registry = VoiceClipRegistry();
+      registry.loadFromDecodedManifest({
+        'clips': [
+          {
+            'personaId': 'cold_ceo_male',
+            'trigger': 'morning_greeting',
+            'variant': 'anh_em',
+            'voiceName': 'Đức Trí',
+            'matchKey': VoiceClipRegistry.normalizeKey(
+              'Chào em. Cà phê anh để sẵn trên bàn rồi, xem qua lịch hôm nay rồi bắt đầu đi.',
+            ),
+            'asset': 'assets/audio/voices/cold_ceo_male/morning_greeting_anh_em_1.m4a',
+            'durationMs': 4200,
+          },
+          {
+            'personaId': 'mochi_cat',
+            'trigger': 'tap_random',
+            'variant': 'mochi_sen',
+            'voiceName': 'Mỹ Duyên',
+            'matchKey': VoiceClipRegistry.normalizeKey('Rừ rừ... sen uống nước chưa?'),
+            'asset': 'assets/audio/voices/mochi_cat/tap_random_mochi_sen_1.m4a',
+            'durationMs': 2400,
+          },
+        ],
+      });
+
+      expect(
+        registry.findClipAsset(
+          personaId: 'cold_ceo_male',
+          text: 'Chào em. Cà phê anh để sẵn trên bàn rồi, xem qua lịch hôm nay rồi bắt đầu đi.',
+        ),
+        'assets/audio/voices/cold_ceo_male/morning_greeting_anh_em_1.m4a',
+      );
+      expect(
+        registry.findClipAsset(
+          personaId: 'gentle_female',
+          text: 'Chào em. Cà phê anh để sẵn trên bàn rồi, xem qua lịch hôm nay rồi bắt đầu đi.',
+        ),
+        isNull,
+      );
+      expect(
+        VoiceClipRegistry.catSfxCueForText(
+          personaId: 'mochi_cat',
+          text: 'Meo~ Chào buổi sáng sen!',
+        ),
+        'assets/audio/sfx/cat_meow.wav',
+      );
+      expect(
+        VoiceClipRegistry.catSfxCueForText(
+          personaId: 'mochi_cat',
+          text: 'Rừ rừ... sen uống nước chưa?',
+        ),
+        'assets/audio/sfx/cat_purr.wav',
+      );
+      expect(
+        VoiceClipRegistry.catSfxCueForText(
+          personaId: 'gentle_female',
+          text: 'Meo~ Chào cậu!',
+        ),
+        isNull,
+      );
+    });
+
+    test('bundled manifest covers all 5 personas and matches seed_data templates', () async {
+      final manifestFile = File('assets/audio/voices/manifest.json');
+      expect(await manifestFile.exists(), isTrue);
+      final decoded =
+          jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>;
+      final registry = VoiceClipRegistry();
+      registry.loadFromDecodedManifest(decoded);
+
+      expect(registry.clipCount, greaterThanOrEqualTo(90));
+      for (final persona in builtinPersonas) {
+        final sample = registry.sampleClipForPersona(persona.id);
+        expect(sample, isNotNull, reason: 'Missing sample for ${persona.id}');
+        expect(await File(sample!.asset).exists(), isTrue);
+      }
+
+      // Verify exact lookup matches EmpathyEngineService.interpolateTokens
+      final ceoLine = EmpathyEngineService.interpolateTokens(
+        builtinPersonas
+            .firstWhere((p) => p.id == 'cold_ceo_male')
+            .scripts['morning_greeting']![1],
+        nickname: 'An',
+        userPronoun: 'em',
+        companionPronoun: 'anh',
+        greetingCall: 'em',
+        pendingCount: 2,
+        completedCount: 0,
+      );
+      expect(
+        registry.findClipAsset(personaId: 'cold_ceo_male', text: ceoLine),
+        isNotNull,
+      );
+
+      final butlerCoChu = EmpathyEngineService.interpolateTokens(
+        builtinPersonas
+            .firstWhere((p) => p.id == 'attentive_butler')
+            .scripts['morning_greeting']![1],
+        nickname: 'Lan',
+        userPronoun: 'Cô chủ',
+        companionPronoun: 'tôi',
+        greetingCall: 'Cô chủ',
+        pendingCount: 0,
+        completedCount: 0,
+      );
+      expect(
+        registry.findClipAsset(
+          personaId: 'attentive_butler',
+          text: butlerCoChu,
+        ),
+        isNotNull,
+      );
     });
   });
 }

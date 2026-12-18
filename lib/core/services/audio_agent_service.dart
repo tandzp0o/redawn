@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/core/services/voice_clip_registry.dart';
 
 enum EffectiveOutputMode { textOnly, soundOnly, both }
 
@@ -28,8 +29,11 @@ class TtsDiagnosticReport {
 }
 
 class AudioAgentService {
-  AudioAgentService({OfflineAiVoiceService? offlineAiVoice})
-      : offlineAiVoice = offlineAiVoice ?? OfflineAiVoiceService() {
+  AudioAgentService({
+    OfflineAiVoiceService? offlineAiVoice,
+    VoiceClipRegistry? clipRegistry,
+  })  : offlineAiVoice = offlineAiVoice ?? OfflineAiVoiceService(),
+        clipRegistry = clipRegistry ?? VoiceClipRegistry() {
     _tts.setCompletionHandler(() {
       _completeActiveSpeech();
     });
@@ -40,10 +44,12 @@ class AudioAgentService {
       _lastTtsError = msg?.toString() ?? 'Unknown TTS error';
       _completeActiveSpeech();
     });
+    unawaited(this.clipRegistry.ensureLoaded());
     unawaited(ensureTtsReady());
   }
 
   final OfflineAiVoiceService offlineAiVoice;
+  final VoiceClipRegistry clipRegistry;
   static const Duration _ttsCallTimeout = Duration(seconds: 3);
   static const Duration _setEngineTimeout = Duration(seconds: 4);
   static const Duration _maxSpeechWait = Duration(seconds: 20);
@@ -304,6 +310,50 @@ class AudioAgentService {
     } catch (_) {}
   }
 
+  /// Plays a synthesized local WAV file cleanly on the dedicated voice player.
+  Future<bool> playLocalWavFile(String wavPath) async {
+    await _configureAudioSession();
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.setFilePath(wavPath);
+      await _voicePlayer.setVolume(1.0);
+      unawaited(_voicePlayer.play());
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      return false;
+    }
+  }
+
+  /// Plays a bundled studio voice preview clip for [personaId] (plus cat SFX for Mochi).
+  Future<bool> playStudioSample(String personaId) async {
+    await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
+    final sample = clipRegistry.sampleClipForPersona(personaId);
+    if (sample == null) return false;
+    final cue = personaId == 'mochi_cat' ? 'assets/audio/sfx/cat_meow.wav' : null;
+    if (cue != null) {
+      unawaited(playCozySfx(cue));
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+    }
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.setAsset(sample.asset);
+      await _voicePlayer.setVolume(1.0);
+      unawaited(_voicePlayer.play());
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      return false;
+    }
+  }
+
   Future<bool> speakPersonaLine({
     required String text,
     required String personaId,
@@ -314,20 +364,63 @@ class AudioAgentService {
     if (text.trim().isEmpty) return false;
     _lastTtsError = null;
     await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
     final persona = builtinPersonas.firstWhere(
       (p) => p.id == personaId,
       orElse: () => builtinPersonas.first,
     );
 
-    // Priority 1: Built-in offline Vietnamese AI voice (sherpa_onnx Piper VITS).
-    // Works on every device including China-ROM Android without Google TTS.
+    // Subtle cat meow / purr SFX cue for Mèo Mochi Hoàng Thượng.
+    final catCue = VoiceClipRegistry.catSfxCueForText(
+      personaId: personaId,
+      text: text,
+    );
+    if (catCue != null) {
+      unawaited(playCozySfx(catCue));
+    }
+
+    // Priority 1: Bundled expressive studio voice clip (VieNeu-TTS v3 Turbo).
+    // Instant 0ms synthesis, 5 distinct character voices, natural breathing & prosody.
+    final studioAsset = clipRegistry.findClipAsset(
+      personaId: personaId,
+      text: text,
+    );
+    if (studioAsset != null) {
+      try {
+        await _tts.stop().timeout(_ttsCallTimeout);
+      } catch (_) {}
+      try {
+        await _voicePlayer.stop();
+        await _voicePlayer.setAsset(studioAsset);
+        await _voicePlayer.setVolume(1.0);
+        if (waitForCompletion) {
+          final playDone = _voicePlayer.playerStateStream.firstWhere(
+            (s) => s.processingState == ProcessingState.completed,
+          );
+          unawaited(_voicePlayer.play());
+          await playDone.timeout(
+            _maxSpeechWait,
+            onTimeout: () => _voicePlayer.playerState,
+          );
+        } else {
+          unawaited(_voicePlayer.play());
+        }
+        return true;
+      } catch (e) {
+        _lastTtsError = e.toString();
+      }
+    }
+
+    // Priority 2: Built-in multi-voice offline Vietnamese AI TTS (sherpa_onnx 2.0.4).
+    // Handles dynamic counts, custom nicknames, and To-do titles with per-persona voice.
     if (await offlineAiVoice.isModelInstalled()) {
       try {
         await _tts.stop().timeout(_ttsCallTimeout);
       } catch (_) {}
       final wavPath = await offlineAiVoice.synthesizeToWavFile(
         text: text,
-        personaSpeechRate: customRate ?? persona.speechRate,
+        personaId: personaId,
+        personaSpeechRate: customRate,
       );
       if (wavPath != null) {
         try {
@@ -339,7 +432,10 @@ class AudioAgentService {
               (s) => s.processingState == ProcessingState.completed,
             );
             unawaited(_voicePlayer.play());
-            await playDone.timeout(_maxSpeechWait, onTimeout: () => _voicePlayer.playerState);
+            await playDone.timeout(
+              _maxSpeechWait,
+              onTimeout: () => _voicePlayer.playerState,
+            );
           } else {
             unawaited(_voicePlayer.play());
           }
@@ -350,7 +446,7 @@ class AudioAgentService {
       }
     }
 
-    // Priority 2: Fallback to Android/iOS system TTS.
+    // Priority 3: Fallback to Android/iOS system TTS.
     final ready = await ensureTtsReady();
 
     Completer<void>? completer;
@@ -383,7 +479,8 @@ class AudioAgentService {
         _speechCompleter = completer;
       }
 
-      final res = await _tts.speak(text).timeout(_ttsCallTimeout);
+      final speakText = OfflineAiVoiceService.sanitizeTextForTts(text);
+      final res = await _tts.speak(speakText.isEmpty ? text : speakText).timeout(_ttsCallTimeout);
       if (waitForCompletion && completer != null) {
         if (res == 1) {
           await completer.future.timeout(
@@ -406,16 +503,22 @@ class AudioAgentService {
     String personaId = 'gentle_female',
   }) async {
     _lastTtsError = null;
-    if (await offlineAiVoice.isModelInstalled()) {
+    await clipRegistry.ensureLoaded();
+    final installedIds = await offlineAiVoice.installedPackIds();
+    final studioMeta = VoiceClipRegistry.metaForPersona(personaId);
+    if (installedIds.isNotEmpty) {
       await offlineAiVoice.refreshStatus();
-      return const TtsDiagnosticReport(
+      final chosenId =
+          OfflineAiVoiceService.selectPackForPersona(personaId, installedIds)!;
+      final chosenPack = OfflineAiVoiceService.packById(chosenId);
+      return TtsDiagnosticReport(
         isInitialized: true,
         hasVietnamese: true,
-        engineName: 'sherpa_onnx (Offline AI)',
-        selectedVoice: 'Piper VITS vi_VN-vais1000-medium-int8',
-        availableViVoiceCount: 1,
+        engineName: 'VieNeu Studio + sherpa_onnx (${installedIds.length} gói)',
+        selectedVoice: '${studioMeta.studioVoiceName} / ${chosenPack.displayName}',
+        availableViVoiceCount: installedIds.length,
         message:
-            'Đã sẵn sàng giọng AI tiếng Việt offline tích hợp sẵn trong app — hoạt động trên mọi máy kể cả ROM nội địa không có Google!',
+            'Sẵn sàng giọng biểu cảm Studio (${clipRegistry.clipCount} clip) cho 5 nhân vật + giọng đọc động ${chosenPack.displayName} cho To-do & ngày giờ!',
       );
     }
 
@@ -433,8 +536,8 @@ class AudioAgentService {
     final engineLabel =
         _activeEngine.isEmpty ? 'Hệ thống mặc định' : _activeEngine;
     final baseMsg = hasLocalVi
-        ? 'Sẵn sàng giọng tiếng Việt hệ thống (${_viVoices.length} giọng offline, engine: $engineLabel). Bạn vẫn có thể tải gói giọng AI (~22 MB) để nghe tự nhiên hơn.'
-        : 'Máy chưa có giọng đọc tiếng Việt offline (thường gặp ở ROM nội địa). Bấm nút "Tải giọng AI tiếng Việt (~22 MB)" ngay bên dưới để tải và dùng luôn trong app — không cần Google TTS!';
+        ? '5 nhân vật đã có sẵn ${clipRegistry.clipCount} clip giọng Studio (VieNeu-TTS v3 Turbo). Ngoài ra máy có ${_viVoices.length} giọng tiếng Việt hệ thống để đọc To-do. Tải thêm gói sherpa_onnx bên dưới để có đủ giọng Nam/Nữ trầm ấm riêng từng nhân vật.'
+        : '5 nhân vật đã có sẵn ${clipRegistry.clipCount} clip giọng Studio (VieNeu-TTS v3 Turbo) hoạt động ngay offline! Để đọc luôn tiêu đề To-do, ngày tháng & tên riêng bằng đúng giọng nhân vật (không cần Google TTS), hãy tải gói sherpa_onnx bên dưới.';
     final errSuffix = _lastTtsError != null ? ' (Chi tiết: $_lastTtsError)' : '';
     return TtsDiagnosticReport(
       isInitialized: ready,

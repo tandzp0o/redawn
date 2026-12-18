@@ -1,0 +1,191 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
+
+class VoiceClipEntry {
+  const VoiceClipEntry({
+    required this.personaId,
+    required this.trigger,
+    required this.variant,
+    required this.voiceName,
+    required this.matchKey,
+    required this.asset,
+    required this.durationMs,
+  });
+
+  final String personaId;
+  final String trigger;
+  final String variant;
+  final String voiceName;
+  final String matchKey;
+  final String asset;
+  final int durationMs;
+
+  factory VoiceClipEntry.fromJson(Map<String, dynamic> json) {
+    return VoiceClipEntry(
+      personaId: json['personaId'] as String? ?? '',
+      trigger: json['trigger'] as String? ?? '',
+      variant: json['variant'] as String? ?? 'default',
+      voiceName: json['voiceName'] as String? ?? '',
+      matchKey: json['matchKey'] as String? ?? '',
+      asset: json['asset'] as String? ?? '',
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class PersonaVoiceMeta {
+  const PersonaVoiceMeta({
+    required this.personaId,
+    required this.studioVoiceName,
+    required this.studioAccent,
+    required this.onnxPackId,
+    required this.shortLabel,
+  });
+
+  final String personaId;
+  final String studioVoiceName;
+  final String studioAccent;
+  final String onnxPackId;
+  final String shortLabel;
+}
+
+const Map<String, PersonaVoiceMeta> kPersonaVoiceMetadata = {
+  'gentle_female': PersonaVoiceMeta(
+    personaId: 'gentle_female',
+    studioVoiceName: 'Ngọc Huyền',
+    studioAccent: 'Nữ · Bắc · Ấm áp',
+    onnxPackId: 'altotram',
+    shortLabel: 'Ngọc Huyền (ấm) + Altotram',
+  ),
+  'cheerful_female': PersonaVoiceMeta(
+    personaId: 'cheerful_female',
+    studioVoiceName: 'Trúc Ly',
+    studioAccent: 'Nữ · Bắc · Tươi sáng',
+    onnxPackId: 'vais1000_int8',
+    shortLabel: 'Trúc Ly (sáng) + VAIS',
+  ),
+  'attentive_butler': PersonaVoiceMeta(
+    personaId: 'attentive_butler',
+    studioVoiceName: 'Thiện Minh',
+    studioAccent: 'Nam · Bắc · Điềm đạm',
+    onnxPackId: 'diemdam',
+    shortLabel: 'Thiện Minh (nam) + Điềm Đạm',
+  ),
+  'cold_ceo_male': PersonaVoiceMeta(
+    personaId: 'cold_ceo_male',
+    studioVoiceName: 'Đức Trí',
+    studioAccent: 'Nam · Nam · Trầm sâu',
+    onnxPackId: 'tramvang',
+    shortLabel: 'Đức Trí (trầm) + Trầm Vang',
+  ),
+  'mochi_cat': PersonaVoiceMeta(
+    personaId: 'mochi_cat',
+    studioVoiceName: 'Mỹ Duyên',
+    studioAccent: 'Nữ · Nam · Dễ thương + Meow SFX',
+    onnxPackId: 'vais1000_int8',
+    shortLabel: 'Mỹ Duyên + Meow SFX',
+  ),
+};
+
+/// Registry mapping `(personaId, normalized exact text)` to bundled studio-quality
+/// offline voice clips generated with VieNeu-TTS v3 Turbo (Apache-2.0).
+class VoiceClipRegistry {
+  static const String manifestAssetPath = 'assets/audio/voices/manifest.json';
+
+  final Map<String, VoiceClipEntry> _exactIndex = {};
+  final Map<String, List<VoiceClipEntry>> _byPersona = {};
+  Future<void>? _loadFuture;
+  bool _loaded = false;
+
+  bool get isLoaded => _loaded;
+  int get clipCount => _exactIndex.length;
+
+  /// Must stay 1:1 with `normalize_match_key` in `tools/generate_voices/generate_redawn_voices.py`.
+  static String normalizeKey(String text) {
+    return text
+        .toLowerCase()
+        .trim()
+        .replaceAll(RegExp('[~`*_#<>\\[\\]{}|\\\\…"“”\'‘’]'), ' ')
+        .replaceAll(RegExp(r'[.,!?;:—\-–]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  /// Subtle cat SFX cue paired with Mèo Mochi Hoàng Thượng lines.
+  static String? catSfxCueForText({
+    required String personaId,
+    required String text,
+  }) {
+    if (personaId != 'mochi_cat') return null;
+    final lower = text.toLowerCase().trimLeft();
+    if (lower.startsWith('meo')) {
+      return 'assets/audio/sfx/cat_meow.wav';
+    }
+    if (lower.startsWith('grừ') || lower.contains('rừ rừ')) {
+      return 'assets/audio/sfx/cat_purr.wav';
+    }
+    return null;
+  }
+
+  static PersonaVoiceMeta metaForPersona(String personaId) {
+    return kPersonaVoiceMetadata[personaId] ??
+        kPersonaVoiceMetadata['gentle_female']!;
+  }
+
+  Future<void> ensureLoaded() {
+    if (_loaded) return Future.value();
+    return _loadFuture ??= _loadManifest();
+  }
+
+  Future<void> _loadManifest() async {
+    try {
+      final raw = await rootBundle.loadString(manifestAssetPath);
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      loadFromDecodedManifest(decoded);
+    } catch (_) {
+      _loaded = true;
+    } finally {
+      _loadFuture = null;
+    }
+  }
+
+  void loadFromDecodedManifest(Map<String, dynamic> decoded) {
+    _exactIndex.clear();
+    _byPersona.clear();
+    final clips = decoded['clips'] as List<dynamic>? ?? const [];
+    for (final item in clips) {
+      if (item is! Map) continue;
+      final entry = VoiceClipEntry.fromJson(Map<String, dynamic>.from(item));
+      if (entry.personaId.isEmpty || entry.matchKey.isEmpty || entry.asset.isEmpty) {
+        continue;
+      }
+      final key = '${entry.personaId}::${entry.matchKey}';
+      _exactIndex[key] = entry;
+      _byPersona.putIfAbsent(entry.personaId, () => []).add(entry);
+    }
+    _loaded = true;
+  }
+
+  /// Finds an exact matching studio voice clip for the spoken text & persona.
+  /// Returns null when the line has dynamic numbers/custom pronouns so Layer 2
+  /// (`sherpa_onnx` / system TTS) reads it accurately instead.
+  String? findClipAsset({
+    required String personaId,
+    required String text,
+  }) {
+    final key = '$personaId::${normalizeKey(text)}';
+    return _exactIndex[key]?.asset;
+  }
+
+  /// Returns a signature sample clip (morning greeting or tap line) for 1-tap preview.
+  VoiceClipEntry? sampleClipForPersona(String personaId) {
+    final list = _byPersona[personaId];
+    if (list == null || list.isEmpty) return null;
+    for (final pref in const ['morning_greeting', 'tap_random', 'closing']) {
+      for (final e in list) {
+        if (e.trigger == pref && e.variant != 'co_chu') return e;
+      }
+    }
+    return list.first;
+  }
+}
