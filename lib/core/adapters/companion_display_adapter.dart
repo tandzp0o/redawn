@@ -111,8 +111,8 @@ class CompanionBubblePayload {
   final String overlayNotificationTitle;
   final String overlayNotificationContent;
 
-  Map<String, dynamic> toJson() => {
-        'type': 'bubble_payload',
+  Map<String, dynamic> toJson({String messageType = 'bubble_payload'}) => {
+        'type': messageType,
         'interactionId': interactionId,
         'personaId': personaId,
         'petId': petId,
@@ -245,7 +245,10 @@ abstract class CompanionDisplayAdapter {
   Future<bool> hasOverlayPermission();
   Future<bool> requestOverlayPermission();
   Future<bool> isOverlayActive();
-  Future<void> startOverlay(CompanionBubblePayload initialState);
+  Future<void> startOverlay(
+    CompanionBubblePayload initialState, {
+    bool preserveCurrentUi = false,
+  });
   Future<void> stopOverlay();
   Future<void> showMessage(
     CompanionBubblePayload payload, {
@@ -312,7 +315,10 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
   }
 
   @override
-  Future<void> startOverlay(CompanionBubblePayload initialState) async {
+  Future<void> startOverlay(
+    CompanionBubblePayload initialState, {
+    bool preserveCurrentUi = false,
+  }) async {
     if (!await hasOverlayPermission()) return;
     final active = await FlutterOverlayWindow.isActive();
     final notifIcon = notificationSmallIconForPet(initialState.petId);
@@ -341,7 +347,14 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
         icon: notifIcon,
       );
     }
-    await FlutterOverlayWindow.shareData(jsonEncode(initialState.toJson()));
+    await FlutterOverlayWindow.shareData(
+      jsonEncode(
+        initialState.toJson(
+          messageType:
+              (active && preserveCurrentUi) ? 'sync_state' : 'bubble_payload',
+        ),
+      ),
+    );
   }
 
   @override

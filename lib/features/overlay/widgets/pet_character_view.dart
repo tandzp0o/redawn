@@ -20,7 +20,7 @@ class PetCharacterView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget img;
-    if (isCustomFile && File(imagePath).existsSync()) {
+    if (isCustomFile && imagePath.isNotEmpty) {
       img = ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.24),
         child: Image.file(
@@ -28,6 +28,12 @@ class PetCharacterView extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Image.asset(
+            'assets/pets/gentle_female/idle.png',
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+          ),
         ),
       );
     } else {

@@ -93,12 +93,52 @@ class AlarmEngineAdapter {
     await alarm_pkg.Alarm.set(alarmSettings: settings);
   }
 
+  Future<void> snoozeAlarm({
+    required int id,
+    required String label,
+    required int snoozeMinutes,
+    String ringtoneAsset = 'assets/audio/rings/morning_chime.wav',
+    double volume = 0.85,
+    String? notificationIcon,
+    Color? iconColor,
+  }) async {
+    final target = DateTime.now().add(Duration(minutes: snoozeMinutes));
+    final settings = alarm_pkg.AlarmSettings(
+      id: id,
+      dateTime: target,
+      assetAudioPath: ringtoneAsset,
+      loopAudio: true,
+      vibrate: true,
+      warningNotificationOnKill: defaultTargetPlatform == TargetPlatform.iOS,
+      androidFullScreenIntent: true,
+      androidAlarmClock: true,
+      androidSnoozeDuration: Duration(minutes: snoozeMinutes),
+      volumeSettings: alarm_pkg.VolumeSettings.fade(
+        volume: volume,
+        fadeDuration: const Duration(seconds: 5),
+      ),
+      notificationSettings: alarm_pkg.NotificationSettings(
+        title: '$label (Hoãn ${snoozeMinutes}p)',
+        body: 'Chạm để tắt chuông & nghe ReDawn chào buổi sáng',
+        stopButton: 'Tắt báo thức',
+        androidSnoozeButton: 'Hoãn $snoozeMinutes phút',
+        icon: notificationIcon ?? 'ic_notif_redawn',
+        iconColor: iconColor,
+      ),
+    );
+    await alarm_pkg.Alarm.set(alarmSettings: settings);
+  }
+
   Future<void> stopAlarm(int id) async {
     await alarm_pkg.Alarm.stop(id);
   }
 
   Future<void> cancelAlarm(int id) async {
     await alarm_pkg.Alarm.stop(id);
+  }
+
+  Future<void> stopAllAlarms() async {
+    await alarm_pkg.Alarm.stopAll();
   }
 
   static List<int> decodeRepeatDays(String raw) {

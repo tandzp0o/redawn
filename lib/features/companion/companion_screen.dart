@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/media_storage.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
@@ -529,10 +530,11 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     var age = profile.userAge.clamp(10, 99);
     var autoMode = !profile.useCustomPronouns;
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) {
           final preview = resolvePersonaAddressing(
             personaId: profile.activePersonaId,
             userGender: gender,
@@ -692,6 +694,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         },
       ),
     );
+    } finally {
+      Future<void>.delayed(const Duration(milliseconds: 350), () {
+        nickCtrl.dispose();
+        userCtrl.dispose();
+        compCtrl.dispose();
+      });
+    }
   }
 
   Future<void> _editCustomLine(
@@ -699,9 +708,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     InstalledPersona persona,
   ) async {
     final lineCtrl = TextEditingController();
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
         title: Text('Thêm câu thoại cho ${persona.name}'),
         content: TextField(
           controller: lineCtrl,
@@ -745,12 +755,22 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         ],
       ),
     );
+    } finally {
+      Future<void>.delayed(
+        const Duration(milliseconds: 350),
+        lineCtrl.dispose,
+      );
+    }
   }
 
   Future<void> _pickCustomPet(BuildContext context) async {
     final picker = ImagePicker();
     final file = await picker.pickImage(source: ImageSource.gallery);
     if (file == null) return;
+    final persistedPath = await persistPickedImage(
+      file.path,
+      subfolder: 'pets',
+    );
     final id = 'custom_pet_${DateTime.now().millisecondsSinceEpoch}';
     final db = ref.read(appDatabaseProvider);
     await db.into(db.installedPets).insert(
@@ -762,7 +782,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
             configJson: jsonEncode({
               'id': id,
               'name': 'Pet của tôi',
-              'sprites': {'idle': file.path},
+              'sprites': {'idle': persistedPath},
             }),
           ),
         );

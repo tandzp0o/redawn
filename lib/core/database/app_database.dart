@@ -495,6 +495,71 @@ class AppDatabase extends _$AppDatabase {
           );
         }
       }
+
+      final cpList = map['customPets'] as List<dynamic>?;
+      if (cpList != null) {
+        await (delete(installedPets)..where((t) => t.isBuiltin.equals(false)))
+            .go();
+        for (final item in cpList.cast<Map<String, dynamic>>()) {
+          await into(installedPets).insert(
+            InstalledPetsCompanion.insert(
+              id: item['id'] as String,
+              name: item['name'] as String,
+              isBuiltin: const Value(false),
+              isCustom: const Value(true),
+              configJson: item['configJson'] as String,
+            ),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+      }
+
+      final aList = map['alarms'] as List<dynamic>?;
+      if (aList != null) {
+        await delete(alarms).go();
+        for (final item in aList.cast<Map<String, dynamic>>()) {
+          await into(alarms).insert(
+            AlarmsCompanion.insert(
+              label: Value((item['label'] as String?) ?? 'Báo thức'),
+              hour: (item['hour'] as num).toInt().clamp(0, 23),
+              minute: (item['minute'] as num).toInt().clamp(0, 59),
+              repeatDaysJson:
+                  Value((item['repeatDaysJson'] as String?) ?? '[]'),
+              isEnabled: Value((item['isEnabled'] as bool?) ?? true),
+              ringtoneAsset: Value(
+                (item['ringtoneAsset'] as String?) ??
+                    'assets/audio/rings/morning_chime.wav',
+              ),
+              personaId: Value(item['personaId'] as String?),
+              readTodosAfter: Value((item['readTodosAfter'] as bool?) ?? true),
+              snoozeMinutes:
+                  Value((item['snoozeMinutes'] as num?)?.toInt() ?? 5),
+              volume: Value((item['volume'] as num?)?.toDouble() ?? 0.85),
+              fadeInSeconds:
+                  Value((item['fadeInSeconds'] as num?)?.toInt() ?? 8),
+            ),
+          );
+        }
+      }
+
+      final mList = map['moods'] as List<dynamic>?;
+      if (mList != null) {
+        await delete(moodCheckins).go();
+        for (final item in mList.cast<Map<String, dynamic>>()) {
+          final parsedDate = item['createdAt'] != null
+              ? DateTime.tryParse(item['createdAt'] as String)
+              : null;
+          await into(moodCheckins).insert(
+            MoodCheckinsCompanion.insert(
+              moodCode: (item['moodCode'] as String?) ?? 'calm',
+              note: Value(item['note'] as String?),
+              createdAt: parsedDate != null
+                  ? Value(parsedDate)
+                  : const Value.absent(),
+            ),
+          );
+        }
+      }
     });
   }
 }

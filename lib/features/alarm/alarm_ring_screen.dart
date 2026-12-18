@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
+import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/alarm/morning_briefing_screen.dart';
@@ -46,24 +49,55 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
   }
 
   Future<void> _snooze() async {
+    final db = ref.read(appDatabaseProvider);
     final engine = ref.read(alarmEngineProvider);
     final empathy = ref.read(empathyEngineProvider);
+    final accent = parseHexColor(ref.read(activeThemeConfigProvider).primary);
     await engine.stopAlarm(widget.alarmId);
     await empathy.logBehaviorEvent('ALARM_SNOOZE', scoreDelta: 15);
-    final profile = await ref.read(appDatabaseProvider).getProfile();
-    await engine.scheduleQuickTestAlarm(
+    final profile = await db.getProfile();
+    final row = await (db.select(db.alarms)
+          ..where((r) => r.id.equals(widget.alarmId)))
+        .getSingleOrNull();
+    await engine.snoozeAlarm(
       id: widget.alarmId,
-      delay: Duration(minutes: widget.snoozeMinutes),
+      label: row?.label ?? widget.label,
+      snoozeMinutes: widget.snoozeMinutes,
+      ringtoneAsset:
+          row?.ringtoneAsset ?? 'assets/audio/rings/morning_chime.wav',
+      volume: row?.volume ?? 0.85,
       notificationIcon: notificationSmallIconForPet(profile.activePetId),
+      iconColor: accent,
     );
     if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _dismiss() async {
+    final db = ref.read(appDatabaseProvider);
     final engine = ref.read(alarmEngineProvider);
     final empathy = ref.read(empathyEngineProvider);
+    final accent = parseHexColor(ref.read(activeThemeConfigProvider).primary);
     await engine.stopAlarm(widget.alarmId);
     await empathy.logBehaviorEvent('ALARM_ON_TIME', scoreDelta: -10);
+
+    // Reschedule recurring alarms or turn off one-shot alarms in SQLite.
+    final row = await (db.select(db.alarms)
+          ..where((r) => r.id.equals(widget.alarmId)))
+        .getSingleOrNull();
+    if (row != null) {
+      final repeatDays = AlarmEngineAdapter.decodeRepeatDays(row.repeatDaysJson);
+      if (repeatDays.isNotEmpty && row.isEnabled) {
+        final profile = await db.getProfile();
+        await engine.scheduleAlarm(
+          row,
+          notificationIcon: notificationSmallIconForPet(profile.activePetId),
+          iconColor: accent,
+        );
+      } else if (repeatDays.isEmpty && row.isEnabled) {
+        await (db.update(db.alarms)..where((r) => r.id.equals(row.id)))
+            .write(const AlarmsCompanion(isEnabled: Value(false)));
+      }
+    }
 
     if (!mounted) return;
     if (widget.readTodosAfter) {
@@ -84,8 +118,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
     final t = context.redawn;
     final profile = ref.watch(userProfileProvider).asData?.value;
     final pets = ref.watch(petsProvider).asData?.value ?? const [];
-    final orchestrator = ref.read(companionOrchestratorProvider);
-
     final activePet = pets.where((p) => p.id == profile?.activePetId).firstOrNull;
     final timeStr =
         '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}';
@@ -117,20 +149,14 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              FutureBuilder<String>(
-                future: orchestrator.resolvePetImagePath(
+              PetCharacterView(
+                imagePath: CompanionOrchestrator.resolvePetImagePathSync(
                   petRow: activePet,
                   expression: 'idle',
                 ),
-                builder: (context, snap) {
-                  return PetCharacterView(
-                    imagePath:
-                        snap.data ?? 'assets/pets/gentle_female/idle.png',
-                    isCustomFile: activePet?.isCustom ?? false,
-                    size: 168,
-                    isSpeaking: true,
-                  );
-                },
+                isCustomFile: activePet?.isCustom ?? false,
+                size: 168,
+                isSpeaking: true,
               ),
               const Spacer(),
               Row(

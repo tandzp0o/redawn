@@ -6,6 +6,7 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
@@ -31,6 +32,8 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   Timer? _fallbackTimer;
   Timer? _focusTimer;
   FlutterTts? _localTts;
+  bool _localTtsReady = false;
+  List<Map<String, String>> _overlayViVoices = const [];
 
   CompanionBubblePayload? _payload;
   List<OverlayTodoItem> _cachedTodos = const [];
@@ -57,9 +60,59 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
         if (decoded['type'] == 'bubble_payload') {
           final next = CompanionBubblePayload.fromJson(decoded);
           _applyPayload(next);
+        } else if (decoded['type'] == 'sync_state') {
+          final next = CompanionBubblePayload.fromJson(decoded);
+          _applySilentStateSync(next);
         }
       } catch (_) {}
     });
+  }
+
+  void _applySilentStateSync(CompanionBubblePayload next) {
+    if (!mounted) return;
+    setState(() {
+      _payload = _payload == null
+          ? next
+          : CompanionBubblePayload(
+              interactionId: _payload!.interactionId,
+              personaId: next.personaId,
+              petId: next.petId,
+              petImagePath: next.petImagePath,
+              isCustomPetFile: next.isCustomPetFile,
+              text: _payload!.text,
+              triggerReason: _payload!.triggerReason,
+              explanation: _payload!.explanation,
+              bubbleBgHex: next.bubbleBgHex,
+              bubbleBorderHex: next.bubbleBorderHex,
+              bubbleTextHex: next.bubbleTextHex,
+              primaryHex: next.primaryHex,
+              bubbleBorderWidth: next.bubbleBorderWidth,
+              bubbleFontFamily: next.bubbleFontFamily,
+              edgeSide: next.edgeSide,
+              overlaySize: next.overlaySize,
+              overlayOpacity: next.overlayOpacity,
+              microActionLabel: _payload!.microActionLabel,
+              microActionType: _payload!.microActionType,
+              autoHideSeconds: next.autoHideSeconds,
+              showBubble: _payload!.showBubble,
+              personaName: next.personaName,
+              petName: next.petName,
+              soundEnabled: next.soundEnabled,
+              speechRate: next.speechRate,
+              speechPitch: next.speechPitch,
+              voiceGender: next.voiceGender,
+              topTodos: next.topTodos,
+              fallbackLines: next.fallbackLines,
+              focusDoneLine: next.focusDoneLine,
+              overlayNotificationTitle: next.overlayNotificationTitle,
+              overlayNotificationContent: next.overlayNotificationContent,
+            );
+      _cachedTodos = next.topTodos;
+      _soundEnabled = next.soundEnabled;
+    });
+    if (_mode == _OverlayMode.idle) {
+      unawaited(_resizeForCurrentMode());
+    }
   }
 
   Future<void> _applyPayload(CompanionBubblePayload next) async {
@@ -143,8 +196,27 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     if (!_soundEnabled || text.trim().isEmpty) return;
     try {
       final tts = _localTts ??= FlutterTts();
-      await tts.awaitSpeakCompletion(false).timeout(const Duration(seconds: 2));
-      await tts.setLanguage('vi-VN').timeout(const Duration(seconds: 2));
+      if (!_localTtsReady) {
+        await tts.awaitSpeakCompletion(false).timeout(const Duration(seconds: 2));
+        await tts.setLanguage('vi-VN').timeout(const Duration(seconds: 2));
+        try {
+          final rawVoices = await tts.getVoices.timeout(const Duration(seconds: 2));
+          if (rawVoices is List) {
+            _overlayViVoices =
+                AudioAgentService.filterInstalledLocalViVoices(rawVoices);
+          }
+        } catch (_) {}
+        _localTtsReady = true;
+      }
+      final chosen = AudioAgentService.pickInstalledLocalViVoice(
+        _overlayViVoices,
+        voiceGender: _payload?.voiceGender ?? 'female',
+      );
+      if (chosen != null) {
+        try {
+          await tts.setVoice(chosen).timeout(const Duration(seconds: 2));
+        } catch (_) {}
+      }
       await tts
           .setSpeechRate(_payload?.speechRate ?? 0.46)
           .timeout(const Duration(seconds: 2));
@@ -271,6 +343,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   }
 
   Future<void> _hideOverlay() async {
+    _focusTimer?.cancel();
+    _collapseTimer?.cancel();
+    _fallbackTimer?.cancel();
     await _sendAction(const CompanionUserAction(action: 'hide_overlay'));
     await FlutterOverlayWindow.closeOverlay();
   }
@@ -566,19 +641,23 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
             ],
           ),
           const SizedBox(height: 8),
-          if (_menuTab == 0)
-            _buildToolsTab(
-              primary: primary,
-              textColor: bubbleText,
-              borderColor: bubbleBorder,
-            )
-          else
-            _buildTodosTab(
-              pendingTodos: pendingTodos,
-              primary: primary,
-              textColor: bubbleText,
-              borderColor: bubbleBorder,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 196),
+            child: SingleChildScrollView(
+              child: _menuTab == 0
+                  ? _buildToolsTab(
+                      primary: primary,
+                      textColor: bubbleText,
+                      borderColor: bubbleBorder,
+                    )
+                  : _buildTodosTab(
+                      pendingTodos: pendingTodos,
+                      primary: primary,
+                      textColor: bubbleText,
+                      borderColor: bubbleBorder,
+                    ),
             ),
+          ),
         ],
       ),
     );

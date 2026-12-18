@@ -120,7 +120,7 @@ class _MainShellState extends ConsumerState<_MainShell> {
   @override
   Widget build(BuildContext context) {
     final bgPath = widget.themeConfig.backgroundImagePath;
-    final hasBgImage = bgPath != null && File(bgPath).existsSync();
+    final hasBgImage = bgPath != null && bgPath.isNotEmpty;
 
     return Stack(
       children: [
@@ -128,7 +128,12 @@ class _MainShellState extends ConsumerState<_MainShell> {
           Positioned.fill(
             child: Opacity(
               opacity: widget.themeConfig.backgroundOpacity.clamp(0.05, 0.45),
-              child: Image.file(File(bgPath), fit: BoxFit.cover),
+              child: Image.file(
+                File(bgPath),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) =>
+                    ColoredBox(color: context.redawn.background),
+              ),
             ),
           ),
         Scaffold(

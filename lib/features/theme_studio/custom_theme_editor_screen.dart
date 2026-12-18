@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/media_storage.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -86,7 +87,7 @@ class _CustomThemeEditorScreenState
           TextField(
             controller: _nameCtrl,
             decoration: const InputDecoration(labelText: 'Tên Theme'),
-            onChanged: (v) => _draft = _draft.copyWith(name: v),
+            onChanged: (v) => setState(() => _draft = _draft.copyWith(name: v)),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -172,10 +173,17 @@ class _CustomThemeEditorScreenState
                   final img =
                       await picker.pickImage(source: ImageSource.gallery);
                   if (img != null) {
-                    setState(
-                      () => _draft =
-                          _draft.copyWith(backgroundImagePath: img.path),
+                    final persistedPath = await persistPickedImage(
+                      img.path,
+                      subfolder: 'theme_bg',
                     );
+                    if (mounted) {
+                      setState(
+                        () => _draft = _draft.copyWith(
+                          backgroundImagePath: persistedPath,
+                        ),
+                      );
+                    }
                   }
                 },
                 icon: const Icon(Icons.photo_outlined, size: 18),
@@ -184,7 +192,7 @@ class _CustomThemeEditorScreenState
             ],
           ),
           if (_draft.backgroundImagePath != null &&
-              File(_draft.backgroundImagePath!).existsSync()) ...[
+              _draft.backgroundImagePath!.isNotEmpty) ...[
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
@@ -196,6 +204,12 @@ class _CustomThemeEditorScreenState
                   child: Image.file(
                     File(_draft.backgroundImagePath!),
                     fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => ColoredBox(
+                      color: bgColor,
+                      child: const Center(
+                        child: Text('Không tải được ảnh nền'),
+                      ),
+                    ),
                   ),
                 ),
               ),

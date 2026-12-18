@@ -91,11 +91,22 @@ class AlarmScreen extends ConsumerWidget {
     final days = existing != null
         ? AlarmEngineAdapter.decodeRepeatDays(existing.repeatDaysJson).toSet()
         : <int>{1, 2, 3, 4, 5};
-    var ringtone =
-        existing?.ringtoneAsset ?? 'assets/audio/rings/morning_chime.wav';
-    var personaId = existing?.personaId;
+    final ringtoneOptions = const [
+      'assets/audio/rings/morning_chime.wav',
+      'assets/audio/rings/soft_piano.wav',
+    ];
+    var ringtone = ringtoneOptions.contains(existing?.ringtoneAsset)
+        ? existing!.ringtoneAsset
+        : ringtoneOptions.first;
+    final validPersonaIds = builtinPersonas.map((p) => p.id).toSet();
+    var personaId = (existing?.personaId != null &&
+            validPersonaIds.contains(existing!.personaId))
+        ? existing.personaId
+        : null;
     var readTodos = existing?.readTodosAfter ?? true;
-    var snoozeMin = existing?.snoozeMinutes ?? 5;
+    var snoozeMin = const [3, 5, 10, 15].contains(existing?.snoozeMinutes)
+        ? existing!.snoozeMinutes
+        : 5;
 
     const dayLabels = [
       (1, 'T2'),
@@ -107,13 +118,14 @@ class AlarmScreen extends ConsumerWidget {
       (7, 'CN'),
     ];
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return Padding(
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (ctx) {
+          return StatefulBuilder(
+            builder: (ctx, setSheetState) {
+              return Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
                 20,
@@ -361,6 +373,12 @@ class AlarmScreen extends ConsumerWidget {
         );
       },
     );
+    } finally {
+      Future<void>.delayed(
+        const Duration(milliseconds: 350),
+        labelCtrl.dispose,
+      );
+    }
   }
 }
 

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 
@@ -17,27 +19,45 @@ class MorningBriefingScreen extends ConsumerStatefulWidget {
 }
 
 class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
+  late final AudioAgentService _audio;
   String _subtitle = 'Đang chuẩn bị lời chào buổi sáng...';
   bool _textOnly = false;
   bool _isFinished = false;
+  int _sessionId = 0;
   List<Todo> _topTodos = const [];
 
   @override
   void initState() {
     super.initState();
+    _audio = ref.read(audioAgentProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) => _startBriefing());
   }
 
-  Future<void> _startBriefing() async {
+  Future<void> _startBriefing({bool? soundOverride}) async {
+    final runId = ++_sessionId;
     final db = ref.read(appDatabaseProvider);
     final empathy = ref.read(empathyEngineProvider);
-    final audio = ref.read(audioAgentProvider);
     final profile = await db.getProfile();
     final personaId = widget.personaIdOverride ?? profile.activePersonaId;
     final allTodos = await db.getAllTodos();
     final pending = allTodos.where((t) => !t.isCompleted).take(3).toList();
     final pendingCount = allTodos.where((t) => !t.isCompleted).length;
     final completedCount = allTodos.where((t) => t.isCompleted).length;
+
+    final addr = profile.useCustomPronouns &&
+            personaId == profile.activePersonaId
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '',
+          )
+        : resolvePersonaAddressing(
+            personaId: personaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
 
     final greetingText = await empathy.formatLineForTrigger(
       profile: profile,
@@ -54,30 +74,40 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
       completedCount: completedCount,
     );
 
-    if (!mounted) return;
+    if (!mounted || runId != _sessionId) return;
+    final nextTextOnly = soundOverride != null
+        ? !soundOverride
+        : (profile.outputMode == 'text_only');
     setState(() {
       _topTodos = pending;
-      _textOnly = profile.outputMode == 'text_only';
+      _textOnly = nextTextOnly;
+      _isFinished = false;
     });
 
-    await audio.playMorningBriefing(
+    await _audio.playMorningBriefing(
       greeting: greetingText,
       topTodos: pending,
       closing: closingText,
       personaId: personaId,
-      soundEnabled: !_textOnly,
+      userPronoun: addr.userPronoun,
+      soundEnabled: !nextTextOnly,
       onSubtitle: (sub) {
-        if (mounted) setState(() => _subtitle = sub);
+        if (mounted && runId == _sessionId) {
+          setState(() => _subtitle = sub);
+        }
       },
       onCompleted: () {
-        if (mounted) setState(() => _isFinished = true);
+        if (mounted && runId == _sessionId) {
+          setState(() => _isFinished = true);
+        }
       },
     );
   }
 
   @override
   void dispose() {
-    ref.read(audioAgentProvider).stopAll();
+    _sessionId++;
+    _audio.stopAll();
     super.dispose();
   }
 
@@ -86,7 +116,6 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
     final t = context.redawn;
     final profile = ref.watch(userProfileProvider).asData?.value;
     final pets = ref.watch(petsProvider).asData?.value ?? const [];
-    final orchestrator = ref.read(companionOrchestratorProvider);
     final activePet = pets.where((p) => p.id == profile?.activePetId).firstOrNull;
 
     return Scaffold(
@@ -95,15 +124,14 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
         actions: [
           TextButton.icon(
             onPressed: () {
-              setState(() => _textOnly = !_textOnly);
-              if (_textOnly) {
-                ref.read(audioAgentProvider).stopAll();
-              }
+              final nextSound = _textOnly;
+              _audio.stopAll();
+              _startBriefing(soundOverride: nextSound);
             },
             icon: Icon(
               _textOnly ? Icons.volume_off_rounded : Icons.volume_up_rounded,
             ),
-            label: Text(_textOnly ? 'Chỉ đọc chữ' : 'Tắt tiếng'),
+            label: Text(_textOnly ? 'Bật tiếng' : 'Tắt tiếng'),
           ),
         ],
       ),
@@ -112,20 +140,14 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Center(
-              child: FutureBuilder<String>(
-                future: orchestrator.resolvePetImagePath(
+              child: PetCharacterView(
+                imagePath: CompanionOrchestrator.resolvePetImagePathSync(
                   petRow: activePet,
                   expression: 'happy',
                 ),
-                builder: (context, snap) {
-                  return PetCharacterView(
-                    imagePath:
-                        snap.data ?? 'assets/pets/gentle_female/idle.png',
-                    isCustomFile: activePet?.isCustom ?? false,
-                    size: 132,
-                    isSpeaking: !_isFinished,
-                  );
-                },
+                isCustomFile: activePet?.isCustom ?? false,
+                size: 132,
+                isSpeaking: !_isFinished,
               ),
             ),
             const SizedBox(height: 12),
@@ -178,9 +200,17 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
                 ),
               ),
             const SizedBox(height: 24),
+            if (_isFinished) ...[
+              OutlinedButton.icon(
+                onPressed: () => _startBriefing(soundOverride: !_textOnly),
+                icon: const Icon(Icons.replay_rounded),
+                label: const Text('Nghe lại lời chào'),
+              ),
+              const SizedBox(height: 10),
+            ],
             FilledButton.icon(
               onPressed: () {
-                ref.read(audioAgentProvider).stopAll();
+                _audio.stopAll();
                 Navigator.of(context).pop();
               },
               icon: const Icon(Icons.arrow_forward_rounded),
