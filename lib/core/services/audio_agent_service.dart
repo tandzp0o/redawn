@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/services/offline_ai_voice_service.dart';
 
 enum EffectiveOutputMode { textOnly, soundOnly, both }
 
@@ -27,7 +28,8 @@ class TtsDiagnosticReport {
 }
 
 class AudioAgentService {
-  AudioAgentService() {
+  AudioAgentService({OfflineAiVoiceService? offlineAiVoice})
+      : offlineAiVoice = offlineAiVoice ?? OfflineAiVoiceService() {
     _tts.setCompletionHandler(() {
       _completeActiveSpeech();
     });
@@ -41,17 +43,22 @@ class AudioAgentService {
     unawaited(ensureTtsReady());
   }
 
+  final OfflineAiVoiceService offlineAiVoice;
   static const Duration _ttsCallTimeout = Duration(seconds: 3);
   static const Duration _setEngineTimeout = Duration(seconds: 4);
   static const Duration _maxSpeechWait = Duration(seconds: 20);
 
   // Disable just_audio auto interruption/session activation so short SFX &
-  // ducked BGM never steal audio focus away from FlutterTts.
+  // ducked BGM never steal audio focus away from voice playback.
   final AudioPlayer _bgmPlayer = AudioPlayer(
     handleInterruptions: false,
     handleAudioSessionActivation: false,
   );
   final AudioPlayer _sfxPlayer = AudioPlayer(
+    handleInterruptions: false,
+    handleAudioSessionActivation: false,
+  );
+  final AudioPlayer _voicePlayer = AudioPlayer(
     handleInterruptions: false,
     handleAudioSessionActivation: false,
   );
@@ -306,16 +313,50 @@ class AudioAgentService {
   }) async {
     if (text.trim().isEmpty) return false;
     _lastTtsError = null;
-    final ready = await ensureTtsReady();
     await _configureAudioSession();
     final persona = builtinPersonas.firstWhere(
       (p) => p.id == personaId,
       orElse: () => builtinPersonas.first,
     );
 
+    // Priority 1: Built-in offline Vietnamese AI voice (sherpa_onnx Piper VITS).
+    // Works on every device including China-ROM Android without Google TTS.
+    if (await offlineAiVoice.isModelInstalled()) {
+      try {
+        await _tts.stop().timeout(_ttsCallTimeout);
+      } catch (_) {}
+      final wavPath = await offlineAiVoice.synthesizeToWavFile(
+        text: text,
+        personaSpeechRate: customRate ?? persona.speechRate,
+      );
+      if (wavPath != null) {
+        try {
+          await _voicePlayer.stop();
+          await _voicePlayer.setFilePath(wavPath);
+          await _voicePlayer.setVolume(1.0);
+          if (waitForCompletion) {
+            final playDone = _voicePlayer.playerStateStream.firstWhere(
+              (s) => s.processingState == ProcessingState.completed,
+            );
+            unawaited(_voicePlayer.play());
+            await playDone.timeout(_maxSpeechWait, onTimeout: () => _voicePlayer.playerState);
+          } else {
+            unawaited(_voicePlayer.play());
+          }
+          return true;
+        } catch (e) {
+          _lastTtsError = e.toString();
+        }
+      }
+    }
+
+    // Priority 2: Fallback to Android/iOS system TTS.
+    final ready = await ensureTtsReady();
+
     Completer<void>? completer;
     try {
       _completeActiveSpeech();
+      await _voicePlayer.stop();
       await _tts.stop().timeout(_ttsCallTimeout);
       await _tts.setLanguage(_activeLocale).timeout(_ttsCallTimeout);
 
@@ -364,8 +405,21 @@ class AudioAgentService {
   Future<TtsDiagnosticReport> inspectTtsStatus({
     String personaId = 'gentle_female',
   }) async {
-    _ttsReady = false;
     _lastTtsError = null;
+    if (await offlineAiVoice.isModelInstalled()) {
+      await offlineAiVoice.refreshStatus();
+      return const TtsDiagnosticReport(
+        isInitialized: true,
+        hasVietnamese: true,
+        engineName: 'sherpa_onnx (Offline AI)',
+        selectedVoice: 'Piper VITS vi_VN-vais1000-medium-int8',
+        availableViVoiceCount: 1,
+        message:
+            'Đã sẵn sàng giọng AI tiếng Việt offline tích hợp sẵn trong app — hoạt động trên mọi máy kể cả ROM nội địa không có Google!',
+      );
+    }
+
+    _ttsReady = false;
     final ready = await ensureTtsReady();
     final persona = builtinPersonas.firstWhere(
       (p) => p.id == personaId,
@@ -379,16 +433,14 @@ class AudioAgentService {
     final engineLabel =
         _activeEngine.isEmpty ? 'Hệ thống mặc định' : _activeEngine;
     final baseMsg = hasLocalVi
-        ? 'Sẵn sàng giọng tiếng Việt offline (${_viVoices.length} giọng đã cài, engine: $engineLabel).'
-        : (ready
-            ? 'Engine $engineLabel có hỗ trợ $_activeLocale nhưng chưa thấy giọng offline cài sẵn.'
-            : 'Chưa có giọng đọc tiếng Việt (vi-VN) offline trên máy. Vào Cài đặt Android → Ngôn ngữ & Nhập liệu → Chuyển văn bản thành giọng nói → chọn "Google" và tải gói Tiếng Việt.');
-    final errSuffix = _lastTtsError != null ? ' (Lỗi: $_lastTtsError)' : '';
+        ? 'Sẵn sàng giọng tiếng Việt hệ thống (${_viVoices.length} giọng offline, engine: $engineLabel). Bạn vẫn có thể tải gói giọng AI (~22 MB) để nghe tự nhiên hơn.'
+        : 'Máy chưa có giọng đọc tiếng Việt offline (thường gặp ở ROM nội địa). Bấm nút "Tải giọng AI tiếng Việt (~22 MB)" ngay bên dưới để tải và dùng luôn trong app — không cần Google TTS!';
+    final errSuffix = _lastTtsError != null ? ' (Chi tiết: $_lastTtsError)' : '';
     return TtsDiagnosticReport(
       isInitialized: ready,
-      hasVietnamese: hasLocalVi || ready,
+      hasVietnamese: hasLocalVi,
       engineName: engineLabel,
-      selectedVoice: chosen?['name'] ?? 'Mặc định ($_activeLocale)',
+      selectedVoice: chosen?['name'] ?? 'Chưa có giọng vi-VN',
       availableViVoiceCount: _viVoices.length,
       message: '$baseMsg$errSuffix',
     );
@@ -425,6 +477,7 @@ class AudioAgentService {
     required String closing,
     required String personaId,
     required bool soundEnabled,
+    String userPronoun = 'bạn',
     required void Function(String currentSubtitle) onSubtitle,
     required VoidCallback onCompleted,
   }) async {
@@ -452,7 +505,10 @@ class AudioAgentService {
       }
 
       if (!_isBriefingPlaying) return;
-      final todoText = buildTodayTodoSpeech(topTodos);
+      final todoText = buildTodayTodoSpeech(
+        topTodos,
+        userPronoun: userPronoun,
+      );
       onSubtitle(todoText);
       if (soundEnabled) {
         await speakPersonaLine(
@@ -481,7 +537,10 @@ class AudioAgentService {
     }
   }
 
-  static String buildTodayTodoSpeech(List<Todo> topTodos) {
+  static String buildTodayTodoSpeech(
+    List<Todo> topTodos, {
+    String userPronoun = 'bạn',
+  }) {
     final now = DateTime.now();
     const weekdays = [
       '',
@@ -496,7 +555,7 @@ class AudioAgentService {
     final datePart =
         'Hôm nay là ${weekdays[now.weekday]}, ngày ${now.day} tháng ${now.month}.';
     if (topTodos.isEmpty) {
-      return '$datePart Hiện chưa có đầu việc nào được ghi chú, bạn có thể tận hưởng buổi sáng nhẹ nhàng.';
+      return '$datePart Hiện chưa có đầu việc nào được ghi chú, $userPronoun có thể tận hưởng buổi sáng nhẹ nhàng.';
     }
     final items = topTodos.take(3).map((t) => t.title).join(', ');
     return '$datePart Các việc quan trọng hôm nay gồm: $items.';
@@ -505,6 +564,9 @@ class AudioAgentService {
   Future<void> stopAll() async {
     _isBriefingPlaying = false;
     _completeActiveSpeech();
+    try {
+      await _voicePlayer.stop();
+    } catch (_) {}
     try {
       await _tts.stop().timeout(_ttsCallTimeout);
     } catch (_) {}
@@ -515,8 +577,12 @@ class AudioAgentService {
 
   void dispose() {
     _completeActiveSpeech();
+    _voicePlayer.dispose();
     _bgmPlayer.dispose();
     _sfxPlayer.dispose();
-    _tts.stop();
+    offlineAiVoice.dispose();
+    try {
+      _tts.stop();
+    } catch (_) {}
   }
 }

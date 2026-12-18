@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 
@@ -379,6 +381,57 @@ void main() {
           voiceGender: 'female',
         ),
         isNull,
+      );
+    });
+
+    test('buildTodayTodoSpeech respects persona userPronoun and sync_state type', () {
+      final speech = AudioAgentService.buildTodayTodoSpeech(
+        const [],
+        userPronoun: 'em',
+      );
+      expect(speech.contains('em có thể tận hưởng buổi sáng nhẹ nhàng'), isTrue);
+
+      final path = CompanionOrchestrator.resolvePetImagePathSync(
+        petRow: null,
+        expression: 'happy',
+      );
+      expect(path, 'assets/pets/gentle_female/idle.png');
+
+      const payload = CompanionBubblePayload(
+        interactionId: 1,
+        personaId: 'gentle_female',
+        petId: 'gentle_female',
+        petImagePath: 'assets/pets/gentle_female/idle.png',
+        isCustomPetFile: false,
+        text: '',
+        triggerReason: 'idle',
+        explanation: '',
+        bubbleBgHex: '#FFFFFF',
+        bubbleBorderHex: '#2F2621',
+        bubbleTextHex: '#2F2621',
+        primaryHex: '#D97B59',
+        bubbleBorderWidth: 1.8,
+        bubbleFontFamily: 'PatrickHand',
+        edgeSide: 'right',
+        overlaySize: 1.0,
+        overlayOpacity: 0.92,
+      );
+      final syncJson = payload.toJson(messageType: 'sync_state');
+      expect(syncJson['type'], 'sync_state');
+    });
+
+    test('OfflineAiVoiceService maps persona rates and sanitizes text cleanly', () {
+      expect(
+        OfflineAiVoiceService.mapPersonaRateToSherpaSpeed(0.43),
+        closeTo(0.915, 0.01),
+      );
+      expect(
+        OfflineAiVoiceService.mapPersonaRateToSherpaSpeed(0.51),
+        closeTo(1.085, 0.01),
+      );
+      expect(
+        OfflineAiVoiceService.sanitizeTextForTts('Chào em~ ☀️ **nghỉ tay** nhé!'),
+        'Chào em nghỉ tay nhé!',
       );
     });
   });

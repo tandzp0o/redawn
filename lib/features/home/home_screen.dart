@@ -10,6 +10,7 @@ import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
+import 'package:redawn/features/theme_studio/widgets/offline_voice_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +21,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _lovedCurrent = false;
+  bool _showVoiceBanner = false;
 
   @override
   void initState() {
@@ -36,7 +38,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               sendToOverlay: false,
             );
       }
+      unawaited(_checkMissingVoiceBanner());
     });
+  }
+
+  Future<void> _checkMissingVoiceBanner() async {
+    final profile = await ref.read(appDatabaseProvider).getProfile();
+    if (profile.outputMode == 'text_only') return;
+    final audio = ref.read(audioAgentProvider);
+    final hasAi = await audio.offlineAiVoice.isModelInstalled();
+    if (hasAi) return;
+    final report = await audio.inspectTtsStatus(
+      personaId: profile.activePersonaId,
+    );
+    if (mounted && !report.hasVietnamese) {
+      setState(() => _showVoiceBanner = true);
+    }
   }
 
   @override
@@ -81,6 +98,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
           children: [
             _buildHeader(t, profile, activeBlock),
+            if (_showVoiceBanner) ...[
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      OfflineVoicePanel(
+                        onVoiceReady: () {
+                          if (mounted) setState(() => _showVoiceBanner = false);
+                        },
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () =>
+                            setState(() => _showVoiceBanner = false),
+                        child: const Text('Để sau'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             _buildCompanionHero(
               t,
@@ -273,21 +316,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   sendToOverlay: false,
                 );
               },
-              child: FutureBuilder<String>(
-                future: orchestrator.resolvePetImagePath(
-                  petRow: pet,
-                  expression: 'idle',
-                ),
-                builder: (context, snap) {
-                  return PetCharacterView(
-                    imagePath: bubble?.petImagePath ??
-                        snap.data ??
-                        'assets/pets/gentle_female/idle.png',
-                    isCustomFile: pet?.isCustom ?? false,
-                    size: 98,
-                    isSpeaking: bubble != null,
-                  );
-                },
+              child: PetCharacterView(
+                imagePath: bubble?.petImagePath ??
+                    CompanionOrchestrator.resolvePetImagePathSync(
+                      petRow: pet,
+                      expression: 'idle',
+                    ),
+                isCustomFile: pet?.isCustom ?? false,
+                size: 98,
+                isSpeaking: bubble != null,
               ),
             ),
           ],
@@ -546,96 +583,108 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     var effort = 'normal';
     var priority = 2;
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Thêm việc cần làm',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: titleCtrl,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Tên công việc...',
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (ctx) {
+          return StatefulBuilder(
+            builder: (ctx, setSheetState) {
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  MediaQuery.of(ctx).viewInsets.bottom + 20,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Thêm việc cần làm',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Mức độ nặng nhẹ',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Nhẹ'),
-                        selected: effort == 'light',
-                        onSelected: (_) => setSheetState(() => effort = 'light'),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: titleCtrl,
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        hintText: 'Tên công việc...',
                       ),
-                      ChoiceChip(
-                        label: const Text('Vừa'),
-                        selected: effort == 'normal',
-                        onSelected: (_) =>
-                            setSheetState(() => effort = 'normal'),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Nặng'),
-                        selected: effort == 'heavy',
-                        onSelected: (_) => setSheetState(() {
-                          effort = 'heavy';
-                          priority = 3;
-                        }),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () async {
-                        final title = titleCtrl.text.trim();
-                        if (title.isEmpty) return;
-                        final db = ref.read(appDatabaseProvider);
-                        await db.into(db.todos).insert(
-                              TodosCompanion.insert(
-                                title: title,
-                                dueDate: Value(DateTime.now()),
-                                priority: Value(priority),
-                                effortTag: Value(effort),
-                              ),
-                            );
-                        if (ctx.mounted) Navigator.pop(ctx);
-                        final orch = ref.read(companionOrchestratorProvider);
-                        await orch.onTodoAddedOrEdited();
-                        unawaited(orch.syncIdleOverlay());
-                      },
-                      child: const Text('Lưu công việc'),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Mức độ nặng nhẹ',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Nhẹ'),
+                          selected: effort == 'light',
+                          onSelected: (_) => setSheetState(() {
+                            effort = 'light';
+                            priority = 1;
+                          }),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Vừa'),
+                          selected: effort == 'normal',
+                          onSelected: (_) => setSheetState(() {
+                            effort = 'normal';
+                            priority = 2;
+                          }),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Nặng'),
+                          selected: effort == 'heavy',
+                          onSelected: (_) => setSheetState(() {
+                            effort = 'heavy';
+                            priority = 3;
+                          }),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () async {
+                          final title = titleCtrl.text.trim();
+                          if (title.isEmpty) return;
+                          final db = ref.read(appDatabaseProvider);
+                          await db.into(db.todos).insert(
+                                TodosCompanion.insert(
+                                  title: title,
+                                  dueDate: Value(DateTime.now()),
+                                  priority: Value(priority),
+                                  effortTag: Value(effort),
+                                ),
+                              );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          final orch = ref.read(companionOrchestratorProvider);
+                          await orch.onTodoAddedOrEdited();
+                          unawaited(orch.syncIdleOverlay());
+                        },
+                        child: const Text('Lưu công việc'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      Future<void>.delayed(
+        const Duration(milliseconds: 350),
+        titleCtrl.dispose,
+      );
+    }
   }
 
   String _fmtMin(int totalMin) {

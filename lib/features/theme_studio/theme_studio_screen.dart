@@ -7,10 +7,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/test_lab/test_lab_section.dart';
 import 'package:redawn/features/theme_studio/custom_theme_editor_screen.dart';
+import 'package:redawn/features/theme_studio/widgets/offline_voice_card.dart';
 import 'package:share_plus/share_plus.dart';
 
 class ThemeStudioScreen extends ConsumerStatefulWidget {
@@ -112,13 +114,14 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                 ),
                 const Spacer(),
                 TextButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
+                  onPressed: () async {
+                    await Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) =>
                             CustomThemeEditorScreen(baseTheme: activeTheme),
                       ),
                     );
+                    await orchestrator.syncIdleOverlay();
                   },
                   icon: const Icon(Icons.palette_outlined, size: 18),
                   label: const Text('Tạo Theme riêng'),
@@ -134,7 +137,12 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                 separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, idx) {
                   final row = themes[idx];
-                  final cfg = RedawnThemeConfig.fromJsonString(row.configJson);
+                  RedawnThemeConfig cfg;
+                  try {
+                    cfg = RedawnThemeConfig.fromJsonString(row.configJson);
+                  } catch (_) {
+                    cfg = findBuiltinTheme(row.id);
+                  }
                   final selected = profile.activeThemeId == row.id;
                   final bg = parseHexColor(cfg.background);
                   final pri = parseHexColor(cfg.primary);
@@ -327,6 +335,8 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                       },
                     ),
                     const SizedBox(height: 6),
+                    const OfflineVoicePanel(),
+                    const SizedBox(height: 10),
                     OutlinedButton.icon(
                       onPressed: _checkingVoice
                           ? null
@@ -450,17 +460,28 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
   }
 
   Future<void> _importBackup(BuildContext context, AppDatabase db) async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
-    if (files.isEmpty || files.first.path == null) return;
-    final raw = await File(files.first.path!).readAsString();
-    await db.importBackupJson(raw);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã khôi phục dữ liệu thành công')),
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
       );
+      if (files.isEmpty || files.first.path == null) return;
+      final raw = await File(files.first.path!).readAsString();
+      await db.importBackupJson(raw);
+      final orchestrator = ref.read(companionOrchestratorProvider);
+      await orchestrator.rescheduleAllEnabledAlarms();
+      await orchestrator.syncIdleOverlay();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Đã khôi phục dữ liệu thành công')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('File backup không hợp lệ: $e')),
+        );
+      }
     }
   }
 
@@ -490,6 +511,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     );
     if (ok == true) {
       await display.stopOverlay();
+      await ref.read(alarmEngineProvider).stopAllAlarms();
       await db.wipeAllUserData();
     }
   }

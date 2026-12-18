@@ -8,6 +8,7 @@ import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/notification_service.dart';
+import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
@@ -27,6 +28,10 @@ final audioAgentProvider = Provider<AudioAgentService>((ref) {
   final service = AudioAgentService();
   ref.onDispose(service.dispose);
   return service;
+});
+
+final offlineAiVoiceProvider = Provider<OfflineAiVoiceService>((ref) {
+  return ref.watch(audioAgentProvider).offlineAiVoice;
 });
 
 final notificationServiceProvider = Provider<NotificationService>((ref) {
@@ -159,9 +164,26 @@ class CompanionOrchestrator {
         }
         break;
       case 'speak_brief':
+        final profile = await db.getProfile();
         final allTodos = await db.getAllTodos();
         final pending = allTodos.where((t) => !t.isCompleted).toList();
-        final speech = AudioAgentService.buildTodayTodoSpeech(pending);
+        final addr = profile.useCustomPronouns
+            ? PersonaAddressing(
+                userPronoun: profile.userPronoun,
+                companionPronoun: profile.companionPronoun,
+                greetingCall: profile.nickname,
+                shortTag: '',
+              )
+            : resolvePersonaAddressing(
+                personaId: profile.activePersonaId,
+                userGender: profile.userGender,
+                userAge: profile.userAge,
+                nickname: profile.nickname,
+              );
+        final speech = AudioAgentService.buildTodayTodoSpeech(
+          pending,
+          userPronoun: addr.userPronoun,
+        );
         await triggerCompanion(
           triggerReason: 'tap_random',
           explanation: 'Đọc nhanh lịch việc hôm nay từ Pet Overlay',
@@ -191,17 +213,32 @@ class CompanionOrchestrator {
         break;
       case 'micro_action':
         if (action.microActionType == 'reschedule_light') {
-          await _rescheduleLightTasksToTomorrow(db);
-          final line = await empathy.formatLineForTrigger(
-            profile: await db.getProfile(),
-            triggerReason: 'task_reschedule_pileup',
-          );
+          final movedCount = await _rescheduleLightTasksToTomorrow(db);
+          final profile = await db.getProfile();
+          final addr = profile.useCustomPronouns
+              ? PersonaAddressing(
+                  userPronoun: profile.userPronoun,
+                  companionPronoun: profile.companionPronoun,
+                  greetingCall: profile.nickname,
+                  shortTag: '',
+                )
+              : resolvePersonaAddressing(
+                  personaId: profile.activePersonaId,
+                  userGender: profile.userGender,
+                  userAge: profile.userAge,
+                  nickname: profile.nickname,
+                );
+          final confirmText = movedCount > 0
+              ? 'Đã dời $movedCount việc nhẹ sang ngày mai cho ${addr.userPronoun} rồi. Giờ nghỉ một chút nhé.'
+              : 'Hiện không có việc nhẹ nào để dời. ${addr.userPronoun} cứ nghỉ tay một chút đã nhé.';
           await triggerCompanion(
             triggerReason: 'tap_random',
-            explanation: 'Đã dời tối đa 2 việc nhẹ sang ngày mai giúp bạn',
+            explanation: movedCount > 0
+                ? 'Đã dời $movedCount việc nhẹ sang ngày mai giúp bạn'
+                : 'Không còn việc nhẹ để dời sang ngày mai',
             expression: 'comforting',
             bypassGuardrails: true,
-            customTextOverride: line,
+            customTextOverride: confirmText,
             sendToOverlay: true,
           );
           await syncIdleOverlay();
@@ -210,13 +247,19 @@ class CompanionOrchestrator {
     }
   }
 
-  Future<void> _rescheduleLightTasksToTomorrow(AppDatabase db) async {
+  Future<int> _rescheduleLightTasksToTomorrow(AppDatabase db) async {
     final all = await db.getAllTodos();
     final tomorrow = DateTime.now().add(const Duration(days: 1));
-    final candidates = all
-        .where((t) => !t.isCompleted && t.priority <= 2)
-        .take(2)
-        .toList();
+    final nonHeavy =
+        all.where((t) => !t.isCompleted && t.effortTag != 'heavy').toList();
+    // Prefer light tasks first, then normal tasks.
+    nonHeavy.sort((a, b) {
+      final aRank = a.effortTag == 'light' ? 0 : 1;
+      final bRank = b.effortTag == 'light' ? 0 : 1;
+      if (aRank != bRank) return aRank.compareTo(bRank);
+      return a.priority.compareTo(b.priority);
+    });
+    final candidates = nonHeavy.take(2).toList();
     for (final t in candidates) {
       await (db.update(db.todos)..where((row) => row.id.equals(t.id))).write(
         TodosCompanion(
@@ -225,12 +268,13 @@ class CompanionOrchestrator {
         ),
       );
     }
+    return candidates.length;
   }
 
-  Future<String> resolvePetImagePath({
+  static String resolvePetImagePathSync({
     required InstalledPet? petRow,
     required String expression,
-  }) async {
+  }) {
     if (petRow == null) {
       return 'assets/pets/gentle_female/idle.png';
     }
@@ -246,6 +290,13 @@ class CompanionOrchestrator {
     return 'assets/pets/gentle_female/idle.png';
   }
 
+  Future<String> resolvePetImagePath({
+    required InstalledPet? petRow,
+    required String expression,
+  }) async {
+    return resolvePetImagePathSync(petRow: petRow, expression: expression);
+  }
+
   Future<CompanionBubblePayload> buildPayload({
     required String text,
     required String triggerReason,
@@ -255,23 +306,29 @@ class CompanionOrchestrator {
     String? microActionLabel,
     String? microActionType,
     bool showBubble = true,
+    UserProfile? profileOverride,
+    InstalledPet? petRowOverride,
+    InstalledPersona? personaRowOverride,
+    List<Todo>? allTodosOverride,
   }) async {
     final db = _ref.read(appDatabaseProvider);
     final empathy = _ref.read(empathyEngineProvider);
-    final profile = await db.getProfile();
+    final profile = profileOverride ?? await db.getProfile();
     final theme = _ref.read(activeThemeConfigProvider);
-    final petRow = await (db.select(db.installedPets)
-          ..where((t) => t.id.equals(profile.activePetId)))
-        .getSingleOrNull();
-    final personaRow = await (db.select(db.installedPersonas)
-          ..where((t) => t.id.equals(profile.activePersonaId)))
-        .getSingleOrNull();
-    final petImagePath = await resolvePetImagePath(
+    final petRow = petRowOverride ??
+        await (db.select(db.installedPets)
+              ..where((t) => t.id.equals(profile.activePetId)))
+            .getSingleOrNull();
+    final personaRow = personaRowOverride ??
+        await (db.select(db.installedPersonas)
+              ..where((t) => t.id.equals(profile.activePersonaId)))
+            .getSingleOrNull();
+    final petImagePath = resolvePetImagePathSync(
       petRow: petRow,
       expression: expression,
     );
 
-    final allTodos = await db.getAllTodos();
+    final allTodos = allTodosOverride ?? await db.getAllTodos();
     final pendingTodos = allTodos.where((t) => !t.isCompleted).toList();
     final completedCount = allTodos.where((t) => t.isCompleted).length;
 
@@ -427,6 +484,7 @@ class CompanionOrchestrator {
       microActionLabel: finalDecision.microActionLabel,
       microActionType: finalDecision.microActionType,
       showBubble: showBubble,
+      profileOverride: profile,
     );
 
     _latestPayload = payload;
@@ -444,7 +502,7 @@ class CompanionOrchestrator {
     }
   }
 
-  Future<void> syncIdleOverlay() async {
+  Future<void> syncIdleOverlay({bool preserveCurrentUi = true}) async {
     final db = _ref.read(appDatabaseProvider);
     final profile = await db.getProfile();
     final display = _ref.read(companionDisplayProvider);
@@ -459,8 +517,32 @@ class CompanionOrchestrator {
       explanation: '',
       expression: 'idle',
       showBubble: false,
+      profileOverride: profile,
     );
-    await display.startOverlay(payload);
+    await display.startOverlay(
+      payload,
+      preserveCurrentUi: preserveCurrentUi,
+    );
+  }
+
+  Future<void> rescheduleAllEnabledAlarms() async {
+    final db = _ref.read(appDatabaseProvider);
+    final engine = _ref.read(alarmEngineProvider);
+    final profile = await db.getProfile();
+    final theme = _ref.read(activeThemeConfigProvider);
+    final notifIcon = notificationSmallIconForPet(profile.activePetId);
+    final accent = parseHexColor(theme.primary);
+    await engine.stopAllAlarms();
+    final allAlarms = await db.select(db.alarms).get();
+    for (final alarmRow in allAlarms) {
+      if (alarmRow.isEnabled) {
+        await engine.scheduleAlarm(
+          alarmRow,
+          notificationIcon: notifIcon,
+          iconColor: accent,
+        );
+      }
+    }
   }
 
   Future<void> sendTestPetNotification() async {
@@ -476,7 +558,7 @@ class CompanionOrchestrator {
     final petRow = await (db.select(db.installedPets)
           ..where((t) => t.id.equals(profile.activePetId)))
         .getSingleOrNull();
-    final petImagePath = await resolvePetImagePath(
+    final petImagePath = resolvePetImagePathSync(
       petRow: petRow,
       expression: 'happy',
     );

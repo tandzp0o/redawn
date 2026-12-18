@@ -1,7 +1,7 @@
 name: redawn
 description: "ReDawn — Local-First Cozy Alarm, To-do & Companion App"
 publish_to: 'none'
-version: 0.1.3+4
+version: 0.2.0+5
 
 environment:
   sdk: ^3.14.3
@@ -20,6 +20,9 @@ dependencies:
   just_audio: ^0.10.6
   audio_session: ^0.2.4
   flutter_tts: ^4.2.5
+  sherpa_onnx: ^2.0.4
+  http: ^1.7.0
+  archive: ^4.7.1
   flutter_overlay_window: ^1.0.2
   flutter_local_notifications: ^23.2.0
   permission_handler: ^13.1.1
