@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 
 void main() {
   group('EmpathyEngineService pure rules', () {
@@ -9,6 +11,9 @@ void main() {
       nickname: 'Minh',
       userPronoun: 'bạn',
       companionPronoun: 'mình',
+      userGender: 'male',
+      userAge: 22,
+      useCustomPronouns: false,
       chronotype: 'balanced',
       onboardingCompleted: true,
       outputMode: 'both',
@@ -173,14 +178,145 @@ void main() {
 
     test('Token interpolation substitutes user pronouns and counts cleanly', () {
       final out = EmpathyEngineService.interpolateTokens(
-        'Chào {nickname}, {companion_pronoun} thấy {user_pronoun} còn {pending_count} việc và đã xong {completed_count} việc.',
+        'Chào {greeting_call}, {companion_pronoun} thấy {user_pronoun} còn {pending_count} việc và đã xong {completed_count} việc.',
         nickname: 'An',
         userPronoun: 'em',
-        companionPronoun: 'tôi',
+        companionPronoun: 'anh',
+        greetingCall: 'em',
         pendingCount: 2,
         completedCount: 3,
       );
-      expect(out, 'Chào An, tôi thấy em còn 2 việc và đã xong 3 việc.');
+      expect(out, 'Chào em, anh thấy em còn 2 việc và đã xong 3 việc.');
+    });
+
+    test('resolvePersonaAddressing adapts naturally to gender, age, and persona', () {
+      // Butler
+      expect(
+        resolvePersonaAddressing(
+          personaId: 'attentive_butler',
+          userGender: 'male',
+          userAge: 26,
+          nickname: 'Minh',
+        ).userPronoun,
+        'Cậu chủ',
+      );
+      expect(
+        resolvePersonaAddressing(
+          personaId: 'attentive_butler',
+          userGender: 'female',
+          userAge: 26,
+          nickname: 'Lan',
+        ).userPronoun,
+        'Cô chủ',
+      );
+      expect(
+        resolvePersonaAddressing(
+          personaId: 'attentive_butler',
+          userGender: 'male',
+          userAge: 45,
+          nickname: 'Hùng',
+        ).userPronoun,
+        'Ngài',
+      );
+      expect(
+        resolvePersonaAddressing(
+          personaId: 'attentive_butler',
+          userGender: 'female',
+          userAge: 45,
+          nickname: 'Hương',
+        ).userPronoun,
+        'Phu nhân',
+      );
+      expect(
+        resolvePersonaAddressing(
+          personaId: 'attentive_butler',
+          userGender: 'other',
+          userAge: 21,
+          nickname: 'An',
+        ).userPronoun,
+        'Chủ nhân',
+      );
+
+      // Cold CEO always addresses user as "em" and himself as "anh"
+      for (final g in ['male', 'female', 'other']) {
+        for (final age in [16, 21, 26, 45]) {
+          final ceo = resolvePersonaAddressing(
+            personaId: 'cold_ceo_male',
+            userGender: g,
+            userAge: age,
+            nickname: 'Minh',
+          );
+          expect(ceo.userPronoun, 'em');
+          expect(ceo.companionPronoun, 'anh');
+          expect(ceo.greetingCall, 'em');
+        }
+      }
+
+      // Linh & Na adapt by age/gender
+      final linhForOlderMan = resolvePersonaAddressing(
+        personaId: 'gentle_female',
+        userGender: 'male',
+        userAge: 26,
+        nickname: 'Minh',
+      );
+      expect(linhForOlderMan.companionPronoun, 'em');
+      expect(linhForOlderMan.userPronoun, 'anh');
+
+      final naForTeen = resolvePersonaAddressing(
+        personaId: 'cheerful_female',
+        userGender: 'female',
+        userAge: 16,
+        nickname: 'Vy',
+      );
+      expect(naForTeen.companionPronoun, 'chị Na');
+      expect(naForTeen.userPronoun, 'nhóc');
+
+      // Mochi Cat
+      final mochi = resolvePersonaAddressing(
+        personaId: 'mochi_cat',
+        userGender: 'male',
+        userAge: 21,
+        nickname: 'Minh',
+      );
+      expect(mochi.companionPronoun, 'Mochi');
+      expect(mochi.userPronoun, 'sen');
+    });
+
+    test('CompanionBubblePayload round-trips topTodos and fallbackLines', () {
+      const payload = CompanionBubblePayload(
+        interactionId: 7,
+        personaId: 'cold_ceo_male',
+        petId: 'cold_ceo',
+        petImagePath: 'assets/pets/cold_ceo/idle.png',
+        isCustomPetFile: false,
+        text: 'Chào em.',
+        triggerReason: 'tap_random',
+        explanation: 'Test',
+        bubbleBgHex: '#FFFFFF',
+        bubbleBorderHex: '#2F2621',
+        bubbleTextHex: '#2F2621',
+        primaryHex: '#D97B59',
+        bubbleBorderWidth: 1.8,
+        bubbleFontFamily: 'PatrickHand',
+        edgeSide: 'right',
+        overlaySize: 1.0,
+        overlayOpacity: 0.92,
+        personaName: 'Tổng tài Minh Triết',
+        petName: 'Tổng tài Minh Triết',
+        soundEnabled: true,
+        speechRate: 0.43,
+        speechPitch: 0.78,
+        voiceGender: 'male',
+        topTodos: [
+          OverlayTodoItem(id: 1, title: 'Gửi báo cáo', effortTag: 'heavy'),
+        ],
+        fallbackLines: ['Nhìn anh làm gì?'],
+      );
+      final decoded = CompanionBubblePayload.fromJson(payload.toJson());
+      expect(decoded.personaName, 'Tổng tài Minh Triết');
+      expect(decoded.topTodos.length, 1);
+      expect(decoded.topTodos.first.title, 'Gửi báo cáo');
+      expect(decoded.fallbackLines, ['Nhìn anh làm gì?']);
     });
   });
 }

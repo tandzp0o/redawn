@@ -1,7 +1,46 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
+
+class OverlayTodoItem {
+  const OverlayTodoItem({
+    required this.id,
+    required this.title,
+    this.effortTag = 'normal',
+    this.isCompleted = false,
+  });
+
+  final int id;
+  final String title;
+  final String effortTag;
+  final bool isCompleted;
+
+  OverlayTodoItem copyWith({bool? isCompleted}) => OverlayTodoItem(
+        id: id,
+        title: title,
+        effortTag: effortTag,
+        isCompleted: isCompleted ?? this.isCompleted,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'effortTag': effortTag,
+        'isCompleted': isCompleted,
+      };
+
+  factory OverlayTodoItem.fromJson(Map<String, dynamic> json) {
+    return OverlayTodoItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      title: (json['title'] as String?) ?? '',
+      effortTag: (json['effortTag'] as String?) ?? 'normal',
+      isCompleted: (json['isCompleted'] as bool?) ?? false,
+    );
+  }
+}
 
 class CompanionBubblePayload {
   const CompanionBubblePayload({
@@ -26,6 +65,17 @@ class CompanionBubblePayload {
     this.microActionType,
     this.autoHideSeconds = 8,
     this.showBubble = true,
+    this.personaName = 'ReDawn',
+    this.petName = 'Linh',
+    this.soundEnabled = true,
+    this.speechRate = 0.46,
+    this.speechPitch = 1.0,
+    this.voiceGender = 'female',
+    this.topTodos = const [],
+    this.fallbackLines = const [],
+    this.focusDoneLine = 'Hết giờ tập trung rồi, nghỉ tay một chút nhé.',
+    this.overlayNotificationTitle = 'ReDawn Pet đang đồng hành',
+    this.overlayNotificationContent = 'Chạm vào nhân vật để mở menu nhanh',
   });
 
   final int interactionId;
@@ -49,6 +99,17 @@ class CompanionBubblePayload {
   final String? microActionType; // 'reschedule_light' | 'focus_one' | 'open_briefing'
   final int autoHideSeconds;
   final bool showBubble;
+  final String personaName;
+  final String petName;
+  final bool soundEnabled;
+  final double speechRate;
+  final double speechPitch;
+  final String voiceGender;
+  final List<OverlayTodoItem> topTodos;
+  final List<String> fallbackLines;
+  final String focusDoneLine;
+  final String overlayNotificationTitle;
+  final String overlayNotificationContent;
 
   Map<String, dynamic> toJson() => {
         'type': 'bubble_payload',
@@ -73,15 +134,28 @@ class CompanionBubblePayload {
         'microActionType': microActionType,
         'autoHideSeconds': autoHideSeconds,
         'showBubble': showBubble,
+        'personaName': personaName,
+        'petName': petName,
+        'soundEnabled': soundEnabled,
+        'speechRate': speechRate,
+        'speechPitch': speechPitch,
+        'voiceGender': voiceGender,
+        'topTodos': topTodos.map((t) => t.toJson()).toList(),
+        'fallbackLines': fallbackLines,
+        'focusDoneLine': focusDoneLine,
+        'overlayNotificationTitle': overlayNotificationTitle,
+        'overlayNotificationContent': overlayNotificationContent,
       };
 
   factory CompanionBubblePayload.fromJson(Map<String, dynamic> json) {
+    final rawTodos = (json['topTodos'] as List<dynamic>?) ?? const [];
+    final rawLines = (json['fallbackLines'] as List<dynamic>?) ?? const [];
     return CompanionBubblePayload(
       interactionId: (json['interactionId'] as num?)?.toInt() ?? 0,
       personaId: (json['personaId'] as String?) ?? 'gentle_female',
       petId: (json['petId'] as String?) ?? 'gentle_female',
-      petImagePath:
-          (json['petImagePath'] as String?) ?? 'assets/pets/gentle_female/idle.png',
+      petImagePath: (json['petImagePath'] as String?) ??
+          'assets/pets/gentle_female/idle.png',
       isCustomPetFile: (json['isCustomPetFile'] as bool?) ?? false,
       text: (json['text'] as String?) ?? '',
       triggerReason: (json['triggerReason'] as String?) ?? 'tap_random',
@@ -100,6 +174,25 @@ class CompanionBubblePayload {
       microActionType: json['microActionType'] as String?,
       autoHideSeconds: (json['autoHideSeconds'] as num?)?.toInt() ?? 8,
       showBubble: (json['showBubble'] as bool?) ?? true,
+      personaName: (json['personaName'] as String?) ?? 'ReDawn',
+      petName: (json['petName'] as String?) ?? 'Linh',
+      soundEnabled: (json['soundEnabled'] as bool?) ?? true,
+      speechRate: (json['speechRate'] as num?)?.toDouble() ?? 0.46,
+      speechPitch: (json['speechPitch'] as num?)?.toDouble() ?? 1.0,
+      voiceGender: (json['voiceGender'] as String?) ?? 'female',
+      topTodos: rawTodos
+          .whereType<Map>()
+          .map((m) => OverlayTodoItem.fromJson(Map<String, dynamic>.from(m)))
+          .toList(),
+      fallbackLines: rawLines.map((e) => e.toString()).toList(),
+      focusDoneLine: (json['focusDoneLine'] as String?) ??
+          'Hết giờ tập trung rồi, nghỉ tay một chút nhé.',
+      overlayNotificationTitle:
+          (json['overlayNotificationTitle'] as String?) ??
+              'ReDawn Pet đang đồng hành',
+      overlayNotificationContent:
+          (json['overlayNotificationContent'] as String?) ??
+              'Chạm vào nhân vật để mở menu nhanh',
     );
   }
 }
@@ -109,17 +202,30 @@ class CompanionUserAction {
     required this.action,
     this.interactionId = 0,
     this.microActionType,
+    this.todoId,
+    this.moodCode,
+    this.soundEnabled,
   });
 
-  final String action; // 'tap_pet' | 'loved' | 'dismissed' | 'micro_action' | 'closed'
+  /// Supported actions:
+  /// 'tap_pet' | 'speak_brief' | 'complete_todo' | 'mood_checkin' |
+  /// 'toggle_sound' | 'open_app' | 'hide_overlay' | 'loved' | 'dismissed' |
+  /// 'micro_action' | 'closed'
+  final String action;
   final int interactionId;
   final String? microActionType;
+  final int? todoId;
+  final String? moodCode;
+  final bool? soundEnabled;
 
   Map<String, dynamic> toJson() => {
         'type': 'user_action',
         'action': action,
         'interactionId': interactionId,
         'microActionType': microActionType,
+        'todoId': todoId,
+        'moodCode': moodCode,
+        'soundEnabled': soundEnabled,
       };
 
   factory CompanionUserAction.fromJson(Map<String, dynamic> json) {
@@ -127,6 +233,9 @@ class CompanionUserAction {
       action: (json['action'] as String?) ?? 'tap_pet',
       interactionId: (json['interactionId'] as num?)?.toInt() ?? 0,
       microActionType: json['microActionType'] as String?,
+      todoId: (json['todoId'] as num?)?.toInt(),
+      moodCode: json['moodCode'] as String?,
+      soundEnabled: json['soundEnabled'] as bool?,
     );
   }
 }
@@ -142,6 +251,7 @@ abstract class CompanionDisplayAdapter {
     CompanionBubblePayload payload, {
     required bool sendToOverlay,
   });
+  Future<void> bringMainAppToFront();
   Stream<CompanionBubblePayload?> get inAppBubbleStream;
   Stream<CompanionUserAction> get userActions;
 }
@@ -161,6 +271,9 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
       });
     }
   }
+
+  static const MethodChannel _launcherChannel =
+      MethodChannel('com.redawn.app/launcher');
 
   final _inAppController =
       StreamController<CompanionBubblePayload?>.broadcast();
@@ -202,6 +315,7 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
   Future<void> startOverlay(CompanionBubblePayload initialState) async {
     if (!await hasOverlayPermission()) return;
     final active = await FlutterOverlayWindow.isActive();
+    final notifIcon = notificationSmallIconForPet(initialState.petId);
     if (!active) {
       final compactW = (92 * initialState.overlaySize).round().clamp(72, 130);
       final compactH = (104 * initialState.overlaySize).round().clamp(84, 150);
@@ -214,11 +328,18 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
         flag: OverlayFlag.defaultFlag,
         enableDrag: true,
         positionGravity: PositionGravity.auto,
-        overlayTitle: 'ReDawn Pet đang đồng hành',
-        overlayContent: 'Chạm vào nhân vật để trò chuyện hoặc kéo xuống để ẩn',
+        overlayTitle: initialState.overlayNotificationTitle,
+        overlayContent: initialState.overlayNotificationContent,
+        notificationIcon: notifIcon,
         dismissConfig: const OverlayDismissConfig(),
       );
       await Future<void>.delayed(const Duration(milliseconds: 350));
+    } else {
+      await FlutterOverlayWindow.updateNotification(
+        title: initialState.overlayNotificationTitle,
+        content: initialState.overlayNotificationContent,
+        icon: notifIcon,
+      );
     }
     await FlutterOverlayWindow.shareData(jsonEncode(initialState.toJson()));
   }
@@ -242,6 +363,14 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
     if (sendToOverlay && await isOverlayActive()) {
       await FlutterOverlayWindow.shareData(jsonEncode(payload.toJson()));
     }
+  }
+
+  @override
+  Future<void> bringMainAppToFront() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _launcherChannel.invokeMethod('bringToFront');
+    } catch (_) {}
   }
 
   void emitInAppAction(CompanionUserAction action) {

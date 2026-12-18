@@ -17,6 +17,8 @@ class ComicSpeechBubble extends StatelessWidget {
     this.microActionLabel,
     this.onMicroAction,
     this.onLove,
+    this.onSpeak,
+    this.onMenu,
     this.onDismiss,
     this.isLoved = false,
     this.maxWidth = 240,
@@ -33,6 +35,8 @@ class ComicSpeechBubble extends StatelessWidget {
   final String? microActionLabel;
   final VoidCallback? onMicroAction;
   final VoidCallback? onLove;
+  final VoidCallback? onSpeak;
+  final VoidCallback? onMenu;
   final VoidCallback? onDismiss;
   final bool isLoved;
   final double maxWidth;
@@ -69,6 +73,8 @@ class ComicSpeechBubble extends StatelessWidget {
               ),
               if (microActionLabel != null ||
                   onLove != null ||
+                  onSpeak != null ||
+                  onMenu != null ||
                   onDismiss != null) ...[
                 const SizedBox(height: 8),
                 Wrap(
@@ -116,6 +122,38 @@ class ComicSpeechBubble extends StatelessWidget {
                             isLoved ? Icons.favorite : Icons.favorite_border,
                             size: 16,
                             color: isLoved ? accentColor : textColor.withValues(alpha: 0.65),
+                          ),
+                        ),
+                      ),
+                    if (onSpeak != null)
+                      InkWell(
+                        onTap: onSpeak,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 3,
+                          ),
+                          child: Icon(
+                            Icons.volume_up_rounded,
+                            size: 16,
+                            color: textColor.withValues(alpha: 0.68),
+                          ),
+                        ),
+                      ),
+                    if (onMenu != null)
+                      InkWell(
+                        onTap: onMenu,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 3,
+                          ),
+                          child: Icon(
+                            Icons.grid_view_rounded,
+                            size: 16,
+                            color: textColor.withValues(alpha: 0.68),
                           ),
                         ),
                       ),

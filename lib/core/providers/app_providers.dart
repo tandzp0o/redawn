@@ -4,11 +4,14 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
+import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/services/notification_service.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
+import 'package:redawn/features/empathy/persona_addressing.dart';
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
@@ -24,6 +27,10 @@ final audioAgentProvider = Provider<AudioAgentService>((ref) {
   final service = AudioAgentService();
   ref.onDispose(service.dispose);
   return service;
+});
+
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  return NotificationService();
 });
 
 final companionDisplayProvider = Provider<HybridCompanionDisplayAdapter>((ref) {
@@ -127,18 +134,77 @@ class CompanionOrchestrator {
       case 'closed':
         display.clearInAppBubble();
         break;
+      case 'complete_todo':
+        if (action.todoId != null) {
+          final todoRow = await (db.select(db.todos)
+                ..where((r) => r.id.equals(action.todoId!)))
+              .getSingleOrNull();
+          if (todoRow != null && !todoRow.isCompleted) {
+            await (db.update(db.todos)
+                  ..where((r) => r.id.equals(todoRow.id)))
+                .write(
+              TodosCompanion(
+                isCompleted: const Value(true),
+                completedAt: Value(DateTime.now()),
+              ),
+            );
+            await onTodoCompleted(todoRow);
+          }
+          await syncIdleOverlay();
+        }
+        break;
+      case 'mood_checkin':
+        if (action.moodCode != null) {
+          await handleMoodCheckin(action.moodCode!);
+        }
+        break;
+      case 'speak_brief':
+        final allTodos = await db.getAllTodos();
+        final pending = allTodos.where((t) => !t.isCompleted).toList();
+        final speech = AudioAgentService.buildTodayTodoSpeech(pending);
+        await triggerCompanion(
+          triggerReason: 'tap_random',
+          explanation: 'Đọc nhanh lịch việc hôm nay từ Pet Overlay',
+          expression: 'happy',
+          bypassGuardrails: true,
+          customTextOverride: speech,
+          sendToOverlay: true,
+        );
+        break;
+      case 'toggle_sound':
+        final enableSound = action.soundEnabled ?? true;
+        await db.updateProfile(
+          UserProfilesCompanion(
+            outputMode: Value(enableSound ? 'both' : 'text_only'),
+          ),
+        );
+        await syncIdleOverlay();
+        break;
+      case 'open_app':
+        await display.bringMainAppToFront();
+        break;
+      case 'hide_overlay':
+        await db.updateProfile(
+          const UserProfilesCompanion(overlayEnabled: Value(false)),
+        );
+        await display.stopOverlay();
+        break;
       case 'micro_action':
         if (action.microActionType == 'reschedule_light') {
           await _rescheduleLightTasksToTomorrow(db);
+          final line = await empathy.formatLineForTrigger(
+            profile: await db.getProfile(),
+            triggerReason: 'task_reschedule_pileup',
+          );
           await triggerCompanion(
             triggerReason: 'tap_random',
             explanation: 'Đã dời tối đa 2 việc nhẹ sang ngày mai giúp bạn',
             expression: 'comforting',
             bypassGuardrails: true,
-            customTextOverride:
-                'Đã dời nhẹ 2 đầu việc sang ngày mai rồi, giờ nghỉ ngơi chút nhé.',
+            customTextOverride: line,
             sendToOverlay: true,
           );
+          await syncIdleOverlay();
         }
         break;
     }
@@ -191,15 +257,66 @@ class CompanionOrchestrator {
     bool showBubble = true,
   }) async {
     final db = _ref.read(appDatabaseProvider);
+    final empathy = _ref.read(empathyEngineProvider);
     final profile = await db.getProfile();
     final theme = _ref.read(activeThemeConfigProvider);
     final petRow = await (db.select(db.installedPets)
           ..where((t) => t.id.equals(profile.activePetId)))
         .getSingleOrNull();
+    final personaRow = await (db.select(db.installedPersonas)
+          ..where((t) => t.id.equals(profile.activePersonaId)))
+        .getSingleOrNull();
     final petImagePath = await resolvePetImagePath(
       petRow: petRow,
       expression: expression,
     );
+
+    final allTodos = await db.getAllTodos();
+    final pendingTodos = allTodos.where((t) => !t.isCompleted).toList();
+    final completedCount = allTodos.where((t) => t.isCompleted).length;
+
+    final seedPersona = builtinPersonas.firstWhere(
+      (p) => p.id == profile.activePersonaId,
+      orElse: () => builtinPersonas.first,
+    );
+
+    double rate = seedPersona.speechRate;
+    double pitch = seedPersona.speechPitch;
+    if (personaRow != null) {
+      try {
+        final cfg = jsonDecode(personaRow.configJson) as Map<String, dynamic>;
+        rate = (cfg['speechRate'] as num?)?.toDouble() ?? rate;
+        pitch = (cfg['speechPitch'] as num?)?.toDouble() ?? pitch;
+      } catch (_) {}
+    }
+
+    final fallbackLines = await empathy.buildPersonalizedFallbackLines(
+      profile: profile,
+      pendingCount: pendingTodos.length,
+      completedCount: completedCount,
+    );
+    final focusDoneLine = await empathy.formatLineForTrigger(
+      profile: profile,
+      triggerReason: 'focus_done',
+      pendingCount: pendingTodos.length,
+      completedCount: completedCount,
+    );
+
+    final addressing = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: profile.activePersonaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+
+    final petTitle = petRow?.name ?? seedPersona.name;
 
     return CompanionBubblePayload(
       interactionId: interactionId,
@@ -222,6 +339,28 @@ class CompanionOrchestrator {
       microActionLabel: microActionLabel,
       microActionType: microActionType,
       showBubble: showBubble,
+      personaName: personaRow?.name ?? seedPersona.name,
+      petName: petTitle,
+      soundEnabled: profile.outputMode != 'text_only',
+      speechRate: rate,
+      speechPitch: pitch,
+      voiceGender: personaRow?.voiceGender ?? seedPersona.voiceGender,
+      topTodos: pendingTodos
+          .take(4)
+          .map(
+            (t) => OverlayTodoItem(
+              id: t.id,
+              title: t.title,
+              effortTag: t.effortTag,
+              isCompleted: t.isCompleted,
+            ),
+          )
+          .toList(),
+      fallbackLines: fallbackLines,
+      focusDoneLine: focusDoneLine,
+      overlayNotificationTitle: '$petTitle đang đồng hành',
+      overlayNotificationContent:
+          'Chạm Pet để mở menu (${addressing.greetingCall} · còn ${pendingTodos.length} việc)',
     );
   }
 
@@ -322,6 +461,41 @@ class CompanionOrchestrator {
       showBubble: false,
     );
     await display.startOverlay(payload);
+  }
+
+  Future<void> sendTestPetNotification() async {
+    final db = _ref.read(appDatabaseProvider);
+    final empathy = _ref.read(empathyEngineProvider);
+    final notif = _ref.read(notificationServiceProvider);
+    final profile = await db.getProfile();
+    final theme = _ref.read(activeThemeConfigProvider);
+    final todos = await db.getAllTodos();
+    final pendingCount = todos.where((t) => !t.isCompleted).length;
+    final completedCount = todos.where((t) => t.isCompleted).length;
+
+    final petRow = await (db.select(db.installedPets)
+          ..where((t) => t.id.equals(profile.activePetId)))
+        .getSingleOrNull();
+    final petImagePath = await resolvePetImagePath(
+      petRow: petRow,
+      expression: 'happy',
+    );
+    final line = await empathy.formatLineForTrigger(
+      profile: profile,
+      triggerReason: 'tap_random',
+      pendingCount: pendingCount,
+      completedCount: completedCount,
+    );
+
+    await notif.showCompanionNotification(
+      id: 2026,
+      title: '${petRow?.name ?? 'ReDawn Pet'} nhắn nhủ bạn',
+      body: line,
+      petId: profile.activePetId,
+      petImagePath: petImagePath,
+      isCustomPetFile: petRow?.isCustom ?? false,
+      accentColor: parseHexColor(theme.primary),
+    );
   }
 
   Future<void> handleMoodCheckin(String moodCode) async {
