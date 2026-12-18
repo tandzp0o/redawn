@@ -6,11 +6,11 @@ import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
-import 'package:redawn/features/theme_studio/widgets/offline_voice_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -46,6 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final profile = await ref.read(appDatabaseProvider).getProfile();
     if (profile.outputMode == 'text_only') return;
     final audio = ref.read(audioAgentProvider);
+    await audio.clipRegistry.ensureLoaded();
     final hasAi = await audio.offlineAiVoice.isModelInstalled();
     if (hasAi) return;
     final report = await audio.inspectTtsStatus(
@@ -102,22 +103,126 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 10),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      OfflineVoicePanel(
-                        onVoiceReady: () {
-                          if (mounted) setState(() => _showVoiceBanner = false);
-                        },
+                      Row(
+                        children: [
+                          Icon(Icons.auto_awesome_rounded,
+                              size: 18, color: t.secondary),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Đã có giọng Studio 5 nhân vật Offline',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        onPressed: () =>
-                            setState(() => _showVoiceBanner = false),
-                        child: const Text('Để sau'),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Bạn có thể nghe giọng nhân vật ngay. Tải thêm giọng đọc động (từ 21 MB hoặc bộ 3 giọng Nam/Nữ) trong tab Giao diện → Âm thanh để đọc cả tiêu đề To-do & tên riêng.',
+                        style: TextStyle(fontSize: 12, color: t.textSecondary),
+                      ),
+                      const SizedBox(height: 8),
+                      ValueListenableBuilder<Map<String, OfflineVoiceStatus>>(
+                        valueListenable:
+                            ref.read(offlineAiVoiceProvider).packStatusesNotifier,
+                        builder: (context, map, _) {
+                          final st = map['vais1000_int8'] ??
+                              const OfflineVoiceStatus(
+                                state: OfflineVoiceState.notInstalled,
+                              );
+                          if (st.isBusy) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  st.stageLabel,
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: t.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                LinearProgressIndicator(
+                                  value: st.progress.clamp(0.0, 1.0),
+                                  minHeight: 6,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    onPressed: () => ref
+                                        .read(offlineAiVoiceProvider)
+                                        .cancelDownload('vais1000_int8'),
+                                    child: const Text('Hủy'),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (st.state == OfflineVoiceState.error &&
+                                  st.errorMessage != null) ...[
+                                Text(
+                                  st.errorMessage!,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFFD16666),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                              ],
+                              Row(
+                                children: [
+                                  FilledButton.tonalIcon(
+                                    onPressed: () async {
+                                      final ok = await ref
+                                          .read(offlineAiVoiceProvider)
+                                          .downloadAndInstallPack('vais1000_int8');
+                                      if (ok && mounted) {
+                                        setState(() => _showVoiceBanner = false);
+                                      }
+                                    },
+                                    style: FilledButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.download_rounded,
+                                      size: 16,
+                                    ),
+                                    label: Text(
+                                      st.state == OfflineVoiceState.error
+                                          ? 'Thử tải lại (~21 MB)'
+                                          : 'Tải gói nhẹ (~21 MB)',
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _showVoiceBanner = false),
+                                    child: const Text('Để sau'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

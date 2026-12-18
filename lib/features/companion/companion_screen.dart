@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/media_storage.dart';
+import 'package:redawn/core/services/voice_clip_registry.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
@@ -298,7 +299,44 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                                   ),
                                 ),
                               ],
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.graphic_eq_rounded,
+                                    size: 13.5,
+                                    color: t.secondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      VoiceClipRegistry.metaForPersona(
+                                        persona.id,
+                                      ).shortLabel,
+                                      style: TextStyle(
+                                        fontSize: 11.3,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Nghe thử giọng ${persona.name}',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            ref
+                                .read(audioAgentProvider)
+                                .playStudioSample(persona.id);
+                          },
+                          icon: Icon(
+                            Icons.volume_up_rounded,
+                            color: t.primary,
+                            size: 20,
                           ),
                         ),
                         if (selected)
