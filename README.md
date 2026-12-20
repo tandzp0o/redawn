@@ -6,17 +6,18 @@ ReDawn kết hợp **báo thức buổi sáng**, **danh sách việc cần làm*
 
 ---
 
-## Tải xuống APK Android (`v0.3.0-beta`)
+## Tải xuống APK Android (`v0.3.1-beta`)
 
 - **Tải nhanh cho đa số điện thoại Android (ARM64 — Khuyên dùng):**  
-  [redawn-v0.3.0-beta-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.0-beta-arm64-v8a.apk)
+  [redawn-v0.3.1-beta-arm64-v8a.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.1-beta-arm64-v8a.apk)
 - **Tải bản đầy đủ cho mọi kiến trúc máy (Universal):**  
-  [redawn-v0.3.0-beta-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.0-beta-universal.apk)
+  [redawn-v0.3.1-beta-universal.apk](https://github.com/tandzp0o/redawn/releases/latest/download/redawn-v0.3.1-beta-universal.apk)
 - **Xem tất cả các bản phát hành:** [GitHub Releases (Latest)](https://github.com/tandzp0o/redawn/releases/latest)
 
 ---
 
-## Điểm nổi bật (`v0.3.0-beta`)
+## Điểm nổi bật (`v0.3.1-beta`)
+- **Tích hợp thêm 12 mẫu giọng nữ nhỏ nhắn dịu ngọt mới (`openbmb/VoxCPM2`, Apache-2.0, 48 kHz → AAC-LC `24 kHz`, chỉ ~527 KB):** nghe thử & so sánh trực tiếp trong tab **Giao diện → Chế độ Âm thanh & Hiển thị** để chốt giọng xuất trọn bộ thoại!
 - **Hệ thống Giọng nói Lai 2 Lớp cho 5 Nhân vật (100% Mã nguồn mở miễn phí, không ElevenLabs, không cần Google TTS):**
   - **Lớp 1 — Giọng Studio có sẵn Offline ngay khi cài app (`VieNeu-TTS v3 Turbo`, Apache-2.0, 48 kHz → AAC `-16 LUFS`, 96 clip / chỉ 2.27 MB):**
     - *Linh — Dịu dàng:* **Ngọc Huyền** (Nữ · Bắc · ấm áp)
