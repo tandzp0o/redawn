@@ -347,6 +347,28 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                 ),
               );
             }),
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: t.primary.withValues(alpha: 0.22)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.hearing_rounded, size: 16, color: t.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Mới: có sẵn 12 mẫu giọng nữ nhỏ nhắn VoxCPM2 (48 kHz) để nghe thử trong tab Giao diện → Âm thanh.',
+                      style: TextStyle(fontSize: 11.8, color: t.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [

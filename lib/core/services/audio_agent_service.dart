@@ -310,6 +310,31 @@ class AudioAgentService {
     } catch (_) {}
   }
 
+  /// Plays any bundled audio asset on the dedicated voice player (preview chips).
+  Future<bool> playAssetFile(String assetPath) async {
+    await _configureAudioSession();
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.setAsset(assetPath);
+      await _voicePlayer.setVolume(1.0);
+      unawaited(_voicePlayer.play());
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      return false;
+    }
+  }
+
+  /// Stops any currently playing voice preview without disturbing BGM.
+  Future<void> stopVoicePreview() async {
+    try {
+      await _voicePlayer.stop();
+    } catch (_) {}
+  }
+
   /// Plays a synthesized local WAV file cleanly on the dedicated voice player.
   Future<bool> playLocalWavFile(String wavPath) async {
     await _configureAudioSession();

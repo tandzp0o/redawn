@@ -87,6 +87,112 @@ const Map<String, PersonaVoiceMeta> kPersonaVoiceMetadata = {
   ),
 };
 
+class VoxCpmPreviewEntry {
+  const VoxCpmPreviewEntry({
+    required this.id,
+    required this.label,
+    required this.description,
+    required this.asset,
+    required this.durationSec,
+  });
+
+  final String id;
+  final String label;
+  final String description;
+  final String asset;
+  final double durationSec;
+}
+
+/// 12 audition clips designed with `openbmb/VoxCPM2` (Apache-2.0, 48 kHz,
+/// native Vietnamese Voice Design) so users can compare directly in-app and
+/// pick a favorite cute/petite empathetic voice to turn into a full persona pack.
+const List<VoxCpmPreviewEntry> kVoxCpmPreviewSamples = [
+  VoxCpmPreviewEntry(
+    id: '01_t1',
+    label: '01 · Nhỏ nhắn #1',
+    description: 'Nữ nhỏ nhắn, dịu ngọt, chậm rãi (11.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/01_soft_cute_neutral_take1.m4a',
+    durationSec: 11.04,
+  ),
+  VoxCpmPreviewEntry(
+    id: '01_t2',
+    label: '01 · Nhỏ nhắn #2',
+    description: 'Nữ nhỏ nhắn, dịu ngọt, gọn nhịp (8.8s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/01_soft_cute_neutral_take2.m4a',
+    durationSec: 8.80,
+  ),
+  VoxCpmPreviewEntry(
+    id: '02_t1',
+    label: '02 · Ngọt Đông Á #1',
+    description: 'Nhỏ nhắn ngọt ngào, hơi airy (9.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/02_sweet_bright_douyin_take1.m4a',
+    durationSec: 8.96,
+  ),
+  VoxCpmPreviewEntry(
+    id: '02_t2',
+    label: '02 · Ngọt Đông Á #2',
+    description: 'Nhỏ nhắn ngọt ngào, hơi airy (9.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/02_sweet_bright_douyin_take2.m4a',
+    durationSec: 8.96,
+  ),
+  VoxCpmPreviewEntry(
+    id: '03_t1',
+    label: '03 · Nam ngọt #1',
+    description: 'Miền Nam nhẹ nhàng, chậm & thấu cảm (12.5s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/03_gentle_southern_sweet_take1.m4a',
+    durationSec: 12.48,
+  ),
+  VoxCpmPreviewEntry(
+    id: '03_t2',
+    label: '03 · Nam ngọt #2',
+    description: 'Miền Nam nhẹ nhàng, nhịp vừa (8.3s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/03_gentle_southern_sweet_take2.m4a',
+    durationSec: 8.32,
+  ),
+  VoxCpmPreviewEntry(
+    id: '04_t1',
+    label: '04 · Bắc dịu #1',
+    description: 'Miền Bắc chuẩn, nhỏ nhắn chậm rãi (10.6s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/04_gentle_northern_cute_take1.m4a',
+    durationSec: 10.56,
+  ),
+  VoxCpmPreviewEntry(
+    id: '04_t2',
+    label: '04 · Bắc dịu #2',
+    description: 'Miền Bắc chuẩn, dịu ngọt tự nhiên (9.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/04_gentle_northern_cute_take2.m4a',
+    durationSec: 8.96,
+  ),
+  VoxCpmPreviewEntry(
+    id: '05_t1',
+    label: '05 · Ấm gần gũi #1',
+    description: 'Êm dịu buổi sáng, mềm mại (9.1s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/05_cozy_intimate_slow_take1.m4a',
+    durationSec: 9.12,
+  ),
+  VoxCpmPreviewEntry(
+    id: '05_t2',
+    label: '05 · Ấm gần gũi #2',
+    description: 'Êm dịu buổi sáng, chậm & sâu lắng (12.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/05_cozy_intimate_slow_take2.m4a',
+    durationSec: 12.00,
+  ),
+  VoxCpmPreviewEntry(
+    id: '06_t1',
+    label: '06 · Tinh nghịch #1',
+    description: 'Dễ thương hoạt bát, biểu cảm (8.5s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/06_playful_adorable_take1.m4a',
+    durationSec: 8.48,
+  ),
+  VoxCpmPreviewEntry(
+    id: '06_t2',
+    label: '06 · Tinh nghịch #2',
+    description: 'Dễ thương hoạt bát, nhịp dịu (9.0s)',
+    asset: 'assets/audio/voices/voxcpm2_samples/06_playful_adorable_take2.m4a',
+    durationSec: 8.96,
+  ),
+];
+
 /// Registry mapping `(personaId, normalized exact text)` to bundled studio-quality
 /// offline voice clips generated with VieNeu-TTS v3 Turbo (Apache-2.0).
 class VoiceClipRegistry {

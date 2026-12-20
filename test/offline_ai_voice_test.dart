@@ -239,5 +239,14 @@ void main() {
         isNotNull,
       );
     });
+
+    test('all 12 VoxCPM2 preview samples exist on disk', () async {
+      expect(kVoxCpmPreviewSamples.length, 12);
+      for (final entry in kVoxCpmPreviewSamples) {
+        final f = File(entry.asset);
+        expect(await f.exists(), isTrue, reason: 'Missing ${entry.asset}');
+        expect(await f.length(), greaterThan(10000));
+      }
+    });
   });
 }

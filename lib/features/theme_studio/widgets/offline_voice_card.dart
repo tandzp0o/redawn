@@ -9,19 +9,28 @@ import 'package:redawn/features/empathy/persona_addressing.dart';
 /// Multi-voice Studio Manager for ReDawn:
 /// - Layer 1: Bundled expressive VieNeu-TTS v3 Turbo clips for all 5 companions
 ///   (offline out-of-the-box, zero download required).
+/// - VoxCPM2 Audition Shelf: 12 cute/petite native Vietnamese voice samples.
 /// - Layer 2: Optional downloadable `sherpa_onnx` 2.0.4 voice packs for dynamic
 ///   To-do titles, dates, and custom nicknames (per-persona distinct timbres).
-class OfflineVoicePanel extends ConsumerWidget {
+class OfflineVoicePanel extends ConsumerStatefulWidget {
   const OfflineVoicePanel({super.key, this.onVoiceReady});
 
   final VoidCallback? onVoiceReady;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OfflineVoicePanel> createState() => _OfflineVoicePanelState();
+}
+
+class _OfflineVoicePanelState extends ConsumerState<OfflineVoicePanel> {
+  String? _selectedPreviewId;
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.redawn;
     final voiceService = ref.watch(offlineAiVoiceProvider);
     final audio = ref.watch(audioAgentProvider);
     final profile = ref.watch(userProfileProvider).asData?.value;
+    final onVoiceReady = widget.onVoiceReady;
 
     const previewPersonas = [
       ('gentle_female', 'Linh'),
@@ -79,11 +88,100 @@ class OfflineVoicePanel extends ConsumerWidget {
                           style: const TextStyle(fontSize: 12),
                         ),
                         visualDensity: VisualDensity.compact,
-                        onPressed: () => audio.playStudioSample(item.$1),
+                        onPressed: () {
+                          setState(() => _selectedPreviewId = null);
+                          audio.playStudioSample(item.$1);
+                        },
                       ),
                     )
                     .toList(),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // VoxCPM2 12 new cute/petite native Vietnamese audition clips
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: t.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: t.primary.withValues(alpha: 0.30)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.hearing_rounded, size: 18, color: t.primary),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      '12 mẫu giọng nữ nhỏ nhắn mới (VoxCPM2 · 48 kHz)',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (_selectedPreviewId != null)
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() => _selectedPreviewId = null);
+                        audio.stopVoicePreview();
+                      },
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.stop_rounded, size: 16),
+                      label: const Text('Dừng', style: TextStyle(fontSize: 11.5)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Tạo bằng openbmb/VoxCPM2 (Apache-2.0, tiếng Việt gốc). Bấm nghe từng mẫu và nhắn tên mẫu bạn thích nhất (vd: 03 · Nam ngọt #1 hoặc 04 · Bắc dịu #1) để xuất trọn bộ thoại!',
+                style: TextStyle(fontSize: 11.6, color: t.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: kVoxCpmPreviewSamples.map((entry) {
+                  final isActive = _selectedPreviewId == entry.id;
+                  return ChoiceChip(
+                    selected: isActive,
+                    avatar: Icon(
+                      isActive
+                          ? Icons.graphic_eq_rounded
+                          : Icons.play_arrow_rounded,
+                      size: 15,
+                    ),
+                    label: Text(
+                      entry.label,
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) {
+                      setState(() => _selectedPreviewId = entry.id);
+                      audio.playAssetFile(entry.asset);
+                    },
+                  );
+                }).toList(),
+              ),
+              if (_selectedPreviewId != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Đang phát: ${kVoxCpmPreviewSamples.firstWhere((e) => e.id == _selectedPreviewId).description}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: t.primary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
