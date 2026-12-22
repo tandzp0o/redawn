@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 
 class RoutineEditorScreen extends ConsumerStatefulWidget {
@@ -24,9 +25,12 @@ class _RoutineEditorScreenState extends ConsumerState<RoutineEditorScreen> {
     final db = ref.read(appDatabaseProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: const Text('Lịch trình hằng ngày')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
         children: [
           Text(
             'Chọn nhanh mẫu lịch trình hoặc nhấn vào từng khung giờ để chỉnh sửa.',
@@ -93,6 +97,8 @@ class _RoutineEditorScreenState extends ConsumerState<RoutineEditorScreen> {
                   ),
                 )),
         ],
+      ),
+        ),
       ),
     );
   }

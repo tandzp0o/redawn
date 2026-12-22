@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
@@ -95,8 +97,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         label: const Text('Thêm việc'),
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
           children: [
             _buildHeader(t, profile, activeBlock),
             if (_showVoiceBanner) ...[
@@ -351,6 +354,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     CompanionBubblePayload? bubble,
     CompanionOrchestrator orchestrator,
   ) {
+    final activeVoice = ref.watch(activeVoiceProfileProvider);
+    final activeCustom = ref.watch(activePetCustomizationProvider);
+    final audio = ref.read(audioAgentProvider);
+    final sprites = CompanionOrchestrator.resolvePetSpritesSync(pet);
+    final isCustomPet = pet?.isCustom ?? false;
     final compPronoun = profile == null
         ? 'mình'
         : (profile.useCustomPronouns
@@ -365,76 +373,157 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'Chạm vào $compPronoun bất cứ lúc nào để trò chuyện nhé.';
     final displayText =
         (bubble != null && bubble.text.isNotEmpty) ? bubble.text : fallbackText;
+    final petLabel = activeCustom.customDisplayName?.trim().isNotEmpty == true
+        ? activeCustom.customDisplayName!.trim()
+        : (pet?.name.split('(').first.trim() ?? 'Linh');
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: ComicSpeechBubble(
-                text: displayText,
-                backgroundColor: t.bubbleBackground,
-                borderColor: t.bubbleBorder,
-                textColor: t.bubbleText,
-                accentColor: t.primary,
-                borderWidth: t.bubbleBorderWidth,
-                fontFamily: t.bubbleFontFamily,
-                tailSide: BubbleTailSide.right,
-                maxWidth: 260,
-                microActionLabel: bubble?.microActionLabel,
-                isLoved: _lovedCurrent,
-                onLove: bubble != null && bubble.interactionId > 0
-                    ? () {
-                        setState(() => _lovedCurrent = true);
-                        ref.read(companionDisplayProvider).emitInAppAction(
-                              CompanionUserAction(
-                                action: 'loved',
-                                interactionId: bubble.interactionId,
-                              ),
-                            );
-                      }
-                    : null,
-                onMicroAction: bubble?.microActionType != null
-                    ? () {
-                        ref.read(companionDisplayProvider).emitInAppAction(
-                              CompanionUserAction(
-                                action: 'micro_action',
-                                interactionId: bubble!.interactionId,
-                                microActionType: bubble.microActionType,
-                              ),
-                            );
-                      }
-                    : null,
-              ),
-            ),
-            const SizedBox(width: 6),
-            GestureDetector(
-              onTap: () {
-                setState(() => _lovedCurrent = false);
-                orchestrator.triggerCompanion(
-                  triggerReason: 'tap_random',
-                  explanation: 'Bạn vừa chạm vào nhân vật trên trang Hôm nay',
-                  expression: 'happy',
-                  bypassGuardrails: true,
-                  sendToOverlay: false,
-                );
-              },
-              child: PetCharacterView(
-                imagePath: bubble?.petImagePath ??
-                    CompanionOrchestrator.resolvePetImagePathSync(
-                      petRow: pet,
-                      expression: 'idle',
+    return ValueListenableBuilder<bool>(
+      valueListenable: audio.isSpeakingNotifier,
+      builder: (context, isSpeaking, _) {
+        return GlassBubbleSurface(
+          enableBlur: true,
+          blurSigma: 18,
+          borderRadius: 28,
+          padding: const EdgeInsets.fromLTRB(12, 14, 10, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: ComicSpeechBubble(
+                      text: displayText,
+                      backgroundColor: t.bubbleBackground,
+                      borderColor: t.bubbleBorder,
+                      textColor: t.bubbleText,
+                      accentColor: t.primary,
+                      borderWidth: t.bubbleBorderWidth,
+                      fontFamily: t.bubbleFontFamily,
+                      tailSide: BubbleTailSide.right,
+                      maxWidth: 260,
+                      glassMode: t.bubbleBorderWidth < 2.25,
+                      isSpeaking: isSpeaking,
+                      voiceBadgeLabel:
+                          '${activeVoice.shortName}${activeCustom.strictVoiceLock ? '' : ' · linh hoạt'}',
+                      microActionLabel: bubble?.microActionLabel,
+                      isLoved: _lovedCurrent,
+                      onSpeak: () {
+                        audio.speakWithVoice(
+                          text: displayText,
+                          voice: activeVoice,
+                          personaId: profile?.activePersonaId ?? 'gentle_female',
+                          triggerReason: bubble?.triggerReason ?? 'tap_random',
+                          strictVoiceLock: activeCustom.strictVoiceLock,
+                        );
+                      },
+                      onStop: () => audio.stopVoicePreview(),
+                      onLove: bubble != null && bubble.interactionId > 0
+                          ? () {
+                              setState(() => _lovedCurrent = true);
+                              ref.read(companionDisplayProvider).emitInAppAction(
+                                    CompanionUserAction(
+                                      action: 'loved',
+                                      interactionId: bubble.interactionId,
+                                    ),
+                                  );
+                            }
+                          : null,
+                      onMicroAction: bubble?.microActionType != null
+                          ? () {
+                              ref.read(companionDisplayProvider).emitInAppAction(
+                                    CompanionUserAction(
+                                      action: 'micro_action',
+                                      interactionId: bubble!.interactionId,
+                                      microActionType: bubble.microActionType,
+                                    ),
+                                  );
+                            }
+                          : null,
                     ),
-                isCustomFile: pet?.isCustom ?? false,
-                size: 98,
-                isSpeaking: bubble != null,
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() => _lovedCurrent = false);
+                      orchestrator.triggerCompanion(
+                        triggerReason: 'tap_random',
+                        explanation:
+                            'Bạn vừa chạm vào nhân vật trên trang Hôm nay',
+                        expression: 'happy',
+                        bypassGuardrails: true,
+                        sendToOverlay: false,
+                      );
+                    },
+                    child: PetCharacterView(
+                      imagePath: CompanionOrchestrator.resolvePetImagePathSync(
+                        petRow: pet,
+                        expression: 'idle',
+                      ),
+                      talkImagePath: isCustomPet ? null : sprites['talk'],
+                      blinkImagePath: isCustomPet ? null : sprites['blink'],
+                      isCustomFile: isCustomPet,
+                      size: 108,
+                      isSpeaking: isSpeaking,
+                      animationStyle: activeCustom.animationStyle ??
+                          defaultAnimationStyleForPet(
+                            profile?.activePetId ?? 'gentle_female',
+                          ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-      ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Flexible(
+                    child: GlassPillBadge(
+                      tintColor: t.primary.withValues(alpha: 0.12),
+                      borderColor: t.primary.withValues(alpha: 0.25),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isSpeaking
+                                ? Icons.graphic_eq_rounded
+                                : Icons.lock_rounded,
+                            size: 12.5,
+                            color: t.primary,
+                          ),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              isSpeaking
+                                  ? '$petLabel đang nói · ${activeVoice.shortName}'
+                                  : '$petLabel · Giọng ${activeVoice.shortName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.2,
+                                fontWeight: FontWeight.w700,
+                                color: t.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Chạm Pet để nói',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -449,58 +538,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ('energized', '☀️', 'Ổn áp'),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Hôm nay tâm trạng thế nào?',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: t.textSecondary,
-              ),
+    return GlassBubbleSurface(
+      borderRadius: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Hôm nay tâm trạng thế nào?',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: t.textSecondary,
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: moods.map((m) {
-                return Expanded(
-                  child: InkWell(
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: moods.map((m) {
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: GlassBubbleSurface(
+                    borderRadius: 18,
+                    opacity: Theme.of(context).brightness == Brightness.dark
+                        ? 0.42
+                        : 0.56,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 2,
+                    ),
                     onTap: () {
                       setState(() => _lovedCurrent = false);
                       orchestrator.handleMoodCheckin(m.$1);
                     },
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: t.surfaceVariant.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(m.$2, style: const TextStyle(fontSize: 20)),
-                          const SizedBox(height: 4),
-                          Text(
+                    child: Column(
+                      children: [
+                        Text(m.$2, style: const TextStyle(fontSize: 20)),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
                             m.$3,
                             style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 11.2,
+                              fontWeight: FontWeight.w700,
                               color: t.textPrimary,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
@@ -548,10 +641,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
+      child: GlassBubbleSurface(
+        borderRadius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        child: Row(
             children: [
               Checkbox(
                 value: todo.isCompleted,
@@ -658,8 +751,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   unawaited(orchestrator.syncIdleOverlay());
                 },
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

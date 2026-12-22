@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/media_storage.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -64,6 +65,7 @@ class _CustomThemeEditorScreenState
     final bgColor = parseHexColor(_draft.background);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Tạo Theme Cá nhân'),
         actions: [
@@ -81,8 +83,10 @@ class _CustomThemeEditorScreenState
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
         children: [
           TextField(
             controller: _nameCtrl,
@@ -153,41 +157,51 @@ class _CustomThemeEditorScreenState
             }).toList(),
           ),
           const SizedBox(height: 18),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
             children: [
               const Text(
                 'Ảnh nền từ thư viện',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              const Spacer(),
-              if (_draft.backgroundImagePath != null)
-                TextButton(
-                  onPressed: () => setState(
-                    () => _draft = _draft.copyWith(clearBackgroundImage: true),
+              Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (_draft.backgroundImagePath != null)
+                    TextButton(
+                      onPressed: () => setState(
+                        () =>
+                            _draft = _draft.copyWith(clearBackgroundImage: true),
+                      ),
+                      child: const Text('Gỡ ảnh'),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final picker = ImagePicker();
+                      final img =
+                          await picker.pickImage(source: ImageSource.gallery);
+                      if (img != null) {
+                        final persistedPath = await persistPickedImage(
+                          img.path,
+                          subfolder: 'theme_bg',
+                        );
+                        if (mounted) {
+                          setState(
+                            () => _draft = _draft.copyWith(
+                              backgroundImagePath: persistedPath,
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.photo_outlined, size: 18),
+                    label: const Text('Chọn ảnh'),
                   ),
-                  child: const Text('Gỡ ảnh'),
-                ),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final picker = ImagePicker();
-                  final img =
-                      await picker.pickImage(source: ImageSource.gallery);
-                  if (img != null) {
-                    final persistedPath = await persistPickedImage(
-                      img.path,
-                      subfolder: 'theme_bg',
-                    );
-                    if (mounted) {
-                      setState(
-                        () => _draft = _draft.copyWith(
-                          backgroundImagePath: persistedPath,
-                        ),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(Icons.photo_outlined, size: 18),
-                label: const Text('Chọn ảnh'),
+                ],
               ),
             ],
           ),
@@ -292,6 +306,8 @@ class _CustomThemeEditorScreenState
             label: const Text('Lưu & Áp dụng Theme'),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

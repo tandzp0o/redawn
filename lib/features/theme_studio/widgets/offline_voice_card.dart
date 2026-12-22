@@ -142,7 +142,7 @@ class _OfflineVoicePanelState extends ConsumerState<OfflineVoicePanel> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Tạo bằng openbmb/VoxCPM2 (Apache-2.0, tiếng Việt gốc). Bấm nghe từng mẫu và nhắn tên mẫu bạn thích nhất (vd: 03 · Nam ngọt #1 hoặc 04 · Bắc dịu #1) để xuất trọn bộ thoại!',
+                'Tạo bằng openbmb/VoxCPM2 (Apache-2.0, tiếng Việt gốc). Nghe thử tại đây hoặc vào tab Đồng hành → Tuỳ biến nhân vật để gán trực tiếp cho Pet của bạn!',
                 style: TextStyle(fontSize: 11.6, color: t.textSecondary),
               ),
               const SizedBox(height: 8),

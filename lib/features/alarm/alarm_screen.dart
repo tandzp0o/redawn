@@ -6,6 +6,8 @@ import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 
@@ -26,8 +28,9 @@ class AlarmScreen extends ConsumerWidget {
         label: const Text('Thêm báo thức'),
       ),
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
           children: [
             Text(
               'Báo thức buổi sáng',
@@ -275,8 +278,14 @@ class AlarmScreen extends ConsumerWidget {
                     ),
                     Row(
                       children: [
-                        const Text('Thời gian báo lại (Snooze):'),
-                        const Spacer(),
+                        const Expanded(
+                          child: Text(
+                            'Thời gian báo lại (Snooze):',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         DropdownButton<int>(
                           value: snoozeMin,
                           items: const [3, 5, 10, 15]
@@ -409,64 +418,93 @@ class _AlarmCard extends ConsumerWidget {
             ? 'Hằng ngày'
             : days.map((d) => dayNames[d] ?? '').join(', ');
 
+    final activeVoice = ref.watch(activeVoiceProfileProvider);
+    final voiceLabel = alarm.personaId != null
+        ? voiceProfileById(defaultVoiceIdForPersona(alarm.personaId!)).shortName
+        : '${activeVoice.shortName} (theo Pet)';
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: InkWell(
-          onTap: onEdit,
-          borderRadius: BorderRadius.circular(t.cardRadius),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        timeStr,
-                        style: TextStyle(
-                          fontFamily: t.displayFontFamily,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w700,
-                          color: alarm.isEnabled
-                              ? t.textPrimary
-                              : t.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        '${alarm.label} · $daysText',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: t.textSecondary,
-                        ),
-                      ),
-                    ],
+      child: GlassBubbleSurface(
+        borderRadius: 24,
+        onTap: onEdit,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    timeStr,
+                    style: TextStyle(
+                      fontFamily: t.displayFontFamily,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      color: alarm.isEnabled ? t.textPrimary : t.textSecondary,
+                    ),
                   ),
-                ),
-                Switch(
-                  value: alarm.isEnabled,
-                  onChanged: (val) async {
-                    final db = ref.read(appDatabaseProvider);
-                    final engine = ref.read(alarmEngineProvider);
-                    await (db.update(db.alarms)
-                          ..where((r) => r.id.equals(alarm.id)))
-                        .write(AlarmsCompanion(isEnabled: Value(val)));
-                    final updated = await (db.select(db.alarms)
-                          ..where((r) => r.id.equals(alarm.id)))
-                        .getSingle();
-                    final profile = await db.getProfile();
-                    await engine.scheduleAlarm(
-                      updated,
-                      notificationIcon:
-                          notificationSmallIconForPet(profile.activePetId),
-                      iconColor: t.primary,
-                    );
-                  },
-                ),
-              ],
+                  Text(
+                    '${alarm.label} · $daysText',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                  if (alarm.readTodosAfter) ...[
+                    const SizedBox(height: 5),
+                    GlassPillBadge(
+                      tintColor: t.primary.withValues(alpha: 0.12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.lock_outline_rounded,
+                              size: 11, color: t.primary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'Giọng: $voiceLabel',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10.8,
+                                fontWeight: FontWeight.w700,
+                                color: t.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+            Switch(
+              value: alarm.isEnabled,
+              onChanged: (val) async {
+                final db = ref.read(appDatabaseProvider);
+                final engine = ref.read(alarmEngineProvider);
+                await (db.update(db.alarms)
+                      ..where((r) => r.id.equals(alarm.id)))
+                    .write(AlarmsCompanion(isEnabled: Value(val)));
+                final updated = await (db.select(db.alarms)
+                      ..where((r) => r.id.equals(alarm.id)))
+                    .getSingle();
+                final profile = await db.getProfile();
+                await engine.scheduleAlarm(
+                  updated,
+                  notificationIcon:
+                      notificationSmallIconForPet(profile.activePetId),
+                  iconColor: t.primary,
+                );
+              },
+            ),
+          ],
         ),
       ),
     );

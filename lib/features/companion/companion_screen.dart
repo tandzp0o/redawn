@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:drift/drift.dart' hide Column;
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/media_storage.dart';
-import 'package:redawn/core/services/voice_clip_registry.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/companion/widgets/pet_customizer_sheet.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 import 'package:redawn/features/routine/routine_editor_screen.dart';
@@ -20,8 +23,6 @@ class CompanionScreen extends ConsumerStatefulWidget {
 }
 
 class _CompanionScreenState extends ConsumerState<CompanionScreen> {
-  bool _syncPetAndPersona = true;
-
   String _genderLabel(String code) {
     return switch (code) {
       'male' => 'Nam',
@@ -31,13 +32,32 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     };
   }
 
-  Future<void> _selectPersona(
-    InstalledPersona persona,
+  PetCustomization _customizationFor(
+    InstalledPet pet,
+    Map<String, PetCustomization> customMap,
+    UserProfile profile,
+  ) {
+    final existing = customMap[pet.id];
+    if (existing != null) return existing;
+    final defaultPersona = linkedPersonaIdForPet(pet.id) ?? profile.activePersonaId;
+    return PetCustomization(
+      petId: pet.id,
+      voiceId: defaultVoiceIdForPet(pet.id),
+      personaId: defaultPersona,
+      animationStyle: defaultAnimationStyleForPet(pet.id),
+      strictVoiceLock: true,
+    );
+  }
+
+  Future<void> _activatePet(
+    InstalledPet pet,
+    PetCustomization custom,
     UserProfile profile,
   ) async {
     final db = ref.read(appDatabaseProvider);
     final orchestrator = ref.read(companionOrchestratorProvider);
-
+    final personaId =
+        custom.personaId ?? linkedPersonaIdForPet(pet.id) ?? profile.activePersonaId;
     final addressing = profile.useCustomPronouns
         ? PersonaAddressing(
             userPronoun: profile.userPronoun,
@@ -46,18 +66,15 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
             shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
           )
         : resolvePersonaAddressing(
-            personaId: persona.id,
+            personaId: personaId,
             userGender: profile.userGender,
             userAge: profile.userAge,
             nickname: profile.nickname,
           );
-
     await db.updateProfile(
       UserProfilesCompanion(
-        activePersonaId: Value(persona.id),
-        activePetId: _syncPetAndPersona
-            ? Value(linkedPetIdForPersona(persona.id))
-            : const Value.absent(),
+        activePetId: Value(pet.id),
+        activePersonaId: Value(personaId),
         userPronoun: Value(addressing.userPronoun),
         companionPronoun: Value(addressing.companionPronoun),
       ),
@@ -65,52 +82,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     await orchestrator.syncIdleOverlay();
     await orchestrator.triggerCompanion(
       triggerReason: 'tap_random',
-      explanation: 'Bạn vừa chuyển sang ${persona.name}',
-      expression: 'happy',
-      bypassGuardrails: true,
-    );
-  }
-
-  Future<void> _selectPet(
-    InstalledPet pet,
-    UserProfile profile,
-  ) async {
-    final db = ref.read(appDatabaseProvider);
-    final orchestrator = ref.read(companionOrchestratorProvider);
-    final linkedPersonaId = _syncPetAndPersona ? linkedPersonaIdForPet(pet.id) : null;
-
-    if (linkedPersonaId != null) {
-      final addressing = profile.useCustomPronouns
-          ? PersonaAddressing(
-              userPronoun: profile.userPronoun,
-              companionPronoun: profile.companionPronoun,
-              greetingCall: profile.nickname,
-              shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
-            )
-          : resolvePersonaAddressing(
-              personaId: linkedPersonaId,
-              userGender: profile.userGender,
-              userAge: profile.userAge,
-              nickname: profile.nickname,
-            );
-      await db.updateProfile(
-        UserProfilesCompanion(
-          activePetId: Value(pet.id),
-          activePersonaId: Value(linkedPersonaId),
-          userPronoun: Value(addressing.userPronoun),
-          companionPronoun: Value(addressing.companionPronoun),
-        ),
-      );
-    } else {
-      await db.updateProfile(
-        UserProfilesCompanion(activePetId: Value(pet.id)),
-      );
-    }
-
-    await orchestrator.syncIdleOverlay();
-    await orchestrator.triggerCompanion(
-      triggerReason: 'tap_random',
-      explanation: 'Bạn vừa chọn ${pet.name}',
+      explanation: 'Bạn vừa chuyển sang ${custom.customDisplayName ?? pet.name}',
       expression: 'happy',
       bypassGuardrails: true,
     );
@@ -122,6 +94,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     final profile = ref.watch(userProfileProvider).asData?.value;
     final personas = ref.watch(personasProvider).asData?.value ?? const [];
     final pets = ref.watch(petsProvider).asData?.value ?? const [];
+    final customMap = ref.watch(petCustomizationsProvider);
+    final activeVoice = ref.watch(activeVoiceProfileProvider);
+    final activeCustom = ref.watch(activePetCustomizationProvider);
+    final audio = ref.read(audioAgentProvider);
     final interactions =
         ref.watch(recentInteractionsProvider).asData?.value ?? const [];
 
@@ -130,6 +106,14 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     }
 
     final db = ref.read(appDatabaseProvider);
+    final activePet = pets.where((p) => p.id == profile.activePetId).firstOrNull;
+    final activePersona =
+        personas.where((p) => p.id == profile.activePersonaId).firstOrNull;
+    final activeSprites = CompanionOrchestrator.resolvePetSpritesSync(activePet);
+    final activePetName = activeCustom.customDisplayName?.trim().isNotEmpty == true
+        ? activeCustom.customDisplayName!.trim()
+        : (activePet?.name ?? 'Linh');
+
     final effectiveAddr = profile.useCustomPronouns
         ? PersonaAddressing(
             userPronoun: profile.userPronoun,
@@ -147,11 +131,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
           children: [
             Text(
-              'Bạn đồng hành & Lịch trình',
+              'Bạn đồng hành & Giọng nói',
               style: TextStyle(
                 fontFamily: t.displayFontFamily,
                 fontSize: 22,
@@ -160,362 +145,513 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Text(
-                          'Hồ sơ & Cách xưng hô',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const Spacer(),
-                        TextButton.icon(
-                          onPressed: () => _editPronouns(context, profile),
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: const Text('Chỉnh sửa'),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Tên: ${profile.nickname}  ·  ${_genderLabel(profile.userGender)}, ${profile.userAge} tuổi',
-                      style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Xưng hô hiện tại: ${effectiveAddr.shortTag} (gọi: "${effectiveAddr.greetingCall}") · ${profile.useCustomPronouns ? 'Tùy chỉnh tay' : 'Tự động theo từng Pet'}',
-                      style: TextStyle(fontSize: 13, color: t.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                const Text(
-                  'Cá tính Bạn đồng hành / Quản gia',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {
-                    final active = personas
-                        .where((p) => p.id == profile.activePersonaId)
-                        .firstOrNull;
-                    if (active != null) {
-                      _editCustomLine(context, active);
-                    }
-                  },
-                  child: const Text('+ Thêm câu thoại'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ...personas.map((persona) {
-              final selected = profile.activePersonaId == persona.id;
-              Map<String, dynamic> cfg = const {};
-              try {
-                cfg = jsonDecode(persona.configJson) as Map<String, dynamic>;
-              } catch (_) {}
-              final tagline = (cfg['tagline'] as String?) ?? '';
-              final previewAddr = resolvePersonaAddressing(
-                personaId: persona.id,
-                userGender: profile.userGender,
-                userAge: profile.userAge,
-                nickname: profile.nickname,
-              );
 
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: InkWell(
-                  onTap: () => _selectPersona(persona, profile),
-                  borderRadius: BorderRadius.circular(t.cardRadius),
-                  child: Container(
+            // Active Companion Unified Hero Glass Card
+            if (activePet != null)
+              ValueListenableBuilder<bool>(
+                valueListenable: audio.isSpeakingNotifier,
+                builder: (context, speaking, _) {
+                  return GlassBubbleSurface(
+                    enableBlur: true,
+                    blurSigma: 18,
+                    borderRadius: 28,
+                    highlighted: true,
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? t.primary.withValues(alpha: 0.12)
-                          : t.surface,
-                      borderRadius: BorderRadius.circular(t.cardRadius),
-                      border: Border.all(
-                        color: selected
-                            ? t.primary
-                            : t.textSecondary.withValues(alpha: 0.15),
-                        width: selected ? 2 : 1,
-                      ),
-                    ),
                     child: Row(
                       children: [
+                        PetCharacterView(
+                          imagePath: CompanionOrchestrator.resolvePetImagePathSync(
+                            petRow: activePet,
+                            expression: 'idle',
+                          ),
+                          talkImagePath:
+                              activePet.isCustom ? null : activeSprites['talk'],
+                          blinkImagePath:
+                              activePet.isCustom ? null : activeSprites['blink'],
+                          isCustomFile: activePet.isCustom,
+                          size: 102,
+                          isSpeaking: speaking,
+                          animationStyle: activeCustom.animationStyle ??
+                              defaultAnimationStyleForPet(activePet.id),
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      persona.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 15.5,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: t.primary.withValues(alpha: 0.10),
-                                      borderRadius: BorderRadius.circular(99),
-                                    ),
-                                    child: Text(
-                                      previewAddr.shortTag,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: t.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (tagline.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                Text(
-                                  tagline,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: t.textSecondary,
-                                  ),
+                              Text(
+                                activePetName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: t.displayFontFamily,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: t.textPrimary,
                                 ),
-                              ],
-                              const SizedBox(height: 5),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.graphic_eq_rounded,
-                                    size: 13.5,
-                                    color: t.secondary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      VoiceClipRegistry.metaForPersona(
-                                        persona.id,
-                                      ).shortLabel,
-                                      style: TextStyle(
-                                        fontSize: 11.3,
-                                        fontWeight: FontWeight.w600,
-                                        color: t.secondary,
+                              ),
+                              const SizedBox(height: 4),
+                              GlassPillBadge(
+                                tintColor: t.primary.withValues(alpha: 0.14),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      activeCustom.strictVoiceLock
+                                          ? Icons.lock_rounded
+                                          : Icons.lock_open_rounded,
+                                      size: 12,
+                                      color: t.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        activeVoice.displayName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.2,
+                                          fontWeight: FontWeight.w700,
+                                          color: t.textPrimary,
+                                        ),
                                       ),
                                     ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Xưng hô: ${effectiveAddr.shortTag} · ${activeCustom.strictVoiceLock ? "Đồng bộ tuyệt đối" : "Linh hoạt"}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: t.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  FilledButton.tonalIcon(
+                                    onPressed: () {
+                                      PetCustomizerSheet.show(
+                                        context,
+                                        pet: activePet,
+                                        initialCustomization: activeCustom,
+                                        personas: personas,
+                                        isCurrentlyActive: true,
+                                      );
+                                    },
+                                    style: FilledButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    icon: const Icon(Icons.tune_rounded, size: 16),
+                                    label: const Text('Tuỳ biến'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      if (speaking) {
+                                        unawaited(audio.stopVoicePreview());
+                                      } else {
+                                        unawaited(
+                                          audio.previewVoice(activeVoice),
+                                        );
+                                      }
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    icon: Icon(
+                                      speaking
+                                          ? Icons.stop_rounded
+                                          : Icons.volume_up_rounded,
+                                      size: 16,
+                                    ),
+                                    label: Text(speaking ? 'Dừng' : 'Nghe'),
                                   ),
                                 ],
                               ),
                             ],
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'Nghe thử giọng ${persona.name}',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            ref
-                                .read(audioAgentProvider)
-                                .playStudioSample(persona.id);
-                          },
-                          icon: Icon(
-                            Icons.volume_up_rounded,
-                            color: t.primary,
-                            size: 20,
-                          ),
-                        ),
-                        if (selected)
-                          Icon(Icons.check_circle_rounded, color: t.primary),
                       ],
                     ),
-                  ),
-                ),
-              );
-            }),
-            const SizedBox(height: 6),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: t.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: t.primary.withValues(alpha: 0.22)),
+                  );
+                },
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.hearing_rounded, size: 16, color: t.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Mới: có sẵn 12 mẫu giọng nữ nhỏ nhắn VoxCPM2 (48 kHz) để nghe thử trong tab Giao diện → Âm thanh.',
-                      style: TextStyle(fontSize: 11.8, color: t.textSecondary),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Hình ảnh Pet (Logo thông báo theo Pet)',
-                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _pickCustomPet(context),
-                  icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                  label: const Text('Ảnh từ máy'),
-                ),
-              ],
-            ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Đổi tính cách & giọng nói đi kèm Pet'),
-              subtitle: const Text(
-                'Tắt nếu muốn phối tự do hình Pet này với tính cách khác',
-                style: TextStyle(fontSize: 12),
-              ),
-              value: _syncPetAndPersona,
-              onChanged: (v) => setState(() => _syncPetAndPersona = v),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 132,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: pets.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (context, idx) {
-                  final pet = pets[idx];
-                  final selected = profile.activePetId == pet.id;
-                  String imgPath = 'assets/pets/gentle_female/idle.png';
-                  try {
-                    final m = jsonDecode(pet.configJson) as Map<String, dynamic>;
-                    final sprites =
-                        (m['sprites'] as Map<String, dynamic>?) ?? const {};
-                    imgPath = (sprites['idle'] as String?) ?? imgPath;
-                  } catch (_) {}
+            const SizedBox(height: 14),
 
-                  return InkWell(
-                    onTap: () => _selectPet(pet, profile),
-                    borderRadius: BorderRadius.circular(t.cardRadius),
-                    child: Container(
-                      width: 108,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? t.primary.withValues(alpha: 0.14)
-                            : t.surface,
-                        borderRadius: BorderRadius.circular(t.cardRadius),
-                        border: Border.all(
-                          color: selected
-                              ? t.primary
-                              : t.textSecondary.withValues(alpha: 0.15),
-                          width: selected ? 2 : 1,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          PetCharacterView(
-                            imagePath: imgPath,
-                            isCustomFile: pet.isCustom,
-                            size: 74,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            pet.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: t.secondary.withValues(alpha: 0.18),
-                  foregroundColor: t.textPrimary,
-                  child: const Icon(Icons.schedule_rounded),
-                ),
-                title: const Text(
-                  'Lịch trình hằng ngày',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text(
-                  'Cài giờ ngủ, giờ tập trung để app hiểu đúng nhịp sống của bạn',
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const RoutineEditorScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Text(
-                          'Nhật ký thấu hiểu & Quyền tín hiệu',
+            // Profile Card
+            GlassBubbleSurface(
+              borderRadius: 24,
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Hồ sơ & Cách xưng hô',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () async {
-                            await db.resetEmpathyLearning();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Đã đặt lại dữ liệu học thói quen cá nhân',
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        onPressed: () => _editPronouns(context, profile),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Chỉnh sửa'),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    'Tên: ${profile.nickname}  ·  ${_genderLabel(profile.userGender)}, ${profile.userAge} tuổi',
+                    style: TextStyle(
+                      color: t.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Xưng hô hiện tại: ${effectiveAddr.shortTag} (gọi: "${effectiveAddr.greetingCall}") · ${profile.useCustomPronouns ? 'Tùy chỉnh tay' : 'Tự động theo từng Pet'}',
+                    style: TextStyle(fontSize: 12.8, color: t.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Unified Character & Voice Library
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Nhân vật / Pet (chạm để tuỳ biến giọng)',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: () => _pickCustomPet(context),
+                  icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+                  label: const Text('Thêm GIF/Ảnh'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...pets.map((pet) {
+              final custom = _customizationFor(pet, customMap, profile);
+              final selected = profile.activePetId == pet.id;
+              final voice = voiceProfileById(
+                custom.voiceId ?? defaultVoiceIdForPet(pet.id),
+              );
+              final sprites = CompanionOrchestrator.resolvePetSpritesSync(pet);
+              final displayName = custom.customDisplayName?.trim().isNotEmpty == true
+                  ? custom.customDisplayName!.trim()
+                  : pet.name;
+              String subtitle = pet.isCustom
+                  ? (CompanionOrchestrator.resolvePetImagePathSync(
+                            petRow: pet,
+                            expression: 'idle',
+                          ).toLowerCase().endsWith('.gif')
+                      ? 'Ảnh động GIF cá nhân'
+                      : 'Ảnh Pet tự tải lên')
+                  : 'Có biểu cảm chớp mắt & nhép miệng';
+              try {
+                final m = jsonDecode(pet.configJson) as Map<String, dynamic>;
+                final rawSub = (m['subtitle'] as String?) ?? '';
+                if (rawSub.isNotEmpty) subtitle = rawSub;
+              } catch (_) {}
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: GlassBubbleSurface(
+                  borderRadius: 24,
+                  highlighted: selected,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  onTap: () {
+                    PetCustomizerSheet.show(
+                      context,
+                      pet: pet,
+                      initialCustomization: custom,
+                      personas: personas,
+                      isCurrentlyActive: selected,
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      PetCharacterView(
+                        imagePath: CompanionOrchestrator.resolvePetImagePathSync(
+                          petRow: pet,
+                          expression: 'idle',
+                        ),
+                        talkImagePath: pet.isCustom ? null : sprites['talk'],
+                        blinkImagePath: pet.isCustom ? null : sprites['blink'],
+                        isCustomFile: pet.isCustom,
+                        size: 66,
+                        animationStyle: custom.animationStyle ??
+                            defaultAnimationStyleForPet(pet.id),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                              );
-                            }
-                          },
-                          child: const Text('Đặt lại học'),
+                                if (selected) ...[
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 16,
+                                    color: t.primary,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: t.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            GlassPillBadge(
+                              tintColor: t.secondary.withValues(alpha: 0.14),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    custom.strictVoiceLock
+                                        ? Icons.lock_outline_rounded
+                                        : Icons.graphic_eq_rounded,
+                                    size: 11,
+                                    color: t.secondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      'Giọng: ${voice.shortName} · ${voice.accentTag}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.8,
+                                        fontWeight: FontWeight.w600,
+                                        color: t.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!selected)
+                            FilledButton.tonal(
+                              style: FilledButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                              ),
+                              onPressed: () => _activatePet(pet, custom, profile),
+                              child: const Text(
+                                'Dùng',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Tuỳ biến giọng & biểu cảm',
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.tune_rounded,
+                                  size: 18,
+                                  color: t.primary,
+                                ),
+                                onPressed: () {
+                                  PetCustomizerSheet.show(
+                                    context,
+                                    pet: pet,
+                                    initialCustomization: custom,
+                                    personas: personas,
+                                    isCurrentlyActive: selected,
+                                  );
+                                },
+                              ),
+                              if (pet.isCustom)
+                                IconButton(
+                                  tooltip: 'Xóa Pet tự thêm',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                    color: t.textSecondary,
+                                  ),
+                                  onPressed: () async {
+                                    await (db.delete(db.installedPets)
+                                          ..where((r) => r.id.equals(pet.id)))
+                                        .go();
+                                    if (selected) {
+                                      await db.updateProfile(
+                                        const UserProfilesCompanion(
+                                          activePetId: Value('gentle_female'),
+                                          activePersonaId: Value('gentle_female'),
+                                        ),
+                                      );
+                                      await ref
+                                          .read(companionOrchestratorProvider)
+                                          .syncIdleOverlay();
+                                    }
+                                  },
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Kịch bản lời thoại riêng',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton(
+                  onPressed: activePersona == null
+                      ? null
+                      : () => _editCustomLine(context, activePersona),
+                  child: const Text('+ Thêm câu thoại'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            GlassBubbleSurface(
+              borderRadius: 24,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const RoutineEditorScreen(),
+                  ),
+                );
+              },
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: t.secondary.withValues(alpha: 0.18),
+                    foregroundColor: t.textPrimary,
+                    child: const Icon(Icons.schedule_rounded),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Lịch trình hằng ngày',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          'Cài giờ ngủ, giờ tập trung để app hiểu đúng nhịp sống của bạn',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: t.textSecondary,
+                          ),
                         ),
                       ],
                     ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            GlassBubbleSurface(
+              borderRadius: 24,
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Nhật ký thấu hiểu & Quyền tín hiệu',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      TextButton(
+                        onPressed: () async {
+                          await db.resetEmpathyLearning();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Đã đặt lại dữ liệu học thói quen cá nhân',
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        child: const Text('Đặt lại'),
+                      ),
+                    ],
+                  ),
                     SwitchListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
@@ -572,7 +708,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -824,29 +959,63 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   }
 
   Future<void> _pickCustomPet(BuildContext context) async {
-    final picker = ImagePicker();
-    final file = await picker.pickImage(source: ImageSource.gallery);
-    if (file == null) return;
-    final persistedPath = await persistPickedImage(
-      file.path,
-      subfolder: 'pets',
-    );
-    final id = 'custom_pet_${DateTime.now().millisecondsSinceEpoch}';
-    final db = ref.read(appDatabaseProvider);
-    await db.into(db.installedPets).insert(
-          InstalledPetsCompanion.insert(
-            id: id,
-            name: 'Pet của tôi',
-            isBuiltin: const Value(false),
-            isCustom: const Value(true),
-            configJson: jsonEncode({
-              'id': id,
-              'name': 'Pet của tôi',
-              'sprites': {'idle': persistedPath},
-            }),
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.image,
+      );
+      if (files.isEmpty || files.first.path == null) return;
+      final sourcePath = files.first.path!;
+      final persistedPath = await persistPickedImage(
+        sourcePath,
+        subfolder: 'pets',
+      );
+      final id = 'custom_pet_${DateTime.now().millisecondsSinceEpoch}';
+      final rawName = files.first.name.replaceAll(RegExp(r'\.[^.]+$'), '').trim();
+      final petName = rawName.isNotEmpty && rawName.length <= 24 ? rawName : 'Pet của tôi';
+      final db = ref.read(appDatabaseProvider);
+      await db.into(db.installedPets).insert(
+            InstalledPetsCompanion.insert(
+              id: id,
+              name: petName,
+              isBuiltin: const Value(false),
+              isCustom: const Value(true),
+              configJson: jsonEncode({
+                'id': id,
+                'name': petName,
+                'subtitle': sourcePath.toLowerCase().endsWith('.gif')
+                    ? 'Ảnh động GIF cá nhân'
+                    : 'Ảnh Pet tự tải lên',
+                'sprites': {'idle': persistedPath},
+              }),
+            ),
+          );
+      await ref.read(companionOrchestratorProvider).savePetCustomization(
+            PetCustomization(
+              petId: id,
+              voiceId: defaultVoiceIdForPersona(
+                (await db.getProfile()).activePersonaId,
+              ),
+              personaId: (await db.getProfile()).activePersonaId,
+              animationStyle: 'gentle',
+              strictVoiceLock: true,
+            ),
+            setActive: true,
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Đã thêm "$petName" — chạm vào thẻ nhân vật để chọn giọng riêng!',
+            ),
           ),
         );
-    await db.updateProfile(UserProfilesCompanion(activePetId: Value(id)));
-    await ref.read(companionOrchestratorProvider).syncIdleOverlay();
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Không thêm được ảnh/GIF Pet: $e')),
+        );
+      }
+    }
   }
 }

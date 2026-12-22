@@ -28,9 +28,13 @@ class TestLabSection extends ConsumerWidget {
               children: [
                 Icon(Icons.science_outlined, color: t.primary),
                 const SizedBox(width: 8),
-                const Text(
-                  'Phòng Thử Nghiệm (Test Lab v0.1)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                const Expanded(
+                  child: Text(
+                    'Phòng Thử Nghiệm (Test Lab)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),
@@ -165,6 +169,22 @@ class TestLabSection extends ConsumerWidget {
                   },
                   icon: const Icon(Icons.record_voice_over_outlined, size: 18),
                   label: const Text('Nghe Morning Briefing'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final voice = ref.read(activeVoiceProfileProvider);
+                    ref.read(audioAgentProvider).previewVoice(voice);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Đang thử giọng ${voice.shortName} & đồng bộ nhép miệng!',
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.animation_rounded, size: 18),
+                  label: const Text('Thử nhép miệng khi nói'),
                 ),
               ],
             ),

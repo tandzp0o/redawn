@@ -8,6 +8,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/test_lab/test_lab_section.dart';
@@ -93,8 +94,9 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 92),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
           children: [
             Text(
               'Giao diện & Cài đặt',
@@ -108,11 +110,15 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                const Text(
-                  'Mẫu Theme Cozy',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                const Expanded(
+                  child: Text(
+                    'Mẫu Theme Cozy & Kính',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: () async {
                     await Navigator.of(context).push(
@@ -124,7 +130,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                     await orchestrator.syncIdleOverlay();
                   },
                   icon: const Icon(Icons.palette_outlined, size: 18),
-                  label: const Text('Tạo Theme riêng'),
+                  label: const Text('Tạo Theme'),
                 ),
               ],
             ),
@@ -148,27 +154,21 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                   final pri = parseHexColor(cfg.primary);
                   final txt = parseHexColor(cfg.textPrimary);
 
-                  return InkWell(
+                  return GlassBubbleSurface(
+                    borderRadius: 22,
+                    tintColor: bg,
+                    highlighted: selected,
+                    highlightColor: pri,
+                    opacity: cfg.isDark ? 0.85 : 0.82,
+                    padding: const EdgeInsets.all(12),
                     onTap: () async {
                       await db.updateProfile(
                         UserProfilesCompanion(activeThemeId: Value(row.id)),
                       );
                       await orchestrator.syncIdleOverlay();
                     },
-                    borderRadius: BorderRadius.circular(t.cardRadius),
-                    child: Container(
-                      width: 122,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: bg,
-                        borderRadius: BorderRadius.circular(t.cardRadius),
-                        border: Border.all(
-                          color: selected
-                              ? pri
-                              : t.textSecondary.withValues(alpha: 0.25),
-                          width: selected ? 2.5 : 1,
-                        ),
-                      ),
+                    child: SizedBox(
+                      width: 106,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -186,7 +186,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 12.8,
                               fontWeight: FontWeight.w700,
                               color: txt,
                             ),
@@ -232,10 +232,12 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                       },
                     ),
                     const SizedBox(height: 6),
-                    Row(
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text('Cạnh bám:'),
-                        const SizedBox(width: 12),
                         SegmentedButton<String>(
                           segments: const [
                             ButtonSegment(value: 'left', label: Text('Trái')),

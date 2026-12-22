@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
@@ -83,8 +84,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final t = context.redawn;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 12, 6),
@@ -169,6 +171,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -227,31 +230,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  _choiceChip('Nam', 'male', _userGender, (v) {
-                    setState(() => _userGender = v);
-                  }),
-                  _choiceChip('Nữ', 'female', _userGender, (v) {
-                    setState(() => _userGender = v);
-                  }),
-                  _choiceChip('Khác', 'other', _userGender, (v) {
-                    setState(() => _userGender = v);
-                  }),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
+            _choiceChip('Nam', 'male', _userGender, (v) {
+              setState(() => _userGender = v);
+            }),
+            _choiceChip('Nữ', 'female', _userGender, (v) {
+              setState(() => _userGender = v);
+            }),
+            _choiceChip('Khác', 'other', _userGender, (v) {
+              setState(() => _userGender = v);
+            }),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: t.surfaceVariant.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(99),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -360,6 +357,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: [
                     PetCharacterView(
                       imagePath: pet.sprites['idle']!,
+                      talkImagePath: pet.sprites['talk'],
+                      blinkImagePath: pet.sprites['blink'],
                       size: 68,
                     ),
                     const SizedBox(width: 12),

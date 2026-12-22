@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/alarm/morning_briefing_screen.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
@@ -119,68 +121,95 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
     final profile = ref.watch(userProfileProvider).asData?.value;
     final pets = ref.watch(petsProvider).asData?.value ?? const [];
     final activePet = pets.where((p) => p.id == profile?.activePetId).firstOrNull;
+    final activeCustom = ref.watch(activePetCustomizationProvider);
+    final sprites = CompanionOrchestrator.resolvePetSpritesSync(activePet);
+    final isCustom = activePet?.isCustom ?? false;
     final timeStr =
         '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}';
 
     return Scaffold(
-      backgroundColor: t.background,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const Spacer(),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: t.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                timeStr,
-                style: TextStyle(
-                  fontFamily: t.displayFontFamily,
-                  fontSize: 64,
-                  fontWeight: FontWeight.w700,
-                  color: t.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              PetCharacterView(
-                imagePath: CompanionOrchestrator.resolvePetImagePathSync(
-                  petRow: activePet,
-                  expression: 'idle',
-                ),
-                isCustomFile: activePet?.isCustom ?? false,
-                size: 168,
-                isSpeaking: true,
-              ),
-              const Spacer(),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _snooze,
-                      icon: const Icon(Icons.snooze_rounded),
-                      label: Text('Hoãn ${widget.snoozeMinutes}p'),
-                    ),
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Spacer(),
+                GlassBubbleSurface(
+                  enableBlur: true,
+                  borderRadius: 32,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 22,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    flex: 2,
-                    child: FilledButton.icon(
-                      onPressed: _dismiss,
-                      icon: const Icon(Icons.wb_sunny_rounded),
-                      label: const Text('Tắt & Chào ngày mới'),
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        timeStr,
+                        style: TextStyle(
+                          fontFamily: t.displayFontFamily,
+                          fontSize: 64,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      PetCharacterView(
+                        imagePath: CompanionOrchestrator.resolvePetImagePathSync(
+                          petRow: activePet,
+                          expression: 'idle',
+                        ),
+                        talkImagePath: isCustom ? null : sprites['talk'],
+                        blinkImagePath: isCustom ? null : sprites['blink'],
+                        isCustomFile: isCustom,
+                        size: 168,
+                        isSpeaking: true,
+                        animationStyle: activeCustom.animationStyle ??
+                            defaultAnimationStyleForPet(
+                              profile?.activePetId ?? 'gentle_female',
+                            ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _snooze,
+                        icon: const Icon(Icons.snooze_rounded),
+                        label: Text('Hoãn ${widget.snoozeMinutes}p'),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton.icon(
+                        onPressed: _dismiss,
+                        icon: const Icon(Icons.wb_sunny_rounded),
+                        label: const Text(
+                          'Tắt & Chào ngày mới',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),
