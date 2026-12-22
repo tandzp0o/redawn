@@ -24,6 +24,7 @@ void main() {
       activeThemeId: 'warm_cream',
       activePersonaId: 'gentle_female',
       activePetId: 'gentle_female',
+      petCustomizationsJson: '{}',
       overlayEnabled: false,
       overlaySize: 1.0,
       overlayOpacity: 0.92,
@@ -310,6 +311,13 @@ void main() {
         speechRate: 0.43,
         speechPitch: 0.78,
         voiceGender: 'male',
+        voiceId: 'vn_duc_tri',
+        voiceName: 'Đức Trí',
+        strictVoiceLock: true,
+        animationStyle: 'cool',
+        talkImagePath: 'assets/pets/cold_ceo/talk.png',
+        blinkImagePath: 'assets/pets/cold_ceo/blink.png',
+        isSpeaking: true,
         topTodos: [
           OverlayTodoItem(id: 1, title: 'Gửi báo cáo', effortTag: 'heavy'),
         ],
@@ -317,6 +325,13 @@ void main() {
       );
       final decoded = CompanionBubblePayload.fromJson(payload.toJson());
       expect(decoded.personaName, 'Tổng tài Minh Triết');
+      expect(decoded.voiceId, 'vn_duc_tri');
+      expect(decoded.voiceName, 'Đức Trí');
+      expect(decoded.strictVoiceLock, isTrue);
+      expect(decoded.animationStyle, 'cool');
+      expect(decoded.talkImagePath, 'assets/pets/cold_ceo/talk.png');
+      expect(decoded.blinkImagePath, 'assets/pets/cold_ceo/blink.png');
+      expect(decoded.isSpeaking, isTrue);
       expect(decoded.topTodos.length, 1);
       expect(decoded.topTodos.first.title, 'Gửi báo cáo');
       expect(decoded.fallbackLines, ['Nhìn anh làm gì?']);

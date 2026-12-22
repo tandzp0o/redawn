@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 
@@ -246,6 +247,84 @@ void main() {
         final f = File(entry.asset);
         expect(await f.exists(), isTrue, reason: 'Missing ${entry.asset}');
         expect(await f.length(), greaterThan(10000));
+      }
+    });
+
+    test('Strict Voice Sync enforces exact ONNX pack and Pet customization persistence', () {
+      final maleVoice = voiceProfileById('vn_duc_tri');
+      final femaleVoice = voiceProfileById('vn_ngoc_huyen');
+
+      // When strictLock == true, NEVER fall back to a different pack/gender
+      expect(
+        OfflineAiVoiceService.selectPackForVoice(
+          maleVoice,
+          const {'vais1000_int8', 'altotram'},
+          strictLock: true,
+        ),
+        isNull,
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForVoice(
+          maleVoice,
+          const {'tramvang', 'vais1000_int8'},
+          strictLock: true,
+        ),
+        'tramvang',
+      );
+      // Even when relaxed, still never mixes male voice with female pack
+      expect(
+        OfflineAiVoiceService.selectPackForVoice(
+          maleVoice,
+          const {'vais1000_int8'},
+          strictLock: false,
+        ),
+        isNull,
+      );
+      expect(
+        OfflineAiVoiceService.selectPackForVoice(
+          femaleVoice,
+          const {'vais1000_int8'},
+          strictLock: false,
+        ),
+        'vais1000_int8',
+      );
+
+      final map = {
+        'gentle_female': const PetCustomization(
+          petId: 'gentle_female',
+          voiceId: 'vn_truc_ly',
+          personaId: 'gentle_female',
+          animationStyle: 'bouncy',
+          customDisplayName: 'Linh Bé',
+          strictVoiceLock: true,
+        ),
+      };
+      final roundTrip = PetCustomization.decodeMap(
+        PetCustomization.encodeMap(map),
+      );
+      expect(
+        resolveEffectiveVoice(
+          petId: 'gentle_female',
+          personaId: 'gentle_female',
+          customizations: roundTrip,
+        ).id,
+        'vn_truc_ly',
+      );
+      expect(roundTrip['gentle_female']?.customDisplayName, 'Linh Bé');
+      expect(roundTrip['gentle_female']?.strictVoiceLock, isTrue);
+    });
+
+    test('all 5 built-in pets have idle, talk, and blink animation sprites on disk', () async {
+      for (final pet in builtinPets) {
+        for (final key in const ['idle', 'talk', 'blink']) {
+          final path = pet.sprites[key];
+          expect(path, isNotNull, reason: 'Missing $key sprite for ${pet.id}');
+          expect(
+            await File(path!).exists(),
+            isTrue,
+            reason: 'Missing asset file $path for ${pet.id}',
+          );
+        }
       }
     });
   });

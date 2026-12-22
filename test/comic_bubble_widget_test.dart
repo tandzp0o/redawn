@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
+import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 
 void main() {
   testWidgets('ComicSpeechBubble renders left and right tails without overflow',
@@ -34,6 +35,18 @@ void main() {
                 textColor: Colors.black87,
                 accentColor: Colors.deepOrange,
                 tailSide: BubbleTailSide.left,
+                glassMode: true,
+                isSpeaking: true,
+                voiceBadgeLabel: 'Ngọc Huyền',
+              ),
+              const SizedBox(height: 12),
+              const PetCharacterView(
+                imagePath: 'assets/pets/gentle_female/idle.png',
+                talkImagePath: 'assets/pets/gentle_female/talk.png',
+                blinkImagePath: 'assets/pets/gentle_female/blink.png',
+                size: 96,
+                isSpeaking: true,
+                animationStyle: 'gentle',
               ),
             ],
           ),
