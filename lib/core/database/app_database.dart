@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'redawn_local'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,8 +43,30 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(userProfiles, userProfiles.useCustomPronouns);
             await syncBuiltinPersonasAndPets();
           }
+          if (from < 3) {
+            await m.addColumn(
+              userProfiles,
+              userProfiles.petCustomizationsJson,
+            );
+            await syncBuiltinThemesAndCatalog();
+          }
         },
       );
+
+  Future<void> syncBuiltinThemesAndCatalog() async {
+    for (final t in builtinThemes) {
+      await into(installedThemes).insert(
+        InstalledThemesCompanion.insert(
+          id: t.id,
+          name: t.name,
+          isBuiltin: const Value(true),
+          configJson: t.toJsonString(),
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+    }
+    await syncBuiltinPersonasAndPets();
+  }
 
   Future<void> syncBuiltinPersonasAndPets() async {
     for (final p in builtinPersonas) {
@@ -284,7 +306,7 @@ class AppDatabase extends _$AppDatabase {
     final personas = await select(installedPersonas).get();
 
     final map = {
-      'schemaVersion': 2,
+      'schemaVersion': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'nickname': profile.nickname,
@@ -299,6 +321,7 @@ class AppDatabase extends _$AppDatabase {
         'activeThemeId': profile.activeThemeId,
         'activePersonaId': profile.activePersonaId,
         'activePetId': profile.activePetId,
+        'petCustomizationsJson': profile.petCustomizationsJson,
         'overlaySize': profile.overlaySize,
         'overlayOpacity': profile.overlayOpacity,
         'overlayEdgeSide': profile.overlayEdgeSide,
@@ -404,6 +427,9 @@ class AppDatabase extends _$AppDatabase {
                 Value((p['activePersonaId'] as String?) ?? 'gentle_female'),
             activePetId:
                 Value((p['activePetId'] as String?) ?? 'gentle_female'),
+            petCustomizationsJson: Value(
+              (p['petCustomizationsJson'] as String?) ?? '{}',
+            ),
             overlaySize:
                 Value((p['overlaySize'] as num?)?.toDouble() ?? 1.0),
             overlayOpacity:

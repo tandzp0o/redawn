@@ -71,6 +71,14 @@ class CompanionBubblePayload {
     this.speechRate = 0.46,
     this.speechPitch = 1.0,
     this.voiceGender = 'female',
+    this.voiceId = 'vn_ngoc_huyen',
+    this.voiceName = 'Ngọc Huyền',
+    this.strictVoiceLock = true,
+    this.animationStyle = 'gentle',
+    this.talkImagePath,
+    this.blinkImagePath,
+    this.petMediaType = 'sprite',
+    this.isSpeaking = false,
     this.topTodos = const [],
     this.fallbackLines = const [],
     this.focusDoneLine = 'Hết giờ tập trung rồi, nghỉ tay một chút nhé.',
@@ -105,6 +113,14 @@ class CompanionBubblePayload {
   final double speechRate;
   final double speechPitch;
   final String voiceGender;
+  final String voiceId;
+  final String voiceName;
+  final bool strictVoiceLock;
+  final String animationStyle;
+  final String? talkImagePath;
+  final String? blinkImagePath;
+  final String petMediaType; // 'sprite' | 'gif' | 'static'
+  final bool isSpeaking;
   final List<OverlayTodoItem> topTodos;
   final List<String> fallbackLines;
   final String focusDoneLine;
@@ -140,6 +156,14 @@ class CompanionBubblePayload {
         'speechRate': speechRate,
         'speechPitch': speechPitch,
         'voiceGender': voiceGender,
+        'voiceId': voiceId,
+        'voiceName': voiceName,
+        'strictVoiceLock': strictVoiceLock,
+        'animationStyle': animationStyle,
+        'talkImagePath': talkImagePath,
+        'blinkImagePath': blinkImagePath,
+        'petMediaType': petMediaType,
+        'isSpeaking': isSpeaking,
         'topTodos': topTodos.map((t) => t.toJson()).toList(),
         'fallbackLines': fallbackLines,
         'focusDoneLine': focusDoneLine,
@@ -180,6 +204,14 @@ class CompanionBubblePayload {
       speechRate: (json['speechRate'] as num?)?.toDouble() ?? 0.46,
       speechPitch: (json['speechPitch'] as num?)?.toDouble() ?? 1.0,
       voiceGender: (json['voiceGender'] as String?) ?? 'female',
+      voiceId: (json['voiceId'] as String?) ?? 'vn_ngoc_huyen',
+      voiceName: (json['voiceName'] as String?) ?? 'Ngọc Huyền',
+      strictVoiceLock: (json['strictVoiceLock'] as bool?) ?? true,
+      animationStyle: (json['animationStyle'] as String?) ?? 'gentle',
+      talkImagePath: json['talkImagePath'] as String?,
+      blinkImagePath: json['blinkImagePath'] as String?,
+      petMediaType: (json['petMediaType'] as String?) ?? 'sprite',
+      isSpeaking: (json['isSpeaking'] as bool?) ?? false,
       topTodos: rawTodos
           .whereType<Map>()
           .map((m) => OverlayTodoItem.fromJson(Map<String, dynamic>.from(m)))
@@ -205,18 +237,20 @@ class CompanionUserAction {
     this.todoId,
     this.moodCode,
     this.soundEnabled,
+    this.replayText,
   });
 
   /// Supported actions:
-  /// 'tap_pet' | 'speak_brief' | 'complete_todo' | 'mood_checkin' |
+  /// 'tap_pet' | 'speak_brief' | 'replay_audio' | 'complete_todo' | 'mood_checkin' |
   /// 'toggle_sound' | 'open_app' | 'hide_overlay' | 'loved' | 'dismissed' |
-  /// 'micro_action' | 'closed'
+  /// 'micro_action' | 'closed' | 'stop_audio'
   final String action;
   final int interactionId;
   final String? microActionType;
   final int? todoId;
   final String? moodCode;
   final bool? soundEnabled;
+  final String? replayText;
 
   Map<String, dynamic> toJson() => {
         'type': 'user_action',
@@ -226,6 +260,7 @@ class CompanionUserAction {
         'todoId': todoId,
         'moodCode': moodCode,
         'soundEnabled': soundEnabled,
+        if (replayText != null) 'replayText': replayText,
       };
 
   factory CompanionUserAction.fromJson(Map<String, dynamic> json) {
@@ -236,6 +271,7 @@ class CompanionUserAction {
       todoId: (json['todoId'] as num?)?.toInt(),
       moodCode: json['moodCode'] as String?,
       soundEnabled: json['soundEnabled'] as bool?,
+      replayText: json['replayText'] as String?,
     );
   }
 }
@@ -383,6 +419,20 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
       await _launcherChannel.invokeMethod('bringToFront');
+    } catch (_) {}
+  }
+
+  /// Broadcasts real-time audio speaking state to the floating Overlay Pet so
+  /// lip-sync opens/closes strictly with the actual sound and stops instantly.
+  Future<void> broadcastSpeakingState(bool isSpeaking) async {
+    if (!await isOverlayActive()) return;
+    try {
+      await FlutterOverlayWindow.shareData(
+        jsonEncode({
+          'type': 'speaking_state',
+          'isSpeaking': isSpeaking,
+        }),
+      );
     } catch (_) {}
   }
 

@@ -9,6 +9,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/notification_service.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
@@ -95,6 +96,37 @@ final activeThemeConfigProvider = Provider<RedawnThemeConfig>((ref) {
   return findBuiltinTheme(activeId);
 });
 
+final petCustomizationsProvider = Provider<Map<String, PetCustomization>>((ref) {
+  final profile = ref.watch(userProfileProvider).asData?.value;
+  return PetCustomization.decodeMap(profile?.petCustomizationsJson ?? '{}');
+});
+
+final activePetCustomizationProvider = Provider<PetCustomization>((ref) {
+  final profile = ref.watch(userProfileProvider).asData?.value;
+  final petId = profile?.activePetId ?? 'gentle_female';
+  final map = ref.watch(petCustomizationsProvider);
+  return map[petId] ??
+      PetCustomization(
+        petId: petId,
+        voiceId: defaultVoiceIdForPersona(
+          profile?.activePersonaId ?? 'gentle_female',
+        ),
+        personaId: profile?.activePersonaId ?? 'gentle_female',
+        animationStyle: defaultAnimationStyleForPet(petId),
+        strictVoiceLock: true,
+      );
+});
+
+final activeVoiceProfileProvider = Provider<VoiceProfile>((ref) {
+  final profile = ref.watch(userProfileProvider).asData?.value;
+  final map = ref.watch(petCustomizationsProvider);
+  return resolveEffectiveVoice(
+    petId: profile?.activePetId ?? 'gentle_female',
+    personaId: profile?.activePersonaId ?? 'gentle_female',
+    customizations: map,
+  );
+});
+
 final inAppBubbleProvider = StreamProvider<CompanionBubblePayload?>((ref) {
   return ref.watch(companionDisplayProvider).inAppBubbleStream;
 });
@@ -103,10 +135,17 @@ class CompanionOrchestrator {
   CompanionOrchestrator(this._ref) {
     _actionSub =
         _ref.read(companionDisplayProvider).userActions.listen(_handleAction);
+    final audio = _ref.read(audioAgentProvider);
+    _speakingSub = audio.speakingStream.listen((isSpeaking) {
+      unawaited(
+        _ref.read(companionDisplayProvider).broadcastSpeakingState(isSpeaking),
+      );
+    });
   }
 
   final Ref _ref;
   StreamSubscription<CompanionUserAction>? _actionSub;
+  StreamSubscription<bool>? _speakingSub;
   CompanionBubblePayload? _latestPayload;
 
   CompanionBubblePayload? get latestPayload => _latestPayload;
@@ -193,6 +232,23 @@ class CompanionOrchestrator {
           sendToOverlay: true,
         );
         break;
+      case 'replay_audio':
+        final profile = await db.getProfile();
+        final text = action.replayText?.trim() ?? _latestPayload?.text.trim() ?? '';
+        if (text.isNotEmpty) {
+          final resolved = _resolveVoiceBinding(profile);
+          await _ref.read(audioAgentProvider).speakWithVoice(
+                text: text,
+                voice: resolved.voice,
+                personaId: profile.activePersonaId,
+                triggerReason: _latestPayload?.triggerReason ?? 'tap_random',
+                strictVoiceLock: resolved.strictLock,
+              );
+        }
+        break;
+      case 'stop_audio':
+        await _ref.read(audioAgentProvider).stopVoicePreview();
+        break;
       case 'toggle_sound':
         final enableSound = action.soundEnabled ?? true;
         await db.updateProfile(
@@ -271,6 +327,69 @@ class CompanionOrchestrator {
     return candidates.length;
   }
 
+  ({VoiceProfile voice, PetCustomization custom, bool strictLock})
+      _resolveVoiceBinding(UserProfile profile, {String? petIdOverride}) {
+    final petId = petIdOverride ?? profile.activePetId;
+    final map = PetCustomization.decodeMap(profile.petCustomizationsJson);
+    final custom = map[petId] ??
+        PetCustomization(
+          petId: petId,
+          voiceId: defaultVoiceIdForPersona(profile.activePersonaId),
+          personaId: profile.activePersonaId,
+          animationStyle: defaultAnimationStyleForPet(petId),
+          strictVoiceLock: true,
+        );
+    final voice = resolveEffectiveVoice(
+      petId: petId,
+      personaId: custom.personaId ?? profile.activePersonaId,
+      customizations: map,
+    );
+    return (
+      voice: voice,
+      custom: custom,
+      strictLock: custom.strictVoiceLock,
+    );
+  }
+
+  Future<void> savePetCustomization(
+    PetCustomization next, {
+    bool setActive = false,
+  }) async {
+    final db = _ref.read(appDatabaseProvider);
+    final profile = await db.getProfile();
+    final map = Map<String, PetCustomization>.from(
+      PetCustomization.decodeMap(profile.petCustomizationsJson),
+    );
+    map[next.petId] = next;
+    await db.updateProfile(
+      UserProfilesCompanion(
+        petCustomizationsJson: Value(PetCustomization.encodeMap(map)),
+        activePetId: setActive ? Value(next.petId) : const Value.absent(),
+        activePersonaId: (setActive && next.personaId != null)
+            ? Value(next.personaId!)
+            : const Value.absent(),
+      ),
+    );
+    await syncIdleOverlay();
+  }
+
+  static Map<String, String> resolvePetSpritesSync(InstalledPet? petRow) {
+    if (petRow == null) {
+      return const {
+        'idle': 'assets/pets/gentle_female/idle.png',
+        'talk': 'assets/pets/gentle_female/talk.png',
+        'blink': 'assets/pets/gentle_female/blink.png',
+      };
+    }
+    try {
+      final map = jsonDecode(petRow.configJson) as Map<String, dynamic>;
+      final raw = (map['sprites'] as Map<String, dynamic>?) ?? const {};
+      return raw.map((k, v) => MapEntry(k, v.toString()));
+    } catch (_) {
+      return const {'idle': 'assets/pets/gentle_female/idle.png'};
+    }
+  }
+
   static String resolvePetImagePathSync({
     required InstalledPet? petRow,
     required String expression,
@@ -323,10 +442,22 @@ class CompanionOrchestrator {
         await (db.select(db.installedPersonas)
               ..where((t) => t.id.equals(profile.activePersonaId)))
             .getSingleOrNull();
+    final sprites = resolvePetSpritesSync(petRow);
     final petImagePath = resolvePetImagePathSync(
       petRow: petRow,
       expression: expression,
     );
+    final isCustom = petRow?.isCustom ?? false;
+    final lowerImg = petImagePath.toLowerCase();
+    final mediaType = isCustom
+        ? ((lowerImg.endsWith('.gif') || lowerImg.endsWith('.webp'))
+            ? 'gif'
+            : 'static')
+        : 'sprite';
+    final binding = _resolveVoiceBinding(profile);
+    final voice = binding.voice;
+    final animStyle =
+        binding.custom.animationStyle ?? defaultAnimationStyleForPet(profile.activePetId);
 
     final allTodos = allTodosOverride ?? await db.getAllTodos();
     final pendingTodos = allTodos.where((t) => !t.isCompleted).toList();
@@ -336,16 +467,6 @@ class CompanionOrchestrator {
       (p) => p.id == profile.activePersonaId,
       orElse: () => builtinPersonas.first,
     );
-
-    double rate = seedPersona.speechRate;
-    double pitch = seedPersona.speechPitch;
-    if (personaRow != null) {
-      try {
-        final cfg = jsonDecode(personaRow.configJson) as Map<String, dynamic>;
-        rate = (cfg['speechRate'] as num?)?.toDouble() ?? rate;
-        pitch = (cfg['speechPitch'] as num?)?.toDouble() ?? pitch;
-      } catch (_) {}
-    }
 
     final fallbackLines = await empathy.buildPersonalizedFallbackLines(
       profile: profile,
@@ -373,14 +494,16 @@ class CompanionOrchestrator {
             nickname: profile.nickname,
           );
 
-    final petTitle = petRow?.name ?? seedPersona.name;
+    final petTitle = binding.custom.customDisplayName?.trim().isNotEmpty == true
+        ? binding.custom.customDisplayName!.trim()
+        : (petRow?.name ?? seedPersona.name);
 
     return CompanionBubblePayload(
       interactionId: interactionId,
       personaId: profile.activePersonaId,
       petId: profile.activePetId,
       petImagePath: petImagePath,
-      isCustomPetFile: petRow?.isCustom ?? false,
+      isCustomPetFile: isCustom,
       text: text,
       triggerReason: triggerReason,
       explanation: explanation,
@@ -399,9 +522,17 @@ class CompanionOrchestrator {
       personaName: personaRow?.name ?? seedPersona.name,
       petName: petTitle,
       soundEnabled: profile.outputMode != 'text_only',
-      speechRate: rate,
-      speechPitch: pitch,
-      voiceGender: personaRow?.voiceGender ?? seedPersona.voiceGender,
+      speechRate: voice.speechRate,
+      speechPitch: voice.speechPitch,
+      voiceGender: voice.gender,
+      voiceId: voice.id,
+      voiceName: voice.shortName,
+      strictVoiceLock: binding.strictLock,
+      animationStyle: animStyle,
+      talkImagePath: isCustom ? null : sprites['talk'],
+      blinkImagePath: isCustom ? null : sprites['blink'],
+      petMediaType: mediaType,
+      isSpeaking: _ref.read(audioAgentProvider).isSpeaking,
       topTodos: pendingTodos
           .take(4)
           .map(
@@ -415,7 +546,7 @@ class CompanionOrchestrator {
           .toList(),
       fallbackLines: fallbackLines,
       focusDoneLine: focusDoneLine,
-      overlayNotificationTitle: '$petTitle đang đồng hành',
+      overlayNotificationTitle: '$petTitle · ${voice.shortName}',
       overlayNotificationContent:
           'Chạm Pet để mở menu (${addressing.greetingCall} · còn ${pendingTodos.length} việc)',
     );
@@ -492,11 +623,15 @@ class CompanionOrchestrator {
 
     if (effectiveMode == EffectiveOutputMode.soundOnly ||
         effectiveMode == EffectiveOutputMode.both) {
+      final binding = _resolveVoiceBinding(profile);
       unawaited(audio.playCozySfx('assets/audio/sfx/bubble_pop.wav'));
       unawaited(
-        audio.speakPersonaLine(
+        audio.speakWithVoice(
           text: finalDecision.text,
+          voice: binding.voice,
           personaId: profile.activePersonaId,
+          triggerReason: finalDecision.triggerReason,
+          strictVoiceLock: binding.strictLock,
         ),
       );
     }
@@ -736,6 +871,7 @@ class CompanionOrchestrator {
 
   void dispose() {
     _actionSub?.cancel();
+    _speakingSub?.cancel();
   }
 }
 

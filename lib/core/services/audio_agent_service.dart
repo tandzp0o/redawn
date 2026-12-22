@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
 
 enum EffectiveOutputMode { textOnly, soundOnly, both }
@@ -35,14 +36,27 @@ class AudioAgentService {
   })  : offlineAiVoice = offlineAiVoice ?? OfflineAiVoiceService(),
         clipRegistry = clipRegistry ?? VoiceClipRegistry() {
     _tts.setCompletionHandler(() {
+      _ttsSpeaking = false;
+      _syncSpeakingFlag();
       _completeActiveSpeech();
     });
     _tts.setCancelHandler(() {
+      _ttsSpeaking = false;
+      _syncSpeakingFlag();
       _completeActiveSpeech();
     });
     _tts.setErrorHandler((msg) {
       _lastTtsError = msg?.toString() ?? 'Unknown TTS error';
+      _ttsSpeaking = false;
+      _syncSpeakingFlag();
       _completeActiveSpeech();
+    });
+    _voicePlayerSub = _voicePlayer.playerStateStream.listen((state) {
+      final active = state.playing &&
+          state.processingState != ProcessingState.completed &&
+          state.processingState != ProcessingState.idle;
+      _playerSpeaking = active;
+      _syncSpeakingFlag();
     });
     unawaited(this.clipRegistry.ensureLoaded());
     unawaited(ensureTtsReady());
@@ -72,6 +86,14 @@ class AudioAgentService {
 
   Future<bool>? _initFuture;
   Completer<void>? _speechCompleter;
+  StreamSubscription<PlayerState>? _voicePlayerSub;
+  final ValueNotifier<bool> isSpeakingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<String?> activePreviewVoiceIdNotifier =
+      ValueNotifier<String?>(null);
+  final StreamController<bool> _speakingController =
+      StreamController<bool>.broadcast();
+  bool _playerSpeaking = false;
+  bool _ttsSpeaking = false;
   bool _ttsReady = false;
   bool _isBriefingPlaying = false;
   String _activeEngine = '';
@@ -80,6 +102,21 @@ class AudioAgentService {
   List<Map<String, String>> _viVoices = const [];
 
   bool get isBriefingPlaying => _isBriefingPlaying;
+  bool get isSpeaking => isSpeakingNotifier.value;
+  Stream<bool> get speakingStream => _speakingController.stream;
+
+  void _syncSpeakingFlag() {
+    final next = _playerSpeaking || _ttsSpeaking;
+    if (isSpeakingNotifier.value != next) {
+      isSpeakingNotifier.value = next;
+      if (!_speakingController.isClosed) {
+        _speakingController.add(next);
+      }
+    }
+    if (!next && activePreviewVoiceIdNotifier.value != null) {
+      activePreviewVoiceIdNotifier.value = null;
+    }
+  }
 
   void _completeActiveSpeech() {
     final c = _speechCompleter;
@@ -330,9 +367,309 @@ class AudioAgentService {
 
   /// Stops any currently playing voice preview without disturbing BGM.
   Future<void> stopVoicePreview() async {
+    _playerSpeaking = false;
+    _ttsSpeaking = false;
+    activePreviewVoiceIdNotifier.value = null;
+    _syncSpeakingFlag();
     try {
       await _voicePlayer.stop();
     } catch (_) {}
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+  }
+
+  /// Plays a 1-tap preview for any [VoiceProfile] in the unified catalog.
+  Future<bool> previewVoice(VoiceProfile voice) async {
+    await stopVoicePreview();
+    await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
+    activePreviewVoiceIdNotifier.value = voice.id;
+
+    final assetPath = clipRegistry.sampleAssetForVoice(voice);
+    if (assetPath != null) {
+      if (voice.sfxCueOnMeow) {
+        unawaited(playCozySfx('assets/audio/sfx/cat_meow.wav'));
+        await Future<void>.delayed(const Duration(milliseconds: 220));
+      }
+      final ok = await playAssetFile(assetPath);
+      if (!ok) activePreviewVoiceIdNotifier.value = null;
+      return ok;
+    }
+
+    // Pure ONNX voice: synthesize a short natural greeting if installed.
+    final installed = await offlineAiVoice.installedPackIds();
+    final exactPack = OfflineAiVoiceService.selectPackForVoice(
+      voice,
+      installed,
+      strictLock: true,
+    );
+    if (exactPack != null) {
+      final sampleText = voice.gender == 'male'
+          ? 'Chào bạn, mình luôn sẵn sàng đồng hành cùng bạn hôm nay.'
+          : 'Chào bạn nha, hôm nay cứ nhẹ nhàng từng bước thôi nhé.';
+      final wavPath = await offlineAiVoice.synthesizeToWavFile(
+        text: sampleText,
+        personaId: voice.studioPersonaId ?? 'gentle_female',
+        personaSpeechRate: voice.speechRate,
+        packIdOverride: exactPack,
+      );
+      if (wavPath != null) {
+        final ok = await playLocalWavFile(wavPath);
+        if (!ok) activePreviewVoiceIdNotifier.value = null;
+        return ok;
+      }
+    }
+
+    activePreviewVoiceIdNotifier.value = null;
+    unawaited(playCozySfx('assets/audio/sfx/bubble_pop.wav'));
+    return false;
+  }
+
+  Future<bool> _playVoiceAsset(
+    String assetPath, {
+    required bool waitForCompletion,
+  }) async {
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+    _ttsSpeaking = false;
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.setAsset(assetPath);
+      await _voicePlayer.setVolume(1.0);
+      _playerSpeaking = true;
+      _syncSpeakingFlag();
+      if (waitForCompletion) {
+        final playDone = _voicePlayer.playerStateStream.firstWhere(
+          (s) => s.processingState == ProcessingState.completed,
+        );
+        unawaited(_voicePlayer.play());
+        await playDone.timeout(
+          _maxSpeechWait,
+          onTimeout: () => _voicePlayer.playerState,
+        );
+        _playerSpeaking = false;
+        _syncSpeakingFlag();
+      } else {
+        unawaited(_voicePlayer.play());
+      }
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      _playerSpeaking = false;
+      _syncSpeakingFlag();
+      return false;
+    }
+  }
+
+  Future<bool> _playVoiceFile(
+    String wavPath, {
+    required bool waitForCompletion,
+  }) async {
+    try {
+      await _tts.stop().timeout(_ttsCallTimeout);
+    } catch (_) {}
+    _ttsSpeaking = false;
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.setFilePath(wavPath);
+      await _voicePlayer.setVolume(1.0);
+      _playerSpeaking = true;
+      _syncSpeakingFlag();
+      if (waitForCompletion) {
+        final playDone = _voicePlayer.playerStateStream.firstWhere(
+          (s) => s.processingState == ProcessingState.completed,
+        );
+        unawaited(_voicePlayer.play());
+        await playDone.timeout(
+          _maxSpeechWait,
+          onTimeout: () => _voicePlayer.playerState,
+        );
+        _playerSpeaking = false;
+        _syncSpeakingFlag();
+      } else {
+        unawaited(_voicePlayer.play());
+      }
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      _playerSpeaking = false;
+      _syncSpeakingFlag();
+      return false;
+    }
+  }
+
+  /// Strict Voice Sync speaker: guarantees the selected [voice] NEVER silently
+  /// swaps to a different character's voice or robotic device TTS when
+  /// [strictVoiceLock] is `true`.
+  Future<bool> speakWithVoice({
+    required String text,
+    required VoiceProfile voice,
+    required String personaId,
+    String triggerReason = 'tap_random',
+    String? preferredVariant,
+    bool strictVoiceLock = true,
+    double? customRate,
+    double? customPitch,
+    bool waitForCompletion = false,
+  }) async {
+    if (text.trim().isEmpty) return false;
+    _lastTtsError = null;
+    await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
+
+    final catCue = VoiceClipRegistry.catSfxCueForVoice(
+      voice: voice,
+      text: text,
+    );
+    if (catCue != null) {
+      unawaited(playCozySfx(catCue));
+    }
+
+    // Priority 1: Exact bundled Studio clip strictly belonging to `voice.studioPersonaId`.
+    if (voice.studioPersonaId != null) {
+      final studioAsset = clipRegistry.findClipAsset(
+        personaId: voice.studioPersonaId!,
+        text: text,
+      );
+      if (studioAsset != null) {
+        return _playVoiceAsset(
+          studioAsset,
+          waitForCompletion: waitForCompletion,
+        );
+      }
+    }
+
+    // Priority 2: Exact paired `sherpa_onnx` dynamic model (`voice.onnxPackId`).
+    final installed = await offlineAiVoice.installedPackIds();
+    final chosenPackId = OfflineAiVoiceService.selectPackForVoice(
+      voice,
+      installed,
+      strictLock: strictVoiceLock,
+    );
+    if (chosenPackId != null) {
+      final wavPath = await offlineAiVoice.synthesizeToWavFile(
+        text: text,
+        personaId: voice.studioPersonaId ?? personaId,
+        personaSpeechRate: customRate ?? voice.speechRate,
+        packIdOverride: chosenPackId,
+      );
+      if (wavPath != null) {
+        return _playVoiceFile(
+          wavPath,
+          waitForCompletion: waitForCompletion,
+        );
+      }
+    }
+
+    // Priority 3 (Strict Lock): Reuse a clip of the EXACT SAME Studio voice for
+    // this trigger reason (or its signature preview clip for VoxCPM2 auditions)
+    // instead of switching to a wrong character/device voice!
+    if (voice.studioPersonaId != null) {
+      final sameVoiceClip = clipRegistry.findTriggerClipForStudioPersona(
+        studioPersonaId: voice.studioPersonaId!,
+        triggerReason: triggerReason,
+        preferredVariant: preferredVariant,
+      );
+      if (sameVoiceClip != null) {
+        return _playVoiceAsset(
+          sameVoiceClip.asset,
+          waitForCompletion: waitForCompletion,
+        );
+      }
+    }
+
+    if (voice.isAuditionSampleOnly && voice.previewAssetPath != null) {
+      return _playVoiceAsset(
+        voice.previewAssetPath!,
+        waitForCompletion: waitForCompletion,
+      );
+    }
+
+    if (strictVoiceLock) {
+      // Honest subtle chime instead of violating user's voice lock with a wrong timbre.
+      unawaited(playCozySfx('assets/audio/sfx/bubble_pop.wav'));
+      return false;
+    }
+
+    // Priority 4 (only when user turned OFF Strict Voice Lock): gender-matched system TTS.
+    return _speakSystemTtsFallback(
+      text: text,
+      voiceGender: voice.gender,
+      rate: customRate ?? voice.speechRate,
+      pitch: customPitch ?? voice.speechPitch,
+      waitForCompletion: waitForCompletion,
+    );
+  }
+
+  Future<bool> _speakSystemTtsFallback({
+    required String text,
+    required String voiceGender,
+    required double rate,
+    required double pitch,
+    required bool waitForCompletion,
+  }) async {
+    final ready = await ensureTtsReady();
+    Completer<void>? completer;
+    try {
+      _completeActiveSpeech();
+      await _voicePlayer.stop();
+      _playerSpeaking = false;
+      await _tts.stop().timeout(_ttsCallTimeout);
+      await _tts.setLanguage(_activeLocale).timeout(_ttsCallTimeout);
+
+      final chosenVoice = pickInstalledLocalViVoice(
+        _viVoices,
+        voiceGender: voiceGender,
+      );
+      if (chosenVoice != null) {
+        try {
+          await _tts.setVoice(chosenVoice).timeout(_ttsCallTimeout);
+        } catch (_) {}
+      }
+
+      await _tts.setSpeechRate(rate).timeout(_ttsCallTimeout);
+      await _tts.setPitch(pitch).timeout(_ttsCallTimeout);
+      await _tts.setVolume(1.0).timeout(_ttsCallTimeout);
+
+      if (waitForCompletion) {
+        completer = Completer<void>();
+        _speechCompleter = completer;
+      }
+
+      final speakText = OfflineAiVoiceService.sanitizeTextForTts(text);
+      _ttsSpeaking = true;
+      _syncSpeakingFlag();
+      final res = await _tts
+          .speak(speakText.isEmpty ? text : speakText)
+          .timeout(_ttsCallTimeout);
+      if (res != 1) {
+        _ttsSpeaking = false;
+        _syncSpeakingFlag();
+      }
+      if (waitForCompletion && completer != null) {
+        if (res == 1) {
+          await completer.future.timeout(
+            _maxSpeechWait,
+            onTimeout: () {
+              _ttsSpeaking = false;
+              _syncSpeakingFlag();
+              _completeActiveSpeech();
+            },
+          );
+        } else {
+          _completeActiveSpeech();
+        }
+      }
+      return res == 1 || (ready && _lastTtsError == null);
+    } catch (e) {
+      _lastTtsError = e.toString();
+      _ttsSpeaking = false;
+      _syncSpeakingFlag();
+      _completeActiveSpeech();
+      return false;
+    }
   }
 
   /// Plays a synthesized local WAV file cleanly on the dedicated voice player.
@@ -605,12 +942,16 @@ class AudioAgentService {
     required String closing,
     required String personaId,
     required bool soundEnabled,
+    VoiceProfile? voiceProfile,
+    bool strictVoiceLock = true,
     String userPronoun = 'bạn',
     required void Function(String currentSubtitle) onSubtitle,
     required VoidCallback onCompleted,
   }) async {
     _isBriefingPlaying = true;
     await _configureAudioSession();
+    final effectiveVoice =
+        voiceProfile ?? voiceProfileById(defaultVoiceIdForPersona(personaId));
 
     try {
       if (soundEnabled) {
@@ -623,9 +964,12 @@ class AudioAgentService {
       if (!_isBriefingPlaying) return;
       onSubtitle(greeting);
       if (soundEnabled) {
-        await speakPersonaLine(
+        await speakWithVoice(
           text: greeting,
+          voice: effectiveVoice,
           personaId: personaId,
+          triggerReason: 'morning_greeting',
+          strictVoiceLock: strictVoiceLock,
           waitForCompletion: true,
         );
       } else {
@@ -639,9 +983,12 @@ class AudioAgentService {
       );
       onSubtitle(todoText);
       if (soundEnabled) {
-        await speakPersonaLine(
+        await speakWithVoice(
           text: todoText,
+          voice: effectiveVoice,
           personaId: personaId,
+          triggerReason: 'morning_briefing_todo',
+          strictVoiceLock: strictVoiceLock,
           waitForCompletion: true,
         );
       } else {
@@ -651,9 +998,12 @@ class AudioAgentService {
       if (!_isBriefingPlaying) return;
       onSubtitle(closing);
       if (soundEnabled) {
-        await speakPersonaLine(
+        await speakWithVoice(
           text: closing,
+          voice: effectiveVoice,
           personaId: personaId,
+          triggerReason: 'closing',
+          strictVoiceLock: strictVoiceLock,
           waitForCompletion: true,
         );
       } else {
@@ -691,6 +1041,10 @@ class AudioAgentService {
 
   Future<void> stopAll() async {
     _isBriefingPlaying = false;
+    _playerSpeaking = false;
+    _ttsSpeaking = false;
+    activePreviewVoiceIdNotifier.value = null;
+    _syncSpeakingFlag();
     _completeActiveSpeech();
     try {
       await _voicePlayer.stop();
@@ -704,7 +1058,11 @@ class AudioAgentService {
   }
 
   void dispose() {
+    _voicePlayerSub?.cancel();
     _completeActiveSpeech();
+    isSpeakingNotifier.dispose();
+    activePreviewVoiceIdNotifier.dispose();
+    _speakingController.close();
     _voicePlayer.dispose();
     _bgmPlayer.dispose();
     _sfxPlayer.dispose();

@@ -24,6 +24,8 @@ class UserProfiles extends Table {
       text().withDefault(const Constant('gentle_female'))();
   TextColumn get activePetId =>
       text().withDefault(const Constant('gentle_female'))();
+  TextColumn get petCustomizationsJson =>
+      text().withDefault(const Constant('{}'))();
   BoolColumn get overlayEnabled =>
       boolean().withDefault(const Constant(false))();
   RealColumn get overlaySize => real().withDefault(const Constant(1.0))();

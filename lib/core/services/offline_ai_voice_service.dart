@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
 enum OfflineVoiceState { notInstalled, downloading, extracting, ready, error }
@@ -412,6 +413,30 @@ class OfflineAiVoiceService {
       if (installedIds.contains(id)) return id;
     }
     return installedIds.first;
+  }
+
+  /// Strict Voice Sync pack selector for a specific [VoiceProfile].
+  ///
+  /// When [strictLock] is `true` (default), ONLY [voice.onnxPackId] is returned
+  /// if installed — returning `null` instead of ever falling back to a different
+  /// gender/timbre voice (`installedIds.first`).
+  static String? selectPackForVoice(
+    VoiceProfile voice,
+    Set<String> installedIds, {
+    bool strictLock = true,
+  }) {
+    if (installedIds.contains(voice.onnxPackId)) {
+      return voice.onnxPackId;
+    }
+    if (strictLock) return null;
+    final sameGenderIds = kOfflineVoicePacks
+        .where((pack) => installedIds.contains(pack.id))
+        .where((pack) {
+      final isMale = pack.id == 'diemdam' || pack.id == 'tramvang';
+      return voice.gender == 'male' ? isMale : !isMale;
+    }).map((e) => e.id);
+    if (sameGenderIds.isNotEmpty) return sameGenderIds.first;
+    return null;
   }
 
   /// Aggregate status (compatible with single-banner listeners).

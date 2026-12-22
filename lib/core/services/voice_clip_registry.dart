@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
 
 class VoiceClipEntry {
   const VoiceClipEntry({
@@ -293,5 +294,57 @@ class VoiceClipRegistry {
       }
     }
     return list.first;
+  }
+
+  /// Resolves a trigger-matched Studio clip strictly for [studioPersonaId]
+  /// so a locked voice can speak in the exact same timbre even when the exact
+  /// line text was dynamic or originally phrased for another persona.
+  VoiceClipEntry? findTriggerClipForStudioPersona({
+    required String studioPersonaId,
+    required String triggerReason,
+    String? preferredVariant,
+  }) {
+    final list = _byPersona[studioPersonaId];
+    if (list == null || list.isEmpty) return null;
+    final candidates = list.where((e) => e.trigger == triggerReason).toList();
+    if (candidates.isNotEmpty) {
+      if (preferredVariant != null) {
+        for (final e in candidates) {
+          if (e.variant == preferredVariant) return e;
+        }
+      }
+      for (final e in candidates) {
+        if (e.variant != 'co_chu') return e;
+      }
+      return candidates.first;
+    }
+    return sampleClipForPersona(studioPersonaId);
+  }
+
+  /// Resolves the preview audio asset path for any [VoiceProfile] in the catalog.
+  String? sampleAssetForVoice(VoiceProfile voice) {
+    if (voice.previewAssetPath != null && voice.previewAssetPath!.isNotEmpty) {
+      return voice.previewAssetPath;
+    }
+    if (voice.studioPersonaId != null) {
+      return sampleClipForPersona(voice.studioPersonaId!)?.asset;
+    }
+    return null;
+  }
+
+  /// Subtle cat SFX cue when the selected voice enables meow/purr cues.
+  static String? catSfxCueForVoice({
+    required VoiceProfile voice,
+    required String text,
+  }) {
+    if (!voice.sfxCueOnMeow) return null;
+    final lower = text.toLowerCase().trimLeft();
+    if (lower.startsWith('meo')) {
+      return 'assets/audio/sfx/cat_meow.wav';
+    }
+    if (lower.startsWith('grừ') || lower.contains('rừ rừ')) {
+      return 'assets/audio/sfx/cat_purr.wav';
+    }
+    return null;
   }
 }

@@ -182,6 +182,18 @@ class $UserProfilesTable extends UserProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant('gentle_female'),
   );
+  static const VerificationMeta _petCustomizationsJsonMeta =
+      const VerificationMeta('petCustomizationsJson');
+  @override
+  late final GeneratedColumn<String> petCustomizationsJson =
+      GeneratedColumn<String>(
+        'pet_customizations_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   static const VerificationMeta _overlayEnabledMeta = const VerificationMeta(
     'overlayEnabled',
   );
@@ -347,6 +359,7 @@ class $UserProfilesTable extends UserProfiles
     activeThemeId,
     activePersonaId,
     activePetId,
+    petCustomizationsJson,
     overlayEnabled,
     overlaySize,
     overlayOpacity,
@@ -473,6 +486,15 @@ class $UserProfilesTable extends UserProfiles
         activePetId.isAcceptableOrUnknown(
           data['active_pet_id']!,
           _activePetIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pet_customizations_json')) {
+      context.handle(
+        _petCustomizationsJsonMeta,
+        petCustomizationsJson.isAcceptableOrUnknown(
+          data['pet_customizations_json']!,
+          _petCustomizationsJsonMeta,
         ),
       );
     }
@@ -637,6 +659,10 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.string,
         data['${effectivePrefix}active_pet_id'],
       )!,
+      petCustomizationsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pet_customizations_json'],
+      )!,
       overlayEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}overlay_enabled'],
@@ -705,6 +731,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final String activeThemeId;
   final String activePersonaId;
   final String activePetId;
+  final String petCustomizationsJson;
   final bool overlayEnabled;
   final double overlaySize;
   final double overlayOpacity;
@@ -731,6 +758,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.activeThemeId,
     required this.activePersonaId,
     required this.activePetId,
+    required this.petCustomizationsJson,
     required this.overlayEnabled,
     required this.overlaySize,
     required this.overlayOpacity,
@@ -760,6 +788,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['active_theme_id'] = Variable<String>(activeThemeId);
     map['active_persona_id'] = Variable<String>(activePersonaId);
     map['active_pet_id'] = Variable<String>(activePetId);
+    map['pet_customizations_json'] = Variable<String>(petCustomizationsJson);
     map['overlay_enabled'] = Variable<bool>(overlayEnabled);
     map['overlay_size'] = Variable<double>(overlaySize);
     map['overlay_opacity'] = Variable<double>(overlayOpacity);
@@ -790,6 +819,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       activeThemeId: Value(activeThemeId),
       activePersonaId: Value(activePersonaId),
       activePetId: Value(activePetId),
+      petCustomizationsJson: Value(petCustomizationsJson),
       overlayEnabled: Value(overlayEnabled),
       overlaySize: Value(overlaySize),
       overlayOpacity: Value(overlayOpacity),
@@ -826,6 +856,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       activeThemeId: serializer.fromJson<String>(json['activeThemeId']),
       activePersonaId: serializer.fromJson<String>(json['activePersonaId']),
       activePetId: serializer.fromJson<String>(json['activePetId']),
+      petCustomizationsJson: serializer.fromJson<String>(
+        json['petCustomizationsJson'],
+      ),
       overlayEnabled: serializer.fromJson<bool>(json['overlayEnabled']),
       overlaySize: serializer.fromJson<double>(json['overlaySize']),
       overlayOpacity: serializer.fromJson<double>(json['overlayOpacity']),
@@ -859,6 +892,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'activeThemeId': serializer.toJson<String>(activeThemeId),
       'activePersonaId': serializer.toJson<String>(activePersonaId),
       'activePetId': serializer.toJson<String>(activePetId),
+      'petCustomizationsJson': serializer.toJson<String>(petCustomizationsJson),
       'overlayEnabled': serializer.toJson<bool>(overlayEnabled),
       'overlaySize': serializer.toJson<double>(overlaySize),
       'overlayOpacity': serializer.toJson<double>(overlayOpacity),
@@ -888,6 +922,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     String? activeThemeId,
     String? activePersonaId,
     String? activePetId,
+    String? petCustomizationsJson,
     bool? overlayEnabled,
     double? overlaySize,
     double? overlayOpacity,
@@ -914,6 +949,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     activeThemeId: activeThemeId ?? this.activeThemeId,
     activePersonaId: activePersonaId ?? this.activePersonaId,
     activePetId: activePetId ?? this.activePetId,
+    petCustomizationsJson: petCustomizationsJson ?? this.petCustomizationsJson,
     overlayEnabled: overlayEnabled ?? this.overlayEnabled,
     overlaySize: overlaySize ?? this.overlaySize,
     overlayOpacity: overlayOpacity ?? this.overlayOpacity,
@@ -965,6 +1001,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       activePetId: data.activePetId.present
           ? data.activePetId.value
           : this.activePetId,
+      petCustomizationsJson: data.petCustomizationsJson.present
+          ? data.petCustomizationsJson.value
+          : this.petCustomizationsJson,
       overlayEnabled: data.overlayEnabled.present
           ? data.overlayEnabled.value
           : this.overlayEnabled,
@@ -1016,6 +1055,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('activeThemeId: $activeThemeId, ')
           ..write('activePersonaId: $activePersonaId, ')
           ..write('activePetId: $activePetId, ')
+          ..write('petCustomizationsJson: $petCustomizationsJson, ')
           ..write('overlayEnabled: $overlayEnabled, ')
           ..write('overlaySize: $overlaySize, ')
           ..write('overlayOpacity: $overlayOpacity, ')
@@ -1047,6 +1087,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     activeThemeId,
     activePersonaId,
     activePetId,
+    petCustomizationsJson,
     overlayEnabled,
     overlaySize,
     overlayOpacity,
@@ -1077,6 +1118,7 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.activeThemeId == this.activeThemeId &&
           other.activePersonaId == this.activePersonaId &&
           other.activePetId == this.activePetId &&
+          other.petCustomizationsJson == this.petCustomizationsJson &&
           other.overlayEnabled == this.overlayEnabled &&
           other.overlaySize == this.overlaySize &&
           other.overlayOpacity == this.overlayOpacity &&
@@ -1105,6 +1147,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<String> activeThemeId;
   final Value<String> activePersonaId;
   final Value<String> activePetId;
+  final Value<String> petCustomizationsJson;
   final Value<bool> overlayEnabled;
   final Value<double> overlaySize;
   final Value<double> overlayOpacity;
@@ -1131,6 +1174,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.activeThemeId = const Value.absent(),
     this.activePersonaId = const Value.absent(),
     this.activePetId = const Value.absent(),
+    this.petCustomizationsJson = const Value.absent(),
     this.overlayEnabled = const Value.absent(),
     this.overlaySize = const Value.absent(),
     this.overlayOpacity = const Value.absent(),
@@ -1158,6 +1202,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.activeThemeId = const Value.absent(),
     this.activePersonaId = const Value.absent(),
     this.activePetId = const Value.absent(),
+    this.petCustomizationsJson = const Value.absent(),
     this.overlayEnabled = const Value.absent(),
     this.overlaySize = const Value.absent(),
     this.overlayOpacity = const Value.absent(),
@@ -1185,6 +1230,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<String>? activeThemeId,
     Expression<String>? activePersonaId,
     Expression<String>? activePetId,
+    Expression<String>? petCustomizationsJson,
     Expression<bool>? overlayEnabled,
     Expression<double>? overlaySize,
     Expression<double>? overlayOpacity,
@@ -1213,6 +1259,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (activeThemeId != null) 'active_theme_id': activeThemeId,
       if (activePersonaId != null) 'active_persona_id': activePersonaId,
       if (activePetId != null) 'active_pet_id': activePetId,
+      if (petCustomizationsJson != null)
+        'pet_customizations_json': petCustomizationsJson,
       if (overlayEnabled != null) 'overlay_enabled': overlayEnabled,
       if (overlaySize != null) 'overlay_size': overlaySize,
       if (overlayOpacity != null) 'overlay_opacity': overlayOpacity,
@@ -1244,6 +1292,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<String>? activeThemeId,
     Value<String>? activePersonaId,
     Value<String>? activePetId,
+    Value<String>? petCustomizationsJson,
     Value<bool>? overlayEnabled,
     Value<double>? overlaySize,
     Value<double>? overlayOpacity,
@@ -1271,6 +1320,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       activeThemeId: activeThemeId ?? this.activeThemeId,
       activePersonaId: activePersonaId ?? this.activePersonaId,
       activePetId: activePetId ?? this.activePetId,
+      petCustomizationsJson:
+          petCustomizationsJson ?? this.petCustomizationsJson,
       overlayEnabled: overlayEnabled ?? this.overlayEnabled,
       overlaySize: overlaySize ?? this.overlaySize,
       overlayOpacity: overlayOpacity ?? this.overlayOpacity,
@@ -1331,6 +1382,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (activePetId.present) {
       map['active_pet_id'] = Variable<String>(activePetId.value);
     }
+    if (petCustomizationsJson.present) {
+      map['pet_customizations_json'] = Variable<String>(
+        petCustomizationsJson.value,
+      );
+    }
     if (overlayEnabled.present) {
       map['overlay_enabled'] = Variable<bool>(overlayEnabled.value);
     }
@@ -1386,6 +1442,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('activeThemeId: $activeThemeId, ')
           ..write('activePersonaId: $activePersonaId, ')
           ..write('activePetId: $activePetId, ')
+          ..write('petCustomizationsJson: $petCustomizationsJson, ')
           ..write('overlayEnabled: $overlayEnabled, ')
           ..write('overlaySize: $overlaySize, ')
           ..write('overlayOpacity: $overlayOpacity, ')
@@ -7072,6 +7129,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<String> activeThemeId,
       Value<String> activePersonaId,
       Value<String> activePetId,
+      Value<String> petCustomizationsJson,
       Value<bool> overlayEnabled,
       Value<double> overlaySize,
       Value<double> overlayOpacity,
@@ -7100,6 +7158,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<String> activeThemeId,
       Value<String> activePersonaId,
       Value<String> activePetId,
+      Value<String> petCustomizationsJson,
       Value<bool> overlayEnabled,
       Value<double> overlaySize,
       Value<double> overlayOpacity,
@@ -7189,6 +7248,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<String> get activePetId => $composableBuilder(
     column: $table.activePetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get petCustomizationsJson => $composableBuilder(
+    column: $table.petCustomizationsJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7327,6 +7391,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get petCustomizationsJson => $composableBuilder(
+    column: $table.petCustomizationsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get overlayEnabled => $composableBuilder(
     column: $table.overlayEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -7456,6 +7525,11 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get petCustomizationsJson => $composableBuilder(
+    column: $table.petCustomizationsJson,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get overlayEnabled => $composableBuilder(
     column: $table.overlayEnabled,
     builder: (column) => column,
@@ -7555,6 +7629,7 @@ class $$UserProfilesTableTableManager
                 Value<String> activeThemeId = const Value.absent(),
                 Value<String> activePersonaId = const Value.absent(),
                 Value<String> activePetId = const Value.absent(),
+                Value<String> petCustomizationsJson = const Value.absent(),
                 Value<bool> overlayEnabled = const Value.absent(),
                 Value<double> overlaySize = const Value.absent(),
                 Value<double> overlayOpacity = const Value.absent(),
@@ -7581,6 +7656,7 @@ class $$UserProfilesTableTableManager
                 activeThemeId: activeThemeId,
                 activePersonaId: activePersonaId,
                 activePetId: activePetId,
+                petCustomizationsJson: petCustomizationsJson,
                 overlayEnabled: overlayEnabled,
                 overlaySize: overlaySize,
                 overlayOpacity: overlayOpacity,
@@ -7609,6 +7685,7 @@ class $$UserProfilesTableTableManager
                 Value<String> activeThemeId = const Value.absent(),
                 Value<String> activePersonaId = const Value.absent(),
                 Value<String> activePetId = const Value.absent(),
+                Value<String> petCustomizationsJson = const Value.absent(),
                 Value<bool> overlayEnabled = const Value.absent(),
                 Value<double> overlaySize = const Value.absent(),
                 Value<double> overlayOpacity = const Value.absent(),
@@ -7635,6 +7712,7 @@ class $$UserProfilesTableTableManager
                 activeThemeId: activeThemeId,
                 activePersonaId: activePersonaId,
                 activePetId: activePetId,
+                petCustomizationsJson: petCustomizationsJson,
                 overlayEnabled: overlayEnabled,
                 overlaySize: overlaySize,
                 overlayOpacity: overlayOpacity,
