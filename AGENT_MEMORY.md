@@ -29,82 +29,83 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `11`
-- `project_version`: `0.3.1-beta` (`0.3.1+8`)
+- `memory_revision`: `12`
+- `project_version`: `0.4.0-beta` (`0.4.0+9`)
 - `branch`: `main` (duy nhất)
 - `github_repo`: `https://github.com/tandzp0o/redawn`
-- `latest_release`: `v0.3.1-beta` (`https://github.com/tandzp0o/redawn/releases/tag/v0.3.1-beta`)
-- `last_updated`: `2026-12-20`
+- `latest_release`: `v0.4.0-beta` (`https://github.com/tandzp0o/redawn/releases/tag/v0.4.0-beta`)
+- `last_updated`: `2026-12-22`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
 - `last_verified`:
-  - `flutter analyze`: **0 issues** (`No issues found!`, 11.8s)
-  - `flutter test`: **18/18 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`, `offline_ai_voice_test.dart`)
-  - 108 bundled `.m4a` clips: `96` Studio `VieNeu-TTS-v3-Turbo` (5 nhân vật, 2.27 MB) + `12` mẫu `openbmb/VoxCPM2` (48 kHz → AAC-LC 24 kHz 36 kbps `-16 LUFS`, ~527 KB), ASR spot-checked rõ chữ & nhịp thở tự nhiên.
+  - `flutter analyze`: **0 issues** (`No issues found!`, 12.1s)
+  - `flutter test`: **20/20 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`, `offline_ai_voice_test.dart`)
+  - 10 pixel-locked zero-halo animation frames (`.png`) verified across all 5 built-in Pets (`talk` / `closed` / `blink`), plus 108 bundled `.m4a` clips (`96` VieNeu Studio + `12` VoxCPM2).
 
 ---
 
 ## 3. Locked Product Principles
 1. **Thuần Flutter (100% Dart):** Sẵn sàng Android & iOS qua `core/adapters/` (`AlarmEngineAdapter`, `CompanionDisplayAdapter`).
-2. **Phi thương mại & 0 Telemetry:** 100% Offline SQLite (`drift`), có Export/Import `.json` và Wipe All Data.
+2. **Phi thương mại & 0 Telemetry:** 100% Offline SQLite (`drift`), có Export/Import `.json` (schema v3) và Wipe All Data.
 3. **Empathy Engine 3 tầng cục bộ:** Lịch trình hằng ngày + Đường cơ sở cá nhân (EMA $\alpha=0.2$) + Trigger 2 chiều + phản hồi 1 chạm (`♡` / `×`).
-4. **Hệ thống Giọng nói Lai 2 Lớp (100% Free Open-Source, 0 ElevenLabs, 0 Google TTS, không clone người thật trái phép):**
-   - **Lớp 1 (Có sẵn Offline trong APK, 108 clip `.m4a`):**
-     - `96` clip Studio **`VieNeu-TTS-v3-Turbo` (Apache-2.0)** cho 5 nhân vật: *Linh* (`Ngọc Huyền` 211 Hz), *Na* (`Trúc Ly` 268 Hz), *Quản gia Sebastian* (`Thiện Minh` 109 Hz, cả `Cậu chủ` & `Cô chủ`), *Tổng tài Minh Triết* (`Đức Trí` 100 Hz), *Mèo Mochi* (`Mỹ Duyên` 245 Hz + `cat_meow.wav`/`cat_purr.wav`).
-     - `12` mẫu thử **`openbmb/VoxCPM2` (Apache-2.0, tiếng Việt gốc)** nghe trực tiếp trong `OfflineVoicePanel` (`Giao diện → Âm thanh`) để user chốt mẫu thắng cuộc.
-   - **Lớp 2 (Đọc động `sherpa_onnx` 2.0.4, tải riêng tùy chọn):** 4 gói đủ token `0..9`: `vais1000_int8` (~21 MB, 232 Hz, Na/Mochi), `altotram` (~61 MB, 188 Hz, Linh), `diemdam` (~61 MB, 121 Hz, Sebastian), `tramvang` (~61 MB, 103 Hz, Minh Triết) + chuẩn hóa phát âm & tách câu ngắt nhịp tiếng Việt. Fallback cuối: `flutter_tts`.
-5. **Hệ thống Cá tính & Xưng hô động:** Tách rời `Theme × Persona × Pet` (5 Persona × 5 Pet Nano Banana + tự chọn ảnh máy), xưng hô động theo giới tính & tuổi (`persona_addressing.dart`).
-6. **Logo cố định + Thông báo động theo Pet:** Logo app ReDawn giữ nguyên (`assets/branding/redawn_logo.png`), icon/avatar thông báo thay đổi theo Pet đang chọn.
-7. **UI Cozy 60/120fps & Comic Pet Overlay:** Font offline (`BeVietnamPro`, `Nunito`, `PatrickHand`), không `BackdropFilter` nặng; Overlay 3 chế độ (`idle`, `bubble`, `menu`) có To-do, Mood, Focus timer và fallback offline.
+4. **Hợp nhất Pet/Nhân vật × Giọng nói & Khóa Đồng bộ Tuyệt đối (`Strict Voice Sync`):**
+   - Catalog giọng mở rộng duy nhất tại `lib/core/services/voice_catalog.dart` (`kVoiceCatalog`):
+     - `5` giọng Studio+ONNX trọn bộ offline: `vn_ngoc_huyen`, `vn_truc_ly`, `vn_my_duyen` (+Meow SFX), `vn_thien_minh`, `vn_duc_tri`.
+     - `4` giọng ONNX thuần nhất (1 âm sắc cho cả câu tĩnh & To-do động): `onnx_altotram`, `onnx_vais1000`, `onnx_diemdam`, `onnx_tramvang`.
+     - `6` giọng nữ nhỏ nhắn `openbmb/VoxCPM2` (mẫu thử 48 kHz gán được trực tiếp cho Pet).
+   - Chạm bất kỳ thẻ Pet nào → mở **`PetCustomizerSheet`** để chọn Giọng (nhóm *Giọng Nữ / Giọng Nam / Dễ thương & Pet*), bật/tắt **Khóa đồng bộ giọng tuyệt đối (`strictVoiceLock`)**, kiểu chuyển động, kịch bản tính cách và tên riêng. Lưu trong `UserProfiles.petCustomizationsJson` (Drift schema v3).
+   - Khi `strictVoiceLock == true`: **KHÔNG BAO GIỜ** fallback sang `installedIds.first` hoặc giọng `FlutterTts` của máy; overlay luôn định tuyến phát lại qua Main Isolate (`replay_audio` / `stop_audio`, timeout fallback văn bản `2100ms`).
+5. **Hybrid Living Pet Engine (hoạt ảnh thật + nhép miệng theo âm thanh):**
+   - Mỗi Pet có frame `idle` / `talk` / `blink` trong suốt tách nền chuẩn pixel không viền xanh (`tools/build_pet_animation_frames.py`).
+   - `PetCharacterView` tự thở, nghiêng nhẹ theo `animationStyle` (`gentle`, `bouncy`, `poised`, `cool`, `cat_playful`), chớp mắt ngẫu nhiên, và **nhép miệng theo real-time `AudioAgentService.isSpeakingNotifier`** (đồng bộ qua `{type: 'speaking_state', isSpeaking}` tới Overlay Isolate, đóng miệng ngay khi hết tiếng).
+   - Hỗ trợ upload Pet **ảnh động `.gif` / `.webp` / `.png` / `.jpg`** qua `FilePicker.pickFiles(type: FileType.image)` giữ nguyên bytes gốc.
+6. **iPhone Liquid Glass Bubble UI:** `LiquidGlassBackdrop`, `GlassBubbleSurface` (`enableBlur: true` cho dock/hero/sheet/overlay menu, `false` cho list items để giữ 60/120fps), `GlassFloatingNavBar`, `ComicSpeechBubble` kiểu bong bóng kính (giữ viền mực truyện tranh khi `bubbleBorderWidth >= 2.25` như `manga_minimal`). **6 theme built-in** (thêm **`aurora_glass` — Bong Bóng Kính**).
+7. **Logo cố định + Thông báo động theo Pet:** Logo app ReDawn giữ nguyên (`assets/branding/redawn_logo.png`), icon thông báo thay đổi theo Pet đang chọn.
 
 ---
 
 ## 4. Verified Technical Pitfalls & Fixes (Đọc kỹ để không vấp lại)
 - **Flutter 3.50 Material:** Dùng `package:material_ui/material_ui.dart` (`material_ui: ^1.14.0`), KHÔNG import `package:flutter/material.dart`.
-- **`file_picker` v13.6.3:** Dùng `FilePicker.pickFiles(...)`, KHÔNG dùng `FilePicker.platform.pickFiles()`.
-- **`flutter_local_notifications` v23.2.0:** `initialize(settings: ...)` và `show(id: ..., ...)` dùng **named parameters**. Cần `isCoreLibraryDesugaringEnabled = true` (`desugar_jdk_libs:2.1.4`).
-- **R8 resource shrinking & màn hình đen:** Khai báo mọi icon động (`ic_notif_redawn`, `ic_notif_pet_*`) trong `android/app/src/main/res/raw/keep.xml` + `try/catch` fallback `@mipmap/ic_launcher` trong `lib/main.dart`.
-- **`Isolate.run` capture `this`:** Luôn gọi qua hàm top-level `_extractInBackground` / static `extractArchiveInBackground`.
-- **`sherpa_onnx` v2.0.4 & Model Tiếng Việt:**
-  - `dataDir` bị bỏ qua từ v2.0.0 — **BẮT BUỘC** dùng `lexicon-vi.txt` (>10 KB).
-  - **CẤM dùng `vits-piper-vi_VN-25hours_single-low-int8`:** nữ 16 kHz (`213.3 Hz`), thiếu token `'0'..'9'`.
-  - `altotram` / `diemdam` / `tramvang` là FP32 (60.6 MB), đủ token `0..9`, nhanh gấp 4× `int8`.
-  - `VieNeu-TTS-v3-Turbo` (`vieneu 3.8.7` trên Python 3.13) cần `tokenizers<0.23`. Không dùng tag `[cười]` thô.
-  - Clone chéo `Kokoro-zh` → `VieNeu` bị lơ lớ miền Trung / nhịp nhanh → **`openbmb/VoxCPM2` Voice Design gốc tiếng Việt** thắng hoàn toàn về độ tự nhiên & cảm thấu.
-  - `openbmb/VoxCPM2` (Colab Pro `L4` 23 GB): tách rõ **Ultimate Cloning** (`prompt_wav_path` + `prompt_text` + `reference_wav_path`) vs **Controllable Cloning** (`(style)` + `reference_wav_path`).
+- **`file_picker` v13.6.3:** Dùng `FilePicker.pickFiles(...)`, KHÔNG dùng `FilePicker.platform.pickFiles()`. Chọn `.gif`/`.webp` Pet dùng `FilePicker` (không dùng `image_picker` vì nén mất frame động).
+- **Overlay Isolate & `RedawnThemeTokens`:** `OverlayPetApp` có `MaterialApp` riêng — luôn truyền `theme: buildRedawnThemeData(...)` và giữ fallback null-safe trong `GlassBubbleSurface` để không bao giờ crash khi mở menu Pet nổi.
+- **Mask khuôn mặt không lem viền xanh:** Trong `tools/build_pet_animation_frames.py`, erode `solid_idle` 3px và lọc `src_green_excess < 18` trước khi hòa trộn mặt → giữ 100% viền ngoài anti-aliased của `idle.png`.
+- **`flutter_local_notifications` v23.2.0:** Named parameters + `isCoreLibraryDesugaringEnabled = true` (`desugar_jdk_libs:2.1.4`).
+- **R8 resource shrinking & màn hình đen:** Giữ `ic_notif_redawn` + `ic_notif_pet_*` trong `android/app/src/main/res/raw/keep.xml`.
+- **`Isolate.run` capture `this`:** Gọi qua top-level `_extractInBackground`.
+- **`sherpa_onnx` v2.0.4:** Bắt buộc `lexicon-vi.txt` (>10 KB); cấm `vits-piper-vi_VN-25hours_single-low-int8` (thiếu token `0..9`); `altotram`/`diemdam`/`tramvang` là FP32 60.6 MB đủ token `0..9`.
 - **Android 11+ `flutter_tts` v4.2.5 & `just_audio`:** Khai báo `TTS_SERVICE`, giữ `awaitSpeakCompletion(false)` + timeout 3s + `Completer`. `AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false)`.
 - **`flutter_overlay_window` v1.0.2:** `overlayMain()` tại `lib/main.dart`; Overlay Isolate **CẤM mở Drift SQLite**.
-- **Drift `schemaVersion = 2`:** `UserProfiles` thêm `userGender`, `userAge`, `useCustomPronouns`.
+- **Drift `schemaVersion = 3`:** `UserProfiles` thêm `petCustomizationsJson` (mặc định `'{}'`), migrate `from < 3` và sync backup JSON v3 + theme `aurora_glass`.
 - **AGP 9.3.1 + JDK 17 & Windows Gradle lock:** Tắt `kotlin.incremental` & `lintVital*`. `compileSdk = 37`.
 
 ---
 
 ## 5. Current Ground-Truth File Map
 - **Specs:** `docs.md`, `docs/01_architecture_and_data.md` .. `docs/05_development_roadmap_and_apk_plan.md`
-- **Assets & Tools:** `assets/branding/redawn_logo.png`, `assets/pets/*/` (`idle.png`, `avatar.png`), `assets/fonts/`, `assets/audio/{rings,bgm,sfx}/` (`cat_meow.wav`, `cat_purr.wav`), `assets/audio/voices/{manifest.json,gentle_female/,cheerful_female/,attentive_butler/,cold_ceo_male/,mochi_cat/,voxcpm2_samples/}`, `tools/{process_pet_assets.py,generate_starter_audio.py,generate_brand_icons.py,generate_voices/generate_redawn_voices.py,generate_voices/ReDawn_VoxCPM2_Colab_Pro.ipynb}`
-- **Core:** `lib/core/theme/`, `lib/core/data/seed_data.dart`, `lib/core/database/`, `lib/core/adapters/`, `lib/core/services/` (`audio_agent_service.dart`, `voice_clip_registry.dart`, `offline_ai_voice_service.dart`, `notification_service.dart`, `media_storage.dart`), `lib/core/providers/app_providers.dart`
-- **Features:** `lib/features/{onboarding,home,alarm,companion,routine,empathy,overlay,theme_studio,test_lab}/`, `lib/features/theme_studio/widgets/offline_voice_card.dart`, `lib/features/empathy/persona_addressing.dart`, `lib/app.dart`, `lib/main.dart`
-- **Tests:** `test/empathy_engine_test.dart`, `test/theme_config_test.dart`, `test/comic_bubble_widget_test.dart`, `test/offline_ai_voice_test.dart`
-- **Ngoài repo (local scratch):** `D:\redawn-voice-lab\` (venv `sherpa-onnx==2.0.4`, `vieneu==3.8.7`, `cute_vi_samples/`).
+- **Assets & Tools:** `assets/branding/redawn_logo.png`, `assets/pets/*/` (`idle.png`, `talk.png`/`closed.png`, `blink.png`, `avatar.png`), `assets/fonts/`, `assets/audio/{rings,bgm,sfx}/`, `assets/audio/voices/{manifest.json,gentle_female/,cheerful_female/,attentive_butler/,cold_ceo_male/,mochi_cat/,voxcpm2_samples/}`, `tools/{process_pet_assets.py,build_pet_animation_frames.py,generate_starter_audio.py,generate_brand_icons.py,generate_voices/}`
+- **Core:** `lib/core/theme/{redawn_theme_tokens.dart,builtin_themes.dart,liquid_glass.dart}`, `lib/core/data/seed_data.dart`, `lib/core/database/{tables.dart,app_database.dart,app_database.g.dart}`, `lib/core/adapters/`, `lib/core/services/{audio_agent_service.dart,voice_catalog.dart,voice_clip_registry.dart,offline_ai_voice_service.dart,notification_service.dart,media_storage.dart}`, `lib/core/providers/app_providers.dart`
+- **Features:** `lib/features/{onboarding,home,alarm,companion,routine,empathy,overlay,theme_studio,test_lab}/`, `lib/features/companion/widgets/pet_customizer_sheet.dart`, `lib/features/overlay/widgets/{pet_character_view.dart,comic_speech_bubble.dart}`, `lib/features/theme_studio/widgets/offline_voice_card.dart`, `lib/app.dart`, `lib/main.dart`
+- **Tests:** `test/{empathy_engine_test.dart,theme_config_test.dart,comic_bubble_widget_test.dart,offline_ai_voice_test.dart}`
 
 ---
 
 ## 6. Completed Milestones
-- **Phase 0 & 1 (`v0.1.0-alpha`):** Spec v2.0, assets offline, Drift DB 12 bảng, 5 Theme + Editor, Empathy Engine 3 tầng, Alarm + Morning Briefing, Pet Overlay, Test Lab.
-- **v0.1.1-alpha:** Logo ReDawn cố định + icon thông báo động theo Pet; sửa TTS Android; Drift v2 + 5 cá tính; nâng cấp Pet Overlay menu.
-- **v0.1.2-alpha:** Hotfix màn hình đen (R8 `keep.xml` + fallback `@mipmap/ic_launcher`).
-- **v0.1.3-alpha:** Hotfix treo spinner TTS (`awaitSpeakCompletion(false)`, lọc giọng local, timeout 3s).
-- **v0.2.0-beta:** Sửa 12 lỗi audit + tích hợp `sherpa_onnx` 2.0.4.
-- **v0.2.1-beta:** Hotfix `Isolate.run` capture `this` + bắt buộc `lexicon-vi.txt` + viết hoa chữ đầu câu thoại.
-- **v0.3.0-beta:** Hệ thống giọng lai 2 lớp (96 clip Studio `VieNeu-TTS-v3-Turbo` + Mochi SFX + `VoiceClipRegistry` + 4 gói ONNX `vais1000_int8`/`altotram`/`diemdam`/`tramvang` + chuẩn hóa phát âm/ngắt nhịp + Voice Studio Manager UI).
-- **v0.3.1-beta:** Tải & nhúng cả 12 mẫu `openbmb/VoxCPM2` (48 kHz → AAC-LC `24 kHz`, 527 KB) vào app (`OfflineVoicePanel` có chọn mẫu, hiện mô tả & nút **Dừng**, ghi chú nhanh ở `CompanionScreen`), nâng tổng lên **108 clip `.m4a`**, 18/18 tests pass.
+- **v0.1.0-alpha – v0.1.3-alpha:** Spec v2.0, Drift DB v1→v2, 5 Theme/Persona/Pet, Alarm + Briefing, Overlay menu, R8 `keep.xml`, TTS timeout fix.
+- **v0.2.0-beta – v0.2.1-beta:** Audit fixes + `sherpa_onnx` 2.0.4 + `lexicon-vi.txt` + `Isolate.run` top-level fix.
+- **v0.3.0-beta – v0.3.1-beta:** 96 clip Studio `VieNeu-TTS-v3-Turbo` + 4 gói ONNX + 12 mẫu `openbmb/VoxCPM2` (108 clip `.m4a`).
+- **v0.4.0-beta (`0.4.0+9`):**
+  - Hợp nhất **Pet/Nhân vật × Giọng nói** qua `VoiceCatalog` + `PetCustomizerSheet` + Drift schema v3 (`petCustomizationsJson`).
+  - **Strict Voice Sync**: khóa đồng bộ tuyệt đối giọng đã chọn cho mọi greeting, nhắc nhở, Morning Briefing, Overlay bubble (`replay_audio`/`stop_audio`).
+  - **Living Animated Pet Engine**: 10 frame biểu cảm pixel-locked zero-halo cho 5 Pet (`talk`/`closed`/`blink`) + thở/nghiêng/chớp mắt/nhép miệng real-time đồng bộ `isSpeakingNotifier` + upload `.gif`/`.webp` qua `FilePicker`.
+  - **iPhone Liquid Glass UI**: `LiquidGlassBackdrop`, `GlassBubbleSurface`, `GlassFloatingNavBar`, `ComicSpeechBubble` kiểu bong bóng kính, theme thứ 6 `aurora_glass` (*Bong Bóng Kính*), sửa các lỗi `Row` overflow (`CompanionScreen`, `TestLabSection`, `AlarmScreen`, `OnboardingScreen`, `CustomThemeEditorScreen`) và nhãn cũ `Test Lab v0.1`.
 
 ---
 
 ## 7. Active Next Tasks (Theo thứ tự ưu tiên)
-1. **Nhận feedback từ user sau khi nghe trực tiếp cả 12 mẫu `VoxCPM2` + 5 giọng `VieNeu` + 4 gói `sherpa_onnx` trên `v0.3.1-beta`.**
-2. **Khi user chốt mẫu `VoxCPM2` thắng cuộc:** chạy Cell 4 trong [ReDawn_VoxCPM2_Colab_Pro.ipynb](tools/generate_voices/ReDawn_VoxCPM2_Colab_Pro.ipynb) (Ultimate Cloning) xuất trọn bộ clip thay cho `gentle_female` / `cheerful_female` / `mochi_cat` (hoặc thêm nhân vật thứ 6), rồi phát hành `v0.4.0-beta` / `v0.3.2-beta`.
-3. **Mở rộng Phase sau:** `BrianSG26/scut-kokoro-vi` (Apache-2.0, 14 giọng), biến thể xưng hô (`Ngài`/`Phu nhân`/`Chủ nhân`/`anh`/`chị`), kho `catalog.json` & i18n.
+1. **Nhận feedback thực tế từ user trên bản `v0.4.0-beta`:** kiểm tra độ mượt Liquid Glass, độ khớp nhép miệng của 5 Pet (cả trong app lẫn Pet Overlay nổi) và khóa đồng bộ giọng nói.
+2. **Khi user chốt mẫu `VoxCPM2` yêu thích nhất:** chạy Cell 4 trong `tools/generate_voices/ReDawn_VoxCPM2_Colab_Pro.ipynb` (Ultimate Cloning) để nâng cấp mẫu đó thành trọn bộ clip Studio đầy đủ (có thể thêm Pet/nhân vật mới!).
+3. **Kiểm chứng model ONNX mở rộng** (ví dụ `CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39` 5 giọng hoặc `BrianSG26/scut-kokoro-vi` 14 giọng) trên máy có Python `sherpa-onnx` trước khi thêm URL vào `kOfflineVoicePacks`.
+4. **Mở rộng kho nhân vật/Pet & gói Lottie/GIF mẫu.**
 
 ---
 
