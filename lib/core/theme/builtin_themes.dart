@@ -89,6 +89,26 @@ const List<RedawnThemeConfig> builtinThemes = [
     buttonRadius: 12.0,
     bubbleBorderWidth: 2.2,
   ),
+  RedawnThemeConfig(
+    id: 'aurora_glass',
+    name: 'Bong Bóng Kính',
+    version: 1,
+    isDark: false,
+    background: '#EEF3FB',
+    surface: '#FFFFFF',
+    surfaceVariant: '#E3ECFA',
+    primary: '#4E8DF5',
+    onPrimary: '#FFFFFF',
+    secondary: '#9B7CF6',
+    textPrimary: '#1E2538',
+    textSecondary: '#5F6C86',
+    bubbleBackground: '#FFFFFF',
+    bubbleBorder: '#BFD3F7',
+    bubbleText: '#1E2538',
+    cardRadius: 24.0,
+    buttonRadius: 20.0,
+    bubbleBorderWidth: 1.5,
+  ),
 ];
 
 RedawnThemeConfig findBuiltinTheme(String id) {

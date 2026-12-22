@@ -4,6 +4,7 @@ import 'package:alarm/utils/alarm_set.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/alarm/alarm_ring_screen.dart';
 import 'package:redawn/features/alarm/alarm_screen.dart';
@@ -122,55 +123,57 @@ class _MainShellState extends ConsumerState<_MainShell> {
     final bgPath = widget.themeConfig.backgroundImagePath;
     final hasBgImage = bgPath != null && bgPath.isNotEmpty;
 
-    return Stack(
-      children: [
-        if (hasBgImage)
-          Positioned.fill(
-            child: Opacity(
-              opacity: widget.themeConfig.backgroundOpacity.clamp(0.05, 0.45),
-              child: Image.file(
-                File(bgPath),
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    ColoredBox(color: context.redawn.background),
+    return LiquidGlassBackdrop(
+      isDark: widget.themeConfig.isDark,
+      child: Stack(
+        children: [
+          if (hasBgImage)
+            Positioned.fill(
+              child: Opacity(
+                opacity: widget.themeConfig.backgroundOpacity.clamp(0.05, 0.45),
+                child: Image.file(
+                  File(bgPath),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBody: true,
+            body: IndexedStack(
+              index: _tabIndex,
+              children: _pages,
+            ),
+            bottomNavigationBar: GlassFloatingNavBar(
+              currentIndex: _tabIndex,
+              onTap: (idx) => setState(() => _tabIndex = idx),
+              items: const [
+                GlassNavItem(
+                  icon: Icons.wb_sunny_outlined,
+                  activeIcon: Icons.wb_sunny_rounded,
+                  label: 'Hôm nay',
+                ),
+                GlassNavItem(
+                  icon: Icons.alarm_outlined,
+                  activeIcon: Icons.alarm_rounded,
+                  label: 'Báo thức',
+                ),
+                GlassNavItem(
+                  icon: Icons.favorite_outline_rounded,
+                  activeIcon: Icons.favorite_rounded,
+                  label: 'Đồng hành',
+                ),
+                GlassNavItem(
+                  icon: Icons.palette_outlined,
+                  activeIcon: Icons.palette_rounded,
+                  label: 'Giao diện',
+                ),
+              ],
+            ),
           ),
-        Scaffold(
-          backgroundColor:
-              hasBgImage ? Colors.transparent : context.redawn.background,
-          body: IndexedStack(
-            index: _tabIndex,
-            children: _pages,
-          ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _tabIndex,
-            onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.wb_sunny_outlined),
-                selectedIcon: Icon(Icons.wb_sunny_rounded),
-                label: 'Hôm nay',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.alarm_outlined),
-                selectedIcon: Icon(Icons.alarm_rounded),
-                label: 'Báo thức',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.favorite_outline_rounded),
-                selectedIcon: Icon(Icons.favorite_rounded),
-                label: 'Đồng hành',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.palette_outlined),
-                selectedIcon: Icon(Icons.palette_rounded),
-                label: 'Giao diện',
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

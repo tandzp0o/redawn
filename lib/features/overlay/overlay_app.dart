@@ -7,6 +7,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
@@ -42,6 +43,7 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   bool _showMoodPicker = false;
   bool _isLoved = false;
   bool _soundEnabled = true;
+  bool _isSpeaking = false;
   int _payloadEpoch = 0;
 
   // Built-in Focus timer inside overlay
@@ -63,6 +65,11 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
         } else if (decoded['type'] == 'sync_state') {
           final next = CompanionBubblePayload.fromJson(decoded);
           _applySilentStateSync(next);
+        } else if (decoded['type'] == 'speaking_state') {
+          final speaking = (decoded['isSpeaking'] as bool?) ?? false;
+          if (mounted && _isSpeaking != speaking) {
+            setState(() => _isSpeaking = speaking);
+          }
         }
       } catch (_) {}
     });
@@ -101,6 +108,14 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
               speechRate: next.speechRate,
               speechPitch: next.speechPitch,
               voiceGender: next.voiceGender,
+              voiceId: next.voiceId,
+              voiceName: next.voiceName,
+              strictVoiceLock: next.strictVoiceLock,
+              animationStyle: next.animationStyle,
+              talkImagePath: next.talkImagePath,
+              blinkImagePath: next.blinkImagePath,
+              petMediaType: next.petMediaType,
+              isSpeaking: _isSpeaking,
               topTodos: next.topTodos,
               fallbackLines: next.fallbackLines,
               focusDoneLine: next.focusDoneLine,
@@ -128,6 +143,7 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       _soundEnabled = next.soundEnabled;
       _isLoved = false;
       _showMoodPicker = false;
+      _isSpeaking = next.isSpeaking;
       if (openBubble) {
         _mode = _OverlayMode.bubble;
       } else if (_mode == _OverlayMode.bubble) {
@@ -193,7 +209,21 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   }
 
   Future<void> _speakOffline(String text) async {
+    final current = _payload;
     if (!_soundEnabled || text.trim().isEmpty) return;
+    // Strict Voice Sync: never override the locked Studio/ONNX voice with
+    // device robotic TTS from the overlay isolate.
+    if (current == null || current.strictVoiceLock) {
+      unawaited(
+        _sendAction(
+          CompanionUserAction(
+            action: 'replay_audio',
+            replayText: text,
+          ),
+        ),
+      );
+      return;
+    }
     try {
       final tts = _localTts ??= FlutterTts();
       if (!_localTtsReady) {
@@ -210,19 +240,15 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       }
       final chosen = AudioAgentService.pickInstalledLocalViVoice(
         _overlayViVoices,
-        voiceGender: _payload?.voiceGender ?? 'female',
+        voiceGender: current.voiceGender,
       );
       if (chosen != null) {
         try {
           await tts.setVoice(chosen).timeout(const Duration(seconds: 2));
         } catch (_) {}
       }
-      await tts
-          .setSpeechRate(_payload?.speechRate ?? 0.46)
-          .timeout(const Duration(seconds: 2));
-      await tts
-          .setPitch(_payload?.speechPitch ?? 1.0)
-          .timeout(const Duration(seconds: 2));
+      await tts.setSpeechRate(current.speechRate).timeout(const Duration(seconds: 2));
+      await tts.setPitch(current.speechPitch).timeout(const Duration(seconds: 2));
       await tts.stop().timeout(const Duration(seconds: 2));
       await tts.speak(text).timeout(const Duration(seconds: 3));
     } catch (_) {}
@@ -255,13 +281,24 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       speechRate: current.speechRate,
       speechPitch: current.speechPitch,
       voiceGender: current.voiceGender,
+      voiceId: current.voiceId,
+      voiceName: current.voiceName,
+      strictVoiceLock: current.strictVoiceLock,
+      animationStyle: current.animationStyle,
+      talkImagePath: current.talkImagePath,
+      blinkImagePath: current.blinkImagePath,
+      petMediaType: current.petMediaType,
+      isSpeaking: false,
       topTodos: _cachedTodos,
       fallbackLines: current.fallbackLines,
       focusDoneLine: current.focusDoneLine,
       showBubble: true,
     );
     _applyPayload(synthetic);
-    unawaited(_speakOffline(text));
+    // Only invoke fallback TTS when user explicitly disabled strictVoiceLock.
+    if (!current.strictVoiceLock) {
+      unawaited(_speakOffline(text));
+    }
   }
 
   void _requestWithOfflineFallback({
@@ -271,7 +308,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     final startEpoch = _payloadEpoch;
     _fallbackTimer?.cancel();
     unawaited(_sendAction(action));
-    _fallbackTimer = Timer(const Duration(milliseconds: 450), () {
+    // Give main isolate enough time (~2s) to run Studio/ONNX audio without
+    // hijacking playback with robotic device TTS.
+    _fallbackTimer = Timer(const Duration(milliseconds: 2100), () {
       if (!mounted || _payloadEpoch != startEpoch) return;
       _showOfflineBubble(fallbackTextBuilder());
     });
@@ -393,12 +432,15 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
         children: [
           PetCharacterView(
             imagePath: imagePath,
+            talkImagePath: p?.talkImagePath,
+            blinkImagePath: p?.blinkImagePath,
             isCustomFile: isCustom,
             size: petSize,
             opacity: _mode != _OverlayMode.idle
                 ? 1.0
                 : (p?.overlayOpacity ?? 0.92),
-            isSpeaking: _mode == _OverlayMode.bubble,
+            isSpeaking: _isSpeaking,
+            animationStyle: p?.animationStyle ?? 'gentle',
           ),
           if (_focusRemainingSec > 0 && _mode == _OverlayMode.idle)
             Container(
@@ -460,6 +502,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
           maxWidth: 222,
           microActionLabel: p.microActionLabel,
           isLoved: _isLoved,
+          isSpeaking: _isSpeaking,
+          glassMode: p.bubbleBorderWidth < 2.25,
+          voiceBadgeLabel: p.voiceName,
           onLove: p.interactionId > 0
               ? () {
                   setState(() => _isLoved = true);
@@ -472,6 +517,10 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
                 }
               : null,
           onSpeak: () => _speakOffline(p.text),
+          onStop: () {
+            setState(() => _isSpeaking = false);
+            _sendAction(const CompanionUserAction(action: 'stop_audio'));
+          },
           onMenu: () => _setMode(_OverlayMode.menu),
           onMicroAction: p.microActionType != null
               ? () {
@@ -520,6 +569,25 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: buildRedawnThemeData(
+        RedawnThemeConfig(
+          id: 'overlay_runtime',
+          name: 'Overlay',
+          version: 1,
+          isDark: bubbleBg.computeLuminance() < 0.32,
+          background: '#00000000',
+          surface: p?.bubbleBgHex ?? '#FFFFFF',
+          surfaceVariant: p?.bubbleBgHex ?? '#F3ECE0',
+          primary: p?.primaryHex ?? '#D97B59',
+          onPrimary: '#FFFFFF',
+          secondary: p?.primaryHex ?? '#7A9E7E',
+          textPrimary: p?.bubbleTextHex ?? '#2F2621',
+          textSecondary: p?.bubbleTextHex ?? '#7A6C63',
+          bubbleBackground: p?.bubbleBgHex ?? '#FFFFFF',
+          bubbleBorder: p?.bubbleBorderHex ?? '#2F2621',
+          bubbleText: p?.bubbleTextHex ?? '#2F2621',
+        ),
+      ),
       home: Material(
         color: Colors.transparent,
         child: Align(
@@ -538,24 +606,18 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     required Color bubbleText,
   }) {
     final pendingTodos = _cachedTodos.where((t) => !t.isCompleted).toList();
-    final borderW = (p?.bubbleBorderWidth ?? 1.8).clamp(1.2, 2.6);
+    final isGlass = (p?.bubbleBorderWidth ?? 1.8) < 2.25;
 
-    return Container(
-      width: 236,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: bubbleBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: bubbleBorder, width: borderW),
-        boxShadow: [
-          BoxShadow(
-            color: bubbleBorder.withValues(alpha: 0.16),
-            blurRadius: 8,
-            offset: const Offset(1, 3),
-          ),
-        ],
-      ),
-      child: Column(
+    return GlassBubbleSurface(
+      tintColor: bubbleBg,
+      highlightColor: primary,
+      borderRadius: 24,
+      blurSigma: isGlass ? 18 : 0,
+      enableBlur: isGlass,
+      padding: const EdgeInsets.all(11),
+      child: SizedBox(
+        width: 214,
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -659,6 +721,7 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

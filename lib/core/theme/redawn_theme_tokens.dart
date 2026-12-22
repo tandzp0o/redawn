@@ -383,15 +383,30 @@ ThemeData buildRedawnThemeData(RedawnThemeConfig config) {
       ),
     ),
     cardTheme: CardThemeData(
-      color: tokens.surface,
+      color: tokens.surface.withValues(alpha: config.isDark ? 0.62 : 0.72),
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        borderRadius: BorderRadius.circular(tokens.cardRadius + 4),
         side: BorderSide(
-          color: tokens.textSecondary.withValues(alpha: 0.12),
-          width: 1,
+          color: config.isDark
+              ? Colors.white.withValues(alpha: 0.18)
+              : Colors.white.withValues(alpha: 0.82),
+          width: 1.2,
         ),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: tokens.surface.withValues(alpha: config.isDark ? 0.92 : 0.95),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      showDragHandle: true,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: tokens.surface.withValues(alpha: config.isDark ? 0.92 : 0.96),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -399,9 +414,9 @@ ThemeData buildRedawnThemeData(RedawnThemeConfig config) {
         backgroundColor: tokens.primary,
         foregroundColor: tokens.onPrimary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+          borderRadius: BorderRadius.circular(99),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
         textStyle: TextStyle(
           fontFamily: tokens.uiFontFamily,
           fontWeight: FontWeight.w600,
@@ -412,21 +427,45 @@ ThemeData buildRedawnThemeData(RedawnThemeConfig config) {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: tokens.textPrimary,
-        side: BorderSide(color: tokens.textSecondary.withValues(alpha: 0.28)),
+        side: BorderSide(
+          color: config.isDark
+              ? Colors.white.withValues(alpha: 0.25)
+              : tokens.textSecondary.withValues(alpha: 0.28),
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.buttonRadius),
+          borderRadius: BorderRadius.circular(99),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: tokens.surfaceVariant.withValues(alpha: 0.65),
+      fillColor: config.isDark
+          ? Colors.white.withValues(alpha: 0.08)
+          : Colors.white.withValues(alpha: 0.68),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(tokens.buttonRadius),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide(
+          color: config.isDark
+              ? Colors.white.withValues(alpha: 0.16)
+              : Colors.white.withValues(alpha: 0.85),
+        ),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide(
+          color: config.isDark
+              ? Colors.white.withValues(alpha: 0.14)
+              : tokens.textSecondary.withValues(alpha: 0.14),
+        ),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: tokens.primary,
+      foregroundColor: tokens.onPrimary,
+      shape: const StadiumBorder(),
+      elevation: 4,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: tokens.surface,
