@@ -161,9 +161,10 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              ValueListenableBuilder<bool>(
-                valueListenable: _audio.isSpeakingNotifier,
-                builder: (context, isSpeaking, _) {
+              ValueListenableBuilder<LipSyncSnapshot>(
+                valueListenable: _audio.lipSyncNotifier,
+                builder: (context, lipSync, _) {
+                  final isSpeaking = lipSync.isSpeaking;
                   return Column(
                     children: [
                       Center(
@@ -172,8 +173,16 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
                             petRow: activePet,
                             expression: 'idle',
                           ),
+                          talkSmallImagePath:
+                              isCustom ? null : sprites['talk_small'],
+                          talkMidImagePath:
+                              isCustom ? null : sprites['talk_mid'],
                           talkImagePath: isCustom ? null : sprites['talk'],
                           blinkImagePath: isCustom ? null : sprites['blink'],
+                          waveImagePath: isCustom ? null : sprites['wave'],
+                          lipSyncEnvelope: lipSync.envelope,
+                          lipSyncFrameMs: lipSync.frameMs,
+                          lipSyncStartedAtMs: lipSync.startedAtEpochMs,
                           isCustomFile: isCustom,
                           size: 148,
                           isSpeaking: isSpeaking,

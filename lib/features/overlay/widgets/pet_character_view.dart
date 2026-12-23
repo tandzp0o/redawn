@@ -1,25 +1,33 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
+import 'dart:io';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Living Animated Pet Engine (cross-platform pure Flutter for Android + iOS).
+/// 60fps Anchored Anime Rig (pure Flutter, Android + iOS, zero whole-body bounce).
 ///
-/// Features:
-/// - Smooth idle breathing, bobbing & subtle sway tailored by [animationStyle]:
-///   `'gentle' | 'bouncy' | 'poised' | 'cool' | 'cat_playful'`.
-/// - Natural randomized eye blinking when at rest (`blinkImagePath`).
-/// - Real-time audio-synced lip-sync (`isSpeaking`): cycles between [imagePath]
-///   (closed mouth) and [talkImagePath] (open mouth) with subtle speech nod,
-///   and SNAPS IMMEDIATELY back to closed-mouth [imagePath] the moment audio ends.
-/// - Native animated `.gif` / `.webp` custom pet playback (`Image.file` with
-///   `gaplessPlayback: true`).
+/// Key guarantees:
+/// - **Torso / position / scale stay 100% FIXED** (no continuous jumping, bobbing,
+///   tilting, or zooming).
+/// - **Detailed 4-shape anime lip-sync** (`0` closed, `1` narrow `'e/i'`, `2` round
+///   `'o/u'`, `3` wide open `'a'`) driven by a true 60fps [Ticker] synced directly
+///   to real audio RMS envelopes ([lipSyncEnvelope] + [lipSyncStartedAtMs]).
+/// - **Natural anime eye blinking** (`blinkImagePath`) at rest and during pauses.
+/// - **Anchored hand/head gesture** ([waveImagePath]) played gently while torso
+///   stays completely fixed.
+/// - **Native animated `.gif` / `.webp`** playback for user-uploaded custom pets.
 class PetCharacterView extends StatefulWidget {
   const PetCharacterView({
     super.key,
     required this.imagePath,
+    this.talkSmallImagePath,
+    this.talkMidImagePath,
     this.talkImagePath,
     this.blinkImagePath,
+    this.waveImagePath,
+    this.lipSyncEnvelope = '',
+    this.lipSyncFrameMs = 33,
+    this.lipSyncStartedAtMs = 0,
     this.isCustomFile = false,
     this.size = 96,
     this.opacity = 1.0,
@@ -29,8 +37,14 @@ class PetCharacterView extends StatefulWidget {
   });
 
   final String imagePath;
+  final String? talkSmallImagePath;
+  final String? talkMidImagePath;
   final String? talkImagePath;
   final String? blinkImagePath;
+  final String? waveImagePath;
+  final String lipSyncEnvelope;
+  final int lipSyncFrameMs;
+  final int lipSyncStartedAtMs;
   final bool isCustomFile;
   final double size;
   final double opacity;
@@ -44,198 +58,334 @@ class PetCharacterView extends StatefulWidget {
 
 class _PetCharacterViewState extends State<PetCharacterView>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _breathCtrl;
+  static const List<int> _fallbackCadence = [
+    1, 2, 3, 2, 1, 2, 3, 2, 0, 1, 3, 2, 1, 0, 2, 3, 1, 2,
+  ];
+
+  late final Ticker _ticker;
   final Random _rng = Random();
   Timer? _blinkTimer;
   Timer? _blinkResetTimer;
-  Timer? _lipSyncTimer;
+  Timer? _waveTimer;
+  Timer? _waveResetTimer;
 
+  // Frame slot indices inside the GPU-cached IndexedStack:
+  // 0 = idle (closed), 1 = talk_small, 2 = talk_mid, 3 = talk_open, 4 = blink, 5 = wave
+  int _activeSlot = 0;
+  int _currentViseme = 0;
+  int _lastVisemeSwitchMs = 0;
+  int _speakFallbackStartMs = 0;
   bool _isBlinking = false;
-  bool _mouthOpen = false;
+  bool _isWaving = false;
   String? _lastPrecachedKey;
 
   @override
   void initState() {
     super.initState();
-    _breathCtrl = AnimationController(
-      vsync: this,
-      duration: _breathDurationFor(widget.animationStyle),
-    );
+    _ticker = createTicker(_onTick);
     if (widget.enableLifeMotion) {
-      _breathCtrl.repeat(reverse: true);
       _scheduleNextBlink();
+      _scheduleNextWave();
     }
     if (widget.isSpeaking) {
-      _startLipSync();
+      _beginSpeaking();
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _precacheFrames();
+    _precacheAllLayers();
   }
 
   @override
   void didUpdateWidget(covariant PetCharacterView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animationStyle != widget.animationStyle) {
-      _breathCtrl.duration = _breathDurationFor(widget.animationStyle);
-      if (widget.enableLifeMotion && !_breathCtrl.isAnimating) {
-        _breathCtrl.repeat(reverse: true);
-      }
+    if (oldWidget.imagePath != widget.imagePath ||
+        oldWidget.talkSmallImagePath != widget.talkSmallImagePath ||
+        oldWidget.talkMidImagePath != widget.talkMidImagePath ||
+        oldWidget.talkImagePath != widget.talkImagePath ||
+        oldWidget.blinkImagePath != widget.blinkImagePath ||
+        oldWidget.waveImagePath != widget.waveImagePath) {
+      _precacheAllLayers();
     }
+
     if (oldWidget.enableLifeMotion != widget.enableLifeMotion) {
       if (widget.enableLifeMotion) {
-        _breathCtrl.repeat(reverse: true);
         _scheduleNextBlink();
+        _scheduleNextWave();
       } else {
-        _breathCtrl.stop();
         _blinkTimer?.cancel();
         _blinkResetTimer?.cancel();
-        if (_isBlinking) setState(() => _isBlinking = false);
+        _waveTimer?.cancel();
+        _waveResetTimer?.cancel();
+        _isBlinking = false;
+        _isWaving = false;
+        _stopSpeaking();
       }
     }
-    if (oldWidget.isSpeaking != widget.isSpeaking) {
+
+    final envelopeRestarted = widget.isSpeaking &&
+        (oldWidget.lipSyncStartedAtMs != widget.lipSyncStartedAtMs ||
+            oldWidget.lipSyncEnvelope != widget.lipSyncEnvelope);
+
+    if (oldWidget.isSpeaking != widget.isSpeaking || envelopeRestarted) {
       if (widget.isSpeaking) {
-        _startLipSync();
+        _beginSpeaking();
       } else {
-        _stopLipSync();
+        _stopSpeaking();
       }
     }
-    if (oldWidget.imagePath != widget.imagePath ||
-        oldWidget.talkImagePath != widget.talkImagePath ||
-        oldWidget.blinkImagePath != widget.blinkImagePath) {
-      _precacheFrames();
-    }
   }
 
-  Duration _breathDurationFor(String style) {
-    return switch (style) {
-      'bouncy' => const Duration(milliseconds: 1950),
-      'cat_playful' => const Duration(milliseconds: 2150),
-      'cool' => const Duration(milliseconds: 3400),
-      'poised' => const Duration(milliseconds: 3100),
-      _ => const Duration(milliseconds: 2700),
-    };
-  }
-
-  void _precacheFrames() {
+  void _precacheAllLayers() {
     if (widget.isCustomFile) return;
-    final key =
-        '${widget.imagePath}|${widget.talkImagePath ?? ''}|${widget.blinkImagePath ?? ''}';
+    final key = [
+      widget.imagePath,
+      widget.talkSmallImagePath ?? '',
+      widget.talkMidImagePath ?? '',
+      widget.talkImagePath ?? '',
+      widget.blinkImagePath ?? '',
+      widget.waveImagePath ?? '',
+    ].join('|');
     if (key == _lastPrecachedKey) return;
     _lastPrecachedKey = key;
-    for (final path in [
-      widget.imagePath,
-      if (widget.talkImagePath != null && widget.talkImagePath!.isNotEmpty)
-        widget.talkImagePath!,
-      if (widget.blinkImagePath != null && widget.blinkImagePath!.isNotEmpty)
-        widget.blinkImagePath!,
-    ]) {
-      unawaited(
-        precacheImage(AssetImage(path), context).catchError((_) {}),
-      );
+    for (final p in _uniqueAssetPaths()) {
+      unawaited(precacheImage(AssetImage(p), context).catchError((_) {}));
     }
   }
+
+  List<String> _uniqueAssetPaths() {
+    final set = <String>{widget.imagePath};
+    for (final opt in [
+      widget.talkSmallImagePath,
+      widget.talkMidImagePath,
+      widget.talkImagePath,
+      widget.blinkImagePath,
+      widget.waveImagePath,
+    ]) {
+      if (opt != null && opt.isNotEmpty) set.add(opt);
+    }
+    return set.toList();
+  }
+
+  void _beginSpeaking() {
+    _blinkResetTimer?.cancel();
+    _isBlinking = false;
+    _speakFallbackStartMs = DateTime.now().millisecondsSinceEpoch;
+    _lastVisemeSwitchMs = 0;
+
+    // Subtle greeting hand wave right as speech begins (if character has a wave frame).
+    if (_hasValidWave && widget.enableLifeMotion) {
+      _triggerBriefWave(durationMs: 780);
+    }
+
+    if (!_ticker.isActive && !widget.isCustomFile) {
+      _ticker.start();
+    }
+    _recomputeSlot(updateState: true);
+  }
+
+  void _stopSpeaking() {
+    if (_ticker.isActive) {
+      _ticker.stop();
+    }
+    _currentViseme = 0;
+    _lastVisemeSwitchMs = 0;
+    if (widget.enableLifeMotion) {
+      _scheduleNextBlink();
+      _scheduleNextWave();
+    }
+    _recomputeSlot(updateState: true);
+  }
+
+  void _onTick(Duration _) {
+    if (!mounted || !widget.isSpeaking || widget.isCustomFile) {
+      if (_ticker.isActive) _ticker.stop();
+      return;
+    }
+
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    int desired;
+    final hasEnvelope = widget.lipSyncEnvelope.isNotEmpty &&
+        widget.lipSyncFrameMs > 0 &&
+        widget.lipSyncStartedAtMs > 0;
+
+    if (hasEnvelope) {
+      final elapsed = nowMs - widget.lipSyncStartedAtMs;
+      if (elapsed < 0) {
+        desired = 0;
+      } else {
+        final idx = elapsed ~/ widget.lipSyncFrameMs;
+        if (idx >= widget.lipSyncEnvelope.length) {
+          desired = 0;
+        } else {
+          desired = (widget.lipSyncEnvelope.codeUnitAt(idx) - 48).clamp(0, 3);
+        }
+      }
+    } else {
+      final elapsed = max(0, nowMs - _speakFallbackStartMs);
+      final step = (elapsed ~/ 105) % _fallbackCadence.length;
+      desired = _fallbackCadence[step];
+    }
+
+    // Clamp desired viseme cleanly to available sprite frames.
+    desired = _mapToAvailableViseme(desired);
+
+    // Subtle anti-chatter guard (~46ms minimum non-zero hold), while snapping to
+    // closed `0` promptly on real silence/end-of-audio so lip-sync feels crisp.
+    final sinceSwitch = nowMs - _lastVisemeSwitchMs;
+    if (desired != _currentViseme &&
+        (desired == 0 || sinceSwitch >= 46 || _lastVisemeSwitchMs == 0)) {
+      _currentViseme = desired;
+      _lastVisemeSwitchMs = nowMs;
+      _recomputeSlot(updateState: true);
+    }
+  }
+
+  int _mapToAvailableViseme(int v) {
+    if (v <= 0) return 0;
+    if (v == 1) {
+      if (widget.talkSmallImagePath?.isNotEmpty == true) return 1;
+      if (widget.talkMidImagePath?.isNotEmpty == true) return 2;
+      if (widget.talkImagePath?.isNotEmpty == true) return 3;
+      return 0;
+    }
+    if (v == 2) {
+      if (widget.talkMidImagePath?.isNotEmpty == true) return 2;
+      if (widget.talkImagePath?.isNotEmpty == true) return 3;
+      if (widget.talkSmallImagePath?.isNotEmpty == true) return 1;
+      return 0;
+    }
+    if (widget.talkImagePath?.isNotEmpty == true) return 3;
+    if (widget.talkMidImagePath?.isNotEmpty == true) return 2;
+    if (widget.talkSmallImagePath?.isNotEmpty == true) return 1;
+    return 0;
+  }
+
+  bool get _hasValidBlink =>
+      !widget.isCustomFile &&
+      widget.blinkImagePath != null &&
+      widget.blinkImagePath!.isNotEmpty;
+
+  bool get _hasValidWave =>
+      !widget.isCustomFile &&
+      widget.waveImagePath != null &&
+      widget.waveImagePath!.isNotEmpty;
 
   void _scheduleNextBlink() {
     _blinkTimer?.cancel();
-    if (!widget.enableLifeMotion) return;
-    final hasBlink = !widget.isCustomFile &&
-        widget.blinkImagePath != null &&
-        widget.blinkImagePath!.isNotEmpty;
-    if (!hasBlink) return;
+    if (!widget.enableLifeMotion || !_hasValidBlink) return;
 
-    final delayMs = 2700 + _rng.nextInt(2600);
+    final delayMs = 2600 + _rng.nextInt(2800);
     _blinkTimer = Timer(Duration(milliseconds: delayMs), () {
       if (!mounted) return;
-      if (widget.isSpeaking) {
+      if (widget.isSpeaking || _isWaving) {
         _scheduleNextBlink();
         return;
       }
-      setState(() => _isBlinking = true);
+      _isBlinking = true;
+      _recomputeSlot(updateState: true);
       _blinkResetTimer?.cancel();
       _blinkResetTimer = Timer(
-        Duration(milliseconds: 120 + _rng.nextInt(55)),
+        Duration(milliseconds: 125 + _rng.nextInt(45)),
         () {
           if (!mounted) return;
-          setState(() => _isBlinking = false);
+          _isBlinking = false;
+          _recomputeSlot(updateState: true);
           _scheduleNextBlink();
         },
       );
     });
   }
 
-  void _startLipSync() {
-    _lipSyncTimer?.cancel();
-    _blinkResetTimer?.cancel();
-    if (_isBlinking) {
-      _isBlinking = false;
-    }
-    final hasTalk = !widget.isCustomFile &&
-        widget.talkImagePath != null &&
-        widget.talkImagePath!.isNotEmpty;
-    if (!hasTalk) {
-      setState(() => _mouthOpen = true);
-      return;
-    }
-    setState(() => _mouthOpen = true);
-    void scheduleTick() {
-      if (!mounted || !widget.isSpeaking) return;
-      // Slightly varied syllable cadence looks more natural than a metronome.
-      final ms = _mouthOpen ? (135 + _rng.nextInt(95)) : (90 + _rng.nextInt(70));
-      _lipSyncTimer = Timer(Duration(milliseconds: ms), () {
-        if (!mounted || !widget.isSpeaking) return;
-        setState(() => _mouthOpen = !_mouthOpen);
-        scheduleTick();
-      });
-    }
+  void _scheduleNextWave() {
+    _waveTimer?.cancel();
+    if (!widget.enableLifeMotion || !_hasValidWave) return;
 
-    scheduleTick();
+    final delayMs = 6800 + _rng.nextInt(4500);
+    _waveTimer = Timer(Duration(milliseconds: delayMs), () {
+      if (!mounted) return;
+      if (!widget.isSpeaking && !_isBlinking) {
+        _triggerBriefWave(durationMs: 720);
+      }
+      _scheduleNextWave();
+    });
   }
 
-  void _stopLipSync() {
-    _lipSyncTimer?.cancel();
-    _lipSyncTimer = null;
-    if (_mouthOpen && mounted) {
-      setState(() => _mouthOpen = false);
-    }
-    if (widget.enableLifeMotion) {
-      _scheduleNextBlink();
-    }
+  void _triggerBriefWave({required int durationMs}) {
+    if (!_hasValidWave) return;
+    _isWaving = true;
+    _recomputeSlot(updateState: true);
+    _waveResetTimer?.cancel();
+    _waveResetTimer = Timer(Duration(milliseconds: durationMs), () {
+      if (!mounted) return;
+      _isWaving = false;
+      _recomputeSlot(updateState: true);
+    });
   }
 
-  String _activeAssetPath() {
-    if (widget.isSpeaking &&
-        _mouthOpen &&
-        widget.talkImagePath != null &&
-        widget.talkImagePath!.isNotEmpty) {
-      return widget.talkImagePath!;
+  void _recomputeSlot({required bool updateState}) {
+    int next;
+    if (widget.isSpeaking && _currentViseme > 0) {
+      next = _currentViseme;
+    } else if (_isBlinking && _hasValidBlink) {
+      next = 4;
+    } else if (_isWaving && _hasValidWave && !widget.isSpeaking) {
+      next = 5;
+    } else {
+      next = 0;
     }
-    if (!widget.isSpeaking &&
-        _isBlinking &&
-        widget.blinkImagePath != null &&
-        widget.blinkImagePath!.isNotEmpty) {
-      return widget.blinkImagePath!;
+    if (next != _activeSlot) {
+      if (updateState && mounted) {
+        setState(() => _activeSlot = next);
+      } else {
+        _activeSlot = next;
+      }
     }
-    return widget.imagePath;
   }
 
   @override
   void dispose() {
     _blinkTimer?.cancel();
     _blinkResetTimer?.cancel();
-    _lipSyncTimer?.cancel();
-    _breathCtrl.dispose();
+    _waveTimer?.cancel();
+    _waveResetTimer?.cancel();
+    _ticker.dispose();
     super.dispose();
+  }
+
+  Widget _buildAssetSlot(String? candidate) {
+    final path = (candidate != null && candidate.isNotEmpty)
+        ? candidate
+        : widget.imagePath;
+    return Image.asset(
+      path,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => Image.asset(
+        widget.imagePath,
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => Image.asset(
+          'assets/pets/gentle_female/idle.png',
+          width: widget.size,
+          height: widget.size,
+          fit: BoxFit.contain,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    Widget img;
+    Widget body;
     if (widget.isCustomFile && widget.imagePath.isNotEmpty) {
-      img = ClipRRect(
+      body = ClipRRect(
         borderRadius: BorderRadius.circular(widget.size * 0.24),
         child: Image.file(
           File(widget.imagePath),
@@ -243,106 +393,35 @@ class _PetCharacterViewState extends State<PetCharacterView>
           height: widget.size,
           fit: BoxFit.cover,
           gaplessPlayback: true,
-          errorBuilder: (_, _, _) => Image.asset(
-            'assets/pets/gentle_female/idle.png',
-            width: widget.size,
-            height: widget.size,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-          ),
+          errorBuilder: (_, _, _) => _buildAssetSlot(null),
         ),
       );
     } else {
-      final path = _activeAssetPath();
-      img = Image.asset(
-        path,
+      // IndexedStack keeps every expression frame hot in the GPU raster tree
+      // for sub-millisecond 60/120fps mouth/eye/hand switches with ZERO flicker
+      // and ZERO whole-body bounce.
+      body = SizedBox(
         width: widget.size,
         height: widget.size,
-        fit: BoxFit.contain,
-        gaplessPlayback: true,
-        errorBuilder: (_, _, _) => Image.asset(
-          widget.imagePath,
-          width: widget.size,
-          height: widget.size,
-          fit: BoxFit.contain,
-          gaplessPlayback: true,
-          errorBuilder: (_, _, _) => Image.asset(
-            'assets/pets/gentle_female/idle.png',
-            width: widget.size,
-            height: widget.size,
-            fit: BoxFit.contain,
-          ),
+        child: IndexedStack(
+          index: _activeSlot,
+          alignment: Alignment.bottomCenter,
+          children: [
+            _buildAssetSlot(widget.imagePath), // 0: closed rest
+            _buildAssetSlot(widget.talkSmallImagePath), // 1: narrow 'e/i'
+            _buildAssetSlot(widget.talkMidImagePath), // 2: round 'o/u'
+            _buildAssetSlot(widget.talkImagePath), // 3: wide open 'a'
+            _buildAssetSlot(widget.blinkImagePath), // 4: blink eyes
+            _buildAssetSlot(widget.waveImagePath), // 5: anchored hand wave
+          ],
         ),
-      );
-    }
-
-    if (!widget.enableLifeMotion) {
-      return AnimatedOpacity(
-        duration: const Duration(milliseconds: 220),
-        opacity: widget.opacity.clamp(0.35, 1.0),
-        child: img,
       );
     }
 
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 200),
       opacity: widget.opacity.clamp(0.35, 1.0),
-      child: AnimatedBuilder(
-        animation: _breathCtrl,
-        builder: (context, child) {
-          final wave = sin(_breathCtrl.value * pi);
-          final sway = sin(_breathCtrl.value * pi * 2 - pi / 2);
-
-          final double bobAmp;
-          final double scaleYBase;
-          final double rotAmp;
-          switch (widget.animationStyle) {
-            case 'bouncy':
-              bobAmp = 4.2;
-              scaleYBase = 0.022;
-              rotAmp = 0.022;
-              break;
-            case 'cat_playful':
-              bobAmp = 3.8;
-              scaleYBase = 0.025;
-              rotAmp = 0.032;
-              break;
-            case 'cool':
-              bobAmp = 1.6;
-              scaleYBase = 0.011;
-              rotAmp = 0.008;
-              break;
-            case 'poised':
-              bobAmp = 2.0;
-              scaleYBase = 0.014;
-              rotAmp = 0.010;
-              break;
-            default:
-              bobAmp = 2.8;
-              scaleYBase = 0.017;
-              rotAmp = 0.015;
-          }
-
-          final speakPop = widget.isSpeaking ? 1.032 : 1.0;
-          final speakNod = (widget.isSpeaking && _mouthOpen) ? -2.2 : 0.0;
-          final speakTilt = (widget.isSpeaking && _mouthOpen) ? 0.012 : 0.0;
-
-          return Transform.translate(
-            offset: Offset(0, -wave * bobAmp + speakNod),
-            child: Transform.rotate(
-              angle: sway * rotAmp + speakTilt,
-              alignment: Alignment.bottomCenter,
-              child: Transform.scale(
-                scaleX: (1.0 - wave * scaleYBase * 0.35) * speakPop,
-                scaleY: (1.0 + wave * scaleYBase) * speakPop,
-                alignment: Alignment.bottomCenter,
-                child: child,
-              ),
-            ),
-          );
-        },
-        child: img,
-      ),
+      child: body,
     );
   }
 }

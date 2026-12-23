@@ -112,9 +112,11 @@ class _MainShellState extends ConsumerState<_MainShell> {
   @override
   void initState() {
     super.initState();
-    // Initialize orchestrator & sync overlay on start
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(companionOrchestratorProvider).syncIdleOverlay();
+    // Refresh built-in sprite keys (talk_small, talk_mid, wave) on upgrades and
+    // initialize orchestrator + overlay sync on start.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(appDatabaseProvider).syncBuiltinPersonasAndPets();
+      await ref.read(companionOrchestratorProvider).syncIdleOverlay();
     });
   }
 

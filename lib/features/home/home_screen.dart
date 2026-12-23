@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
@@ -377,9 +378,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ? activeCustom.customDisplayName!.trim()
         : (pet?.name.split('(').first.trim() ?? 'Linh');
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: audio.isSpeakingNotifier,
-      builder: (context, isSpeaking, _) {
+    return ValueListenableBuilder<LipSyncSnapshot>(
+      valueListenable: audio.lipSyncNotifier,
+      builder: (context, lipSync, _) {
+        final isSpeaking = lipSync.isSpeaking;
         return GlassBubbleSurface(
           enableBlur: true,
           blurSigma: 18,
@@ -460,8 +462,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         petRow: pet,
                         expression: 'idle',
                       ),
+                      talkSmallImagePath: isCustomPet ? null : sprites['talk_small'],
+                      talkMidImagePath: isCustomPet ? null : sprites['talk_mid'],
                       talkImagePath: isCustomPet ? null : sprites['talk'],
                       blinkImagePath: isCustomPet ? null : sprites['blink'],
+                      waveImagePath: isCustomPet ? null : sprites['wave'],
+                      lipSyncEnvelope: lipSync.envelope,
+                      lipSyncFrameMs: lipSync.frameMs,
+                      lipSyncStartedAtMs: lipSync.startedAtEpochMs,
                       isCustomFile: isCustomPet,
                       size: 108,
                       isSpeaking: isSpeaking,

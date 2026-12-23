@@ -44,6 +44,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   bool _isLoved = false;
   bool _soundEnabled = true;
   bool _isSpeaking = false;
+  String _lipSyncEnvelope = '';
+  int _lipSyncFrameMs = 33;
+  int _lipSyncStartedAtMs = 0;
   int _payloadEpoch = 0;
 
   // Built-in Focus timer inside overlay
@@ -67,8 +70,16 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
           _applySilentStateSync(next);
         } else if (decoded['type'] == 'speaking_state') {
           final speaking = (decoded['isSpeaking'] as bool?) ?? false;
-          if (mounted && _isSpeaking != speaking) {
-            setState(() => _isSpeaking = speaking);
+          final env = (decoded['envelope'] as String?) ?? '';
+          final fMs = (decoded['frameMs'] as num?)?.toInt() ?? 33;
+          final startMs = (decoded['startedAtMs'] as num?)?.toInt() ?? 0;
+          if (mounted) {
+            setState(() {
+              _isSpeaking = speaking;
+              _lipSyncEnvelope = speaking ? env : '';
+              _lipSyncFrameMs = fMs;
+              _lipSyncStartedAtMs = speaking ? startMs : 0;
+            });
           }
         }
       } catch (_) {}
@@ -112,8 +123,14 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
               voiceName: next.voiceName,
               strictVoiceLock: next.strictVoiceLock,
               animationStyle: next.animationStyle,
+              talkSmallImagePath: next.talkSmallImagePath,
+              talkMidImagePath: next.talkMidImagePath,
               talkImagePath: next.talkImagePath,
               blinkImagePath: next.blinkImagePath,
+              waveImagePath: next.waveImagePath,
+              lipSyncEnvelope: _lipSyncEnvelope,
+              lipSyncFrameMs: _lipSyncFrameMs,
+              lipSyncStartedAtMs: _lipSyncStartedAtMs,
               petMediaType: next.petMediaType,
               isSpeaking: _isSpeaking,
               topTodos: next.topTodos,
@@ -144,6 +161,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       _isLoved = false;
       _showMoodPicker = false;
       _isSpeaking = next.isSpeaking;
+      _lipSyncEnvelope = next.lipSyncEnvelope;
+      _lipSyncFrameMs = next.lipSyncFrameMs;
+      _lipSyncStartedAtMs = next.lipSyncStartedAtMs;
       if (openBubble) {
         _mode = _OverlayMode.bubble;
       } else if (_mode == _OverlayMode.bubble) {
@@ -285,8 +305,11 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       voiceName: current.voiceName,
       strictVoiceLock: current.strictVoiceLock,
       animationStyle: current.animationStyle,
+      talkSmallImagePath: current.talkSmallImagePath,
+      talkMidImagePath: current.talkMidImagePath,
       talkImagePath: current.talkImagePath,
       blinkImagePath: current.blinkImagePath,
+      waveImagePath: current.waveImagePath,
       petMediaType: current.petMediaType,
       isSpeaking: false,
       topTodos: _cachedTodos,
@@ -432,8 +455,14 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
         children: [
           PetCharacterView(
             imagePath: imagePath,
+            talkSmallImagePath: p?.talkSmallImagePath,
+            talkMidImagePath: p?.talkMidImagePath,
             talkImagePath: p?.talkImagePath,
             blinkImagePath: p?.blinkImagePath,
+            waveImagePath: p?.waveImagePath,
+            lipSyncEnvelope: _lipSyncEnvelope,
+            lipSyncFrameMs: _lipSyncFrameMs,
+            lipSyncStartedAtMs: _lipSyncStartedAtMs,
             isCustomFile: isCustom,
             size: petSize,
             opacity: _mode != _OverlayMode.idle

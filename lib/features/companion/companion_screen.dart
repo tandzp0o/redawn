@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/media_storage.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
@@ -148,9 +149,10 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
 
             // Active Companion Unified Hero Glass Card
             if (activePet != null)
-              ValueListenableBuilder<bool>(
-                valueListenable: audio.isSpeakingNotifier,
-                builder: (context, speaking, _) {
+              ValueListenableBuilder<LipSyncSnapshot>(
+                valueListenable: audio.lipSyncNotifier,
+                builder: (context, lipSync, _) {
+                  final speaking = lipSync.isSpeaking;
                   return GlassBubbleSurface(
                     enableBlur: true,
                     blurSigma: 18,
@@ -164,10 +166,21 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                             petRow: activePet,
                             expression: 'idle',
                           ),
+                          talkSmallImagePath: activePet.isCustom
+                              ? null
+                              : activeSprites['talk_small'],
+                          talkMidImagePath: activePet.isCustom
+                              ? null
+                              : activeSprites['talk_mid'],
                           talkImagePath:
                               activePet.isCustom ? null : activeSprites['talk'],
                           blinkImagePath:
                               activePet.isCustom ? null : activeSprites['blink'],
+                          waveImagePath:
+                              activePet.isCustom ? null : activeSprites['wave'],
+                          lipSyncEnvelope: lipSync.envelope,
+                          lipSyncFrameMs: lipSync.frameMs,
+                          lipSyncStartedAtMs: lipSync.startedAtEpochMs,
                           isCustomFile: activePet.isCustom,
                           size: 102,
                           isSpeaking: speaking,
@@ -397,8 +410,13 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                           petRow: pet,
                           expression: 'idle',
                         ),
+                        talkSmallImagePath:
+                            pet.isCustom ? null : sprites['talk_small'],
+                        talkMidImagePath:
+                            pet.isCustom ? null : sprites['talk_mid'],
                         talkImagePath: pet.isCustom ? null : sprites['talk'],
                         blinkImagePath: pet.isCustom ? null : sprites['blink'],
+                        waveImagePath: pet.isCustom ? null : sprites['wave'],
                         isCustomFile: pet.isCustom,
                         size: 66,
                         animationStyle: custom.animationStyle ??

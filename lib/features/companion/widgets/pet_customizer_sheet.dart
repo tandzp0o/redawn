@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
+import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
@@ -178,9 +179,10 @@ class _PetCustomizerSheetState extends ConsumerState<PetCustomizerSheet> {
                       horizontal: 14,
                       vertical: 12,
                     ),
-                    child: ValueListenableBuilder<bool>(
-                      valueListenable: audio.isSpeakingNotifier,
-                      builder: (context, speaking, _) {
+                    child: ValueListenableBuilder<LipSyncSnapshot>(
+                      valueListenable: audio.lipSyncNotifier,
+                      builder: (context, lipSync, _) {
+                        final speaking = lipSync.isSpeaking;
                         return Row(
                           children: [
                             PetCharacterView(
@@ -189,10 +191,21 @@ class _PetCustomizerSheetState extends ConsumerState<PetCustomizerSheet> {
                                 petRow: widget.pet,
                                 expression: 'idle',
                               ),
+                              talkSmallImagePath: widget.pet.isCustom
+                                  ? null
+                                  : sprites['talk_small'],
+                              talkMidImagePath: widget.pet.isCustom
+                                  ? null
+                                  : sprites['talk_mid'],
                               talkImagePath:
                                   widget.pet.isCustom ? null : sprites['talk'],
                               blinkImagePath:
                                   widget.pet.isCustom ? null : sprites['blink'],
+                              waveImagePath:
+                                  widget.pet.isCustom ? null : sprites['wave'],
+                              lipSyncEnvelope: lipSync.envelope,
+                              lipSyncFrameMs: lipSync.frameMs,
+                              lipSyncStartedAtMs: lipSync.startedAtEpochMs,
                               isCustomFile: widget.pet.isCustom,
                               size: 112,
                               isSpeaking: speaking,

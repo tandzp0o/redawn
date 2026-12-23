@@ -170,11 +170,15 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
                           petRow: activePet,
                           expression: 'idle',
                         ),
+                        talkSmallImagePath:
+                            isCustom ? null : sprites['talk_small'],
+                        talkMidImagePath: isCustom ? null : sprites['talk_mid'],
                         talkImagePath: isCustom ? null : sprites['talk'],
                         blinkImagePath: isCustom ? null : sprites['blink'],
+                        waveImagePath: isCustom ? null : sprites['wave'],
                         isCustomFile: isCustom,
                         size: 168,
-                        isSpeaking: true,
+                        isSpeaking: false,
                         animationStyle: activeCustom.animationStyle ??
                             defaultAnimationStyleForPet(
                               profile?.activePetId ?? 'gentle_female',
