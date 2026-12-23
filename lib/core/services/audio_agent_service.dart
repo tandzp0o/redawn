@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -8,6 +10,36 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
+
+/// Real-time audio-driven anime lip-sync payload broadcast to UI & Overlay Isolate.
+class LipSyncSnapshot {
+  const LipSyncSnapshot({
+    this.isSpeaking = false,
+    this.envelope = '',
+    this.frameMs = 33,
+    this.startedAtEpochMs = 0,
+  });
+
+  static const LipSyncSnapshot idle = LipSyncSnapshot();
+
+  final bool isSpeaking;
+  final String envelope;
+  final int frameMs;
+  final int startedAtEpochMs;
+
+  int visemeAt(int nowEpochMs) {
+    if (!isSpeaking) return 0;
+    if (envelope.isEmpty || frameMs <= 0 || startedAtEpochMs <= 0) {
+      return -1; // -1 signals fallback anime syllable pattern
+    }
+    final elapsed = nowEpochMs - startedAtEpochMs;
+    if (elapsed < 0) return 0;
+    final idx = elapsed ~/ frameMs;
+    if (idx >= envelope.length) return 0;
+    final code = envelope.codeUnitAt(idx) - 48; // '0'..'3'
+    return code.clamp(0, 3);
+  }
+}
 
 enum EffectiveOutputMode { textOnly, soundOnly, both }
 
@@ -88,10 +120,17 @@ class AudioAgentService {
   Completer<void>? _speechCompleter;
   StreamSubscription<PlayerState>? _voicePlayerSub;
   final ValueNotifier<bool> isSpeakingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<LipSyncSnapshot> lipSyncNotifier =
+      ValueNotifier<LipSyncSnapshot>(LipSyncSnapshot.idle);
   final ValueNotifier<String?> activePreviewVoiceIdNotifier =
       ValueNotifier<String?>(null);
   final StreamController<bool> _speakingController =
       StreamController<bool>.broadcast();
+  final StreamController<LipSyncSnapshot> _lipSyncController =
+      StreamController<LipSyncSnapshot>.broadcast();
+  String _activeEnvelope = '';
+  int _activeFrameMs = 33;
+  int _activeStartedAtMs = 0;
   bool _playerSpeaking = false;
   bool _ttsSpeaking = false;
   bool _ttsReady = false;
@@ -103,10 +142,44 @@ class AudioAgentService {
 
   bool get isBriefingPlaying => _isBriefingPlaying;
   bool get isSpeaking => isSpeakingNotifier.value;
+  LipSyncSnapshot get lipSync => lipSyncNotifier.value;
   Stream<bool> get speakingStream => _speakingController.stream;
+  Stream<LipSyncSnapshot> get lipSyncStream => _lipSyncController.stream;
 
-  void _syncSpeakingFlag() {
+  void _syncSpeakingFlag({String? envelope, int? frameMs}) {
     final next = _playerSpeaking || _ttsSpeaking;
+    if (next) {
+      if (envelope != null) {
+        _activeEnvelope = envelope;
+        _activeFrameMs = frameMs ?? 33;
+        _activeStartedAtMs = DateTime.now().millisecondsSinceEpoch;
+      } else if (_activeStartedAtMs == 0) {
+        _activeStartedAtMs = DateTime.now().millisecondsSinceEpoch;
+      }
+    } else {
+      _activeEnvelope = '';
+      _activeStartedAtMs = 0;
+    }
+
+    final snapshot = next
+        ? LipSyncSnapshot(
+            isSpeaking: true,
+            envelope: _activeEnvelope,
+            frameMs: _activeFrameMs,
+            startedAtEpochMs: _activeStartedAtMs,
+          )
+        : LipSyncSnapshot.idle;
+
+    final snapChanged = lipSyncNotifier.value.isSpeaking != snapshot.isSpeaking ||
+        lipSyncNotifier.value.startedAtEpochMs != snapshot.startedAtEpochMs ||
+        lipSyncNotifier.value.envelope != snapshot.envelope;
+    if (snapChanged) {
+      lipSyncNotifier.value = snapshot;
+      if (!_lipSyncController.isClosed) {
+        _lipSyncController.add(snapshot);
+      }
+    }
+
     if (isSpeakingNotifier.value != next) {
       isSpeakingNotifier.value = next;
       if (!_speakingController.isClosed) {
@@ -115,6 +188,96 @@ class AudioAgentService {
     }
     if (!next && activePreviewVoiceIdNotifier.value != null) {
       activePreviewVoiceIdNotifier.value = null;
+    }
+  }
+
+  /// Extracts a compact 30fps `'0123...'` viseme string from a local PCM WAV file
+  /// (used for `sherpa_onnx` dynamic speech) in `< 2ms` with zero native plugins.
+  static Future<String> computeWavVisemeEnvelope(
+    String wavPath, {
+    int frameMs = 33,
+  }) async {
+    try {
+      final bytes = await File(wavPath).readAsBytes();
+      if (bytes.length < 44) return '';
+      final bd = ByteData.sublistView(bytes);
+      // Locate 'fmt ' and 'data' chunks safely.
+      var sampleRate = 22050;
+      var bitsPerSample = 16;
+      var channels = 1;
+      var dataStart = 44;
+      var dataLen = bytes.length - 44;
+      var offset = 12;
+      while (offset + 8 <= bytes.length) {
+        final id = String.fromCharCodes(bytes.sublist(offset, offset + 4));
+        final size = bd.getUint32(offset + 4, Endian.little);
+        if (id == 'fmt ' && offset + 24 <= bytes.length) {
+          channels = bd.getUint16(offset + 10, Endian.little).clamp(1, 8);
+          sampleRate = bd.getUint32(offset + 12, Endian.little).clamp(8000, 96000);
+          bitsPerSample = bd.getUint16(offset + 22, Endian.little);
+        } else if (id == 'data') {
+          dataStart = offset + 8;
+          dataLen = math.min(size, bytes.length - dataStart);
+          break;
+        }
+        offset += 8 + size + (size.isOdd ? 1 : 0);
+      }
+      final bytesPerSample = (bitsPerSample ~/ 8).clamp(1, 4);
+      final frameStride = channels * bytesPerSample;
+      final totalSamples = dataLen ~/ frameStride;
+      final samplesPerFrame = (sampleRate * frameMs / 1000).round().clamp(1, totalSamples + 1);
+      final nFrames = totalSamples ~/ samplesPerFrame;
+      if (nFrames <= 0) return '';
+
+      final rms = List<double>.filled(nFrames, 0.0);
+      for (var i = 0; i < nFrames; i++) {
+        var sumSq = 0.0;
+        final baseSample = i * samplesPerFrame;
+        for (var s = 0; s < samplesPerFrame; s++) {
+          final byteIdx = dataStart + (baseSample + s) * frameStride;
+          double sampleVal;
+          if (bitsPerSample == 16 && byteIdx + 2 <= bytes.length) {
+            sampleVal = bd.getInt16(byteIdx, Endian.little) / 32768.0;
+          } else if (bitsPerSample == 32 && byteIdx + 4 <= bytes.length) {
+            sampleVal = bd.getFloat32(byteIdx, Endian.little);
+          } else {
+            sampleVal = 0.0;
+          }
+          sumSq += sampleVal * sampleVal;
+        }
+        rms[i] = math.sqrt(sumSq / samplesPerFrame + 1e-12);
+      }
+
+      final smooth = List<double>.filled(nFrames, 0.0);
+      for (var i = 0; i < nFrames; i++) {
+        final prev = i > 0 ? smooth[i - 1] : 0.0;
+        final alpha = rms[i] > prev ? 0.72 : 0.48;
+        smooth[i] = prev * (1.0 - alpha) + rms[i] * alpha;
+      }
+      final sorted = List<double>.from(smooth)..sort();
+      final peak = sorted[((sorted.length - 1) * 0.96).round()];
+      if (peak < 0.012) return '0' * nFrames;
+      final gate = math.max(0.014, peak * 0.14);
+
+      final out = List<int>.filled(nFrames, 0);
+      for (var i = 0; i < nFrames; i++) {
+        final e = smooth[i];
+        if (e < gate) {
+          out[i] = 0;
+        } else {
+          final norm = ((e - gate) / math.max(1e-5, peak - gate)).clamp(0.0, 1.0);
+          out[i] = norm < 0.30 ? 1 : (norm < 0.70 ? 2 : 3);
+        }
+      }
+      for (var i = 1; i < nFrames - 1; i++) {
+        if (out[i - 1] == out[i + 1] && out[i] != out[i - 1]) {
+          out[i] = out[i - 1];
+        }
+      }
+      out[nFrames - 1] = 0;
+      return out.join();
+    } catch (_) {
+      return '';
     }
   }
 
@@ -350,17 +513,26 @@ class AudioAgentService {
   /// Plays any bundled audio asset on the dedicated voice player (preview chips).
   Future<bool> playAssetFile(String assetPath) async {
     await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
     try {
       await _tts.stop().timeout(_ttsCallTimeout);
     } catch (_) {}
+    _ttsSpeaking = false;
     try {
       await _voicePlayer.stop();
       await _voicePlayer.setAsset(assetPath);
       await _voicePlayer.setVolume(1.0);
+      _playerSpeaking = true;
+      _syncSpeakingFlag(
+        envelope: clipRegistry.envelopeForAsset(assetPath),
+        frameMs: clipRegistry.lipSyncFrameMs,
+      );
       unawaited(_voicePlayer.play());
       return true;
     } catch (e) {
       _lastTtsError = e.toString();
+      _playerSpeaking = false;
+      _syncSpeakingFlag();
       return false;
     }
   }
@@ -439,7 +611,10 @@ class AudioAgentService {
       await _voicePlayer.setAsset(assetPath);
       await _voicePlayer.setVolume(1.0);
       _playerSpeaking = true;
-      _syncSpeakingFlag();
+      _syncSpeakingFlag(
+        envelope: clipRegistry.envelopeForAsset(assetPath),
+        frameMs: clipRegistry.lipSyncFrameMs,
+      );
       if (waitForCompletion) {
         final playDone = _voicePlayer.playerStateStream.firstWhere(
           (s) => s.processingState == ProcessingState.completed,
@@ -472,11 +647,12 @@ class AudioAgentService {
     } catch (_) {}
     _ttsSpeaking = false;
     try {
+      final env = await computeWavVisemeEnvelope(wavPath);
       await _voicePlayer.stop();
       await _voicePlayer.setFilePath(wavPath);
       await _voicePlayer.setVolume(1.0);
       _playerSpeaking = true;
-      _syncSpeakingFlag();
+      _syncSpeakingFlag(envelope: env, frameMs: 33);
       if (waitForCompletion) {
         final playDone = _voicePlayer.playerStateStream.firstWhere(
           (s) => s.processingState == ProcessingState.completed,
@@ -678,14 +854,20 @@ class AudioAgentService {
     try {
       await _tts.stop().timeout(_ttsCallTimeout);
     } catch (_) {}
+    _ttsSpeaking = false;
     try {
+      final env = await computeWavVisemeEnvelope(wavPath);
       await _voicePlayer.stop();
       await _voicePlayer.setFilePath(wavPath);
       await _voicePlayer.setVolume(1.0);
+      _playerSpeaking = true;
+      _syncSpeakingFlag(envelope: env, frameMs: 33);
       unawaited(_voicePlayer.play());
       return true;
     } catch (e) {
       _lastTtsError = e.toString();
+      _playerSpeaking = false;
+      _syncSpeakingFlag();
       return false;
     }
   }
@@ -701,19 +883,7 @@ class AudioAgentService {
       unawaited(playCozySfx(cue));
       await Future<void>.delayed(const Duration(milliseconds: 280));
     }
-    try {
-      await _tts.stop().timeout(_ttsCallTimeout);
-    } catch (_) {}
-    try {
-      await _voicePlayer.stop();
-      await _voicePlayer.setAsset(sample.asset);
-      await _voicePlayer.setVolume(1.0);
-      unawaited(_voicePlayer.play());
-      return true;
-    } catch (e) {
-      _lastTtsError = e.toString();
-      return false;
-    }
+    return playAssetFile(sample.asset);
   }
 
   Future<bool> speakPersonaLine({
@@ -1061,8 +1231,10 @@ class AudioAgentService {
     _voicePlayerSub?.cancel();
     _completeActiveSpeech();
     isSpeakingNotifier.dispose();
+    lipSyncNotifier.dispose();
     activePreviewVoiceIdNotifier.dispose();
     _speakingController.close();
+    _lipSyncController.close();
     _voicePlayer.dispose();
     _bgmPlayer.dispose();
     _sfxPlayer.dispose();

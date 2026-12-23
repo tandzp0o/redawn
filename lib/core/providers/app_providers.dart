@@ -136,16 +136,21 @@ class CompanionOrchestrator {
     _actionSub =
         _ref.read(companionDisplayProvider).userActions.listen(_handleAction);
     final audio = _ref.read(audioAgentProvider);
-    _speakingSub = audio.speakingStream.listen((isSpeaking) {
+    _speakingSub = audio.lipSyncStream.listen((snap) {
       unawaited(
-        _ref.read(companionDisplayProvider).broadcastSpeakingState(isSpeaking),
+        _ref.read(companionDisplayProvider).broadcastSpeakingState(
+              snap.isSpeaking,
+              envelope: snap.envelope,
+              frameMs: snap.frameMs,
+              startedAtMs: snap.startedAtEpochMs,
+            ),
       );
     });
   }
 
   final Ref _ref;
   StreamSubscription<CompanionUserAction>? _actionSub;
-  StreamSubscription<bool>? _speakingSub;
+  StreamSubscription<LipSyncSnapshot>? _speakingSub;
   CompanionBubblePayload? _latestPayload;
 
   CompanionBubblePayload? get latestPayload => _latestPayload;
@@ -375,19 +380,30 @@ class CompanionOrchestrator {
 
   static Map<String, String> resolvePetSpritesSync(InstalledPet? petRow) {
     if (petRow == null) {
-      return const {
-        'idle': 'assets/pets/gentle_female/idle.png',
-        'talk': 'assets/pets/gentle_female/talk.png',
-        'blink': 'assets/pets/gentle_female/blink.png',
-      };
+      return builtinPets.first.sprites;
+    }
+    final merged = <String, String>{};
+    if (petRow.isBuiltin) {
+      for (final bp in builtinPets) {
+        if (bp.id == petRow.id) {
+          merged.addAll(bp.sprites);
+          break;
+        }
+      }
     }
     try {
       final map = jsonDecode(petRow.configJson) as Map<String, dynamic>;
       final raw = (map['sprites'] as Map<String, dynamic>?) ?? const {};
-      return raw.map((k, v) => MapEntry(k, v.toString()));
-    } catch (_) {
-      return const {'idle': 'assets/pets/gentle_female/idle.png'};
+      raw.forEach((k, v) {
+        if (v != null && v.toString().isNotEmpty) {
+          merged.putIfAbsent(k, () => v.toString());
+        }
+      });
+    } catch (_) {}
+    if (merged.isEmpty) {
+      return builtinPets.first.sprites;
     }
+    return merged;
   }
 
   static String resolvePetImagePathSync({
@@ -529,8 +545,14 @@ class CompanionOrchestrator {
       voiceName: voice.shortName,
       strictVoiceLock: binding.strictLock,
       animationStyle: animStyle,
+      talkSmallImagePath: isCustom ? null : sprites['talk_small'],
+      talkMidImagePath: isCustom ? null : sprites['talk_mid'],
       talkImagePath: isCustom ? null : sprites['talk'],
       blinkImagePath: isCustom ? null : sprites['blink'],
+      waveImagePath: isCustom ? null : sprites['wave'],
+      lipSyncEnvelope: _ref.read(audioAgentProvider).lipSync.envelope,
+      lipSyncFrameMs: _ref.read(audioAgentProvider).lipSync.frameMs,
+      lipSyncStartedAtMs: _ref.read(audioAgentProvider).lipSync.startedAtEpochMs,
       petMediaType: mediaType,
       isSpeaking: _ref.read(audioAgentProvider).isSpeaking,
       topTodos: pendingTodos

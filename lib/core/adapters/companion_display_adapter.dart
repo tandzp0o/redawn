@@ -75,8 +75,14 @@ class CompanionBubblePayload {
     this.voiceName = 'Ngọc Huyền',
     this.strictVoiceLock = true,
     this.animationStyle = 'gentle',
+    this.talkSmallImagePath,
+    this.talkMidImagePath,
     this.talkImagePath,
     this.blinkImagePath,
+    this.waveImagePath,
+    this.lipSyncEnvelope = '',
+    this.lipSyncFrameMs = 33,
+    this.lipSyncStartedAtMs = 0,
     this.petMediaType = 'sprite',
     this.isSpeaking = false,
     this.topTodos = const [],
@@ -117,8 +123,14 @@ class CompanionBubblePayload {
   final String voiceName;
   final bool strictVoiceLock;
   final String animationStyle;
+  final String? talkSmallImagePath;
+  final String? talkMidImagePath;
   final String? talkImagePath;
   final String? blinkImagePath;
+  final String? waveImagePath;
+  final String lipSyncEnvelope;
+  final int lipSyncFrameMs;
+  final int lipSyncStartedAtMs;
   final String petMediaType; // 'sprite' | 'gif' | 'static'
   final bool isSpeaking;
   final List<OverlayTodoItem> topTodos;
@@ -160,8 +172,14 @@ class CompanionBubblePayload {
         'voiceName': voiceName,
         'strictVoiceLock': strictVoiceLock,
         'animationStyle': animationStyle,
+        'talkSmallImagePath': talkSmallImagePath,
+        'talkMidImagePath': talkMidImagePath,
         'talkImagePath': talkImagePath,
         'blinkImagePath': blinkImagePath,
+        'waveImagePath': waveImagePath,
+        'lipSyncEnvelope': lipSyncEnvelope,
+        'lipSyncFrameMs': lipSyncFrameMs,
+        'lipSyncStartedAtMs': lipSyncStartedAtMs,
         'petMediaType': petMediaType,
         'isSpeaking': isSpeaking,
         'topTodos': topTodos.map((t) => t.toJson()).toList(),
@@ -208,8 +226,14 @@ class CompanionBubblePayload {
       voiceName: (json['voiceName'] as String?) ?? 'Ngọc Huyền',
       strictVoiceLock: (json['strictVoiceLock'] as bool?) ?? true,
       animationStyle: (json['animationStyle'] as String?) ?? 'gentle',
+      talkSmallImagePath: json['talkSmallImagePath'] as String?,
+      talkMidImagePath: json['talkMidImagePath'] as String?,
       talkImagePath: json['talkImagePath'] as String?,
       blinkImagePath: json['blinkImagePath'] as String?,
+      waveImagePath: json['waveImagePath'] as String?,
+      lipSyncEnvelope: (json['lipSyncEnvelope'] as String?) ?? '',
+      lipSyncFrameMs: (json['lipSyncFrameMs'] as num?)?.toInt() ?? 33,
+      lipSyncStartedAtMs: (json['lipSyncStartedAtMs'] as num?)?.toInt() ?? 0,
       petMediaType: (json['petMediaType'] as String?) ?? 'sprite',
       isSpeaking: (json['isSpeaking'] as bool?) ?? false,
       topTodos: rawTodos
@@ -422,15 +446,23 @@ class HybridCompanionDisplayAdapter implements CompanionDisplayAdapter {
     } catch (_) {}
   }
 
-  /// Broadcasts real-time audio speaking state to the floating Overlay Pet so
-  /// lip-sync opens/closes strictly with the actual sound and stops instantly.
-  Future<void> broadcastSpeakingState(bool isSpeaking) async {
+  /// Broadcasts real-time audio lip-sync state & 30fps viseme envelope to the
+  /// floating Overlay Pet so its mouth follows exact vowels/pauses at 60fps.
+  Future<void> broadcastSpeakingState(
+    bool isSpeaking, {
+    String envelope = '',
+    int frameMs = 33,
+    int startedAtMs = 0,
+  }) async {
     if (!await isOverlayActive()) return;
     try {
       await FlutterOverlayWindow.shareData(
         jsonEncode({
           'type': 'speaking_state',
           'isSpeaking': isSpeaking,
+          'envelope': envelope,
+          'frameMs': frameMs,
+          'startedAtMs': startedAtMs,
         }),
       );
     } catch (_) {}

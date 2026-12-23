@@ -198,14 +198,23 @@ const List<VoxCpmPreviewEntry> kVoxCpmPreviewSamples = [
 /// offline voice clips generated with VieNeu-TTS v3 Turbo (Apache-2.0).
 class VoiceClipRegistry {
   static const String manifestAssetPath = 'assets/audio/voices/manifest.json';
+  static const String lipSyncAssetPath = 'assets/audio/voices/lip_sync.json';
 
   final Map<String, VoiceClipEntry> _exactIndex = {};
   final Map<String, List<VoiceClipEntry>> _byPersona = {};
+  final Map<String, String> _lipSyncEnvelopes = {};
+  int _lipSyncFrameMs = 33;
   Future<void>? _loadFuture;
   bool _loaded = false;
 
   bool get isLoaded => _loaded;
   int get clipCount => _exactIndex.length;
+  int get lipSyncFrameMs => _lipSyncFrameMs;
+  int get lipSyncCount => _lipSyncEnvelopes.length;
+
+  /// Returns compact `'0123...'` 30fps viseme envelope string for a bundled `.m4a` asset.
+  String envelopeForAsset(String assetPath) =>
+      _lipSyncEnvelopes[assetPath] ?? '';
 
   /// Must stay 1:1 with `normalize_match_key` in `tools/generate_voices/generate_redawn_voices.py`.
   static String normalizeKey(String text) {
@@ -251,8 +260,25 @@ class VoiceClipRegistry {
       loadFromDecodedManifest(decoded);
     } catch (_) {
       _loaded = true;
-    } finally {
-      _loadFuture = null;
+    }
+    try {
+      final lipRaw = await rootBundle.loadString(lipSyncAssetPath);
+      final lipDecoded = jsonDecode(lipRaw) as Map<String, dynamic>;
+      loadLipSyncFromDecoded(lipDecoded);
+    } catch (_) {}
+    _loadFuture = null;
+  }
+
+  void loadLipSyncFromDecoded(Map<String, dynamic> decoded) {
+    _lipSyncEnvelopes.clear();
+    _lipSyncFrameMs = (decoded['frameMs'] as num?)?.toInt() ?? 33;
+    final map = decoded['envelopes'];
+    if (map is Map) {
+      map.forEach((k, v) {
+        if (k is String && v is String && v.isNotEmpty) {
+          _lipSyncEnvelopes[k] = v;
+        }
+      });
     }
   }
 
