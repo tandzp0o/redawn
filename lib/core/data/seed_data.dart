@@ -88,8 +88,11 @@ const List<SeedPet> builtinPets = [
     subtitle: 'Áo len kem ấm áp',
     sprites: {
       'idle': 'assets/pets/gentle_female/idle.png',
+      'talk_small': 'assets/pets/gentle_female/talk_small.png',
+      'talk_mid': 'assets/pets/gentle_female/talk_mid.png',
       'talk': 'assets/pets/gentle_female/talk.png',
       'blink': 'assets/pets/gentle_female/blink.png',
+      'wave': 'assets/pets/gentle_female/wave.png',
       'comforting': 'assets/pets/gentle_female/comforting.png',
       'happy': 'assets/pets/gentle_female/idle.png',
       'cheering': 'assets/pets/gentle_female/talk.png',
@@ -103,6 +106,8 @@ const List<SeedPet> builtinPets = [
     subtitle: 'Hoodie đào tươi vui',
     sprites: {
       'idle': 'assets/pets/cheerful_female/closed.png',
+      'talk_small': 'assets/pets/cheerful_female/talk_small.png',
+      'talk_mid': 'assets/pets/cheerful_female/talk_mid.png',
       'talk': 'assets/pets/cheerful_female/idle.png',
       'blink': 'assets/pets/cheerful_female/blink.png',
       'comforting': 'assets/pets/cheerful_female/closed.png',
@@ -118,6 +123,8 @@ const List<SeedPet> builtinPets = [
     subtitle: 'Ghi-lê đen lịch thiệp',
     sprites: {
       'idle': 'assets/pets/attentive_butler/idle.png',
+      'talk_small': 'assets/pets/attentive_butler/talk_small.png',
+      'talk_mid': 'assets/pets/attentive_butler/talk_mid.png',
       'talk': 'assets/pets/attentive_butler/talk.png',
       'blink': 'assets/pets/attentive_butler/blink.png',
       'comforting': 'assets/pets/attentive_butler/idle.png',
@@ -133,6 +140,8 @@ const List<SeedPet> builtinPets = [
     subtitle: 'Vest đen lạnh lùng',
     sprites: {
       'idle': 'assets/pets/cold_ceo/idle.png',
+      'talk_small': 'assets/pets/cold_ceo/talk_small.png',
+      'talk_mid': 'assets/pets/cold_ceo/talk_mid.png',
       'talk': 'assets/pets/cold_ceo/talk.png',
       'blink': 'assets/pets/cold_ceo/blink.png',
       'strict': 'assets/pets/cold_ceo/idle.png',
@@ -148,6 +157,8 @@ const List<SeedPet> builtinPets = [
     subtitle: 'Hoàng thượng khăn len',
     sprites: {
       'idle': 'assets/pets/mochi_cat/closed.png',
+      'talk_small': 'assets/pets/mochi_cat/talk_small.png',
+      'talk_mid': 'assets/pets/mochi_cat/talk_mid.png',
       'talk': 'assets/pets/mochi_cat/idle.png',
       'blink': 'assets/pets/mochi_cat/blink.png',
       'comforting': 'assets/pets/mochi_cat/closed.png',
