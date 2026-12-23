@@ -314,9 +314,9 @@ void main() {
       expect(roundTrip['gentle_female']?.strictVoiceLock, isTrue);
     });
 
-    test('all 5 built-in pets have idle, talk, and blink animation sprites on disk', () async {
+    test('all 5 built-in pets have full 4-viseme + blink sprites and lip_sync.json covers all 108 clips', () async {
       for (final pet in builtinPets) {
-        for (final key in const ['idle', 'talk', 'blink']) {
+        for (final key in const ['idle', 'talk_small', 'talk_mid', 'talk', 'blink']) {
           final path = pet.sprites[key];
           expect(path, isNotNull, reason: 'Missing $key sprite for ${pet.id}');
           expect(
@@ -326,6 +326,21 @@ void main() {
           );
         }
       }
+      expect(await File('assets/pets/gentle_female/wave.png').exists(), isTrue);
+
+      final lipFile = File('assets/audio/voices/lip_sync.json');
+      expect(await lipFile.exists(), isTrue);
+      final lipDecoded =
+          jsonDecode(await lipFile.readAsString()) as Map<String, dynamic>;
+      final registry = VoiceClipRegistry();
+      registry.loadLipSyncFromDecoded(lipDecoded);
+      expect(registry.lipSyncFrameMs, 33);
+      expect(registry.lipSyncCount, 108);
+      final env = registry.envelopeForAsset(
+        'assets/audio/voices/gentle_female/morning_greeting_default_0.m4a',
+      );
+      expect(env.length, greaterThan(40));
+      expect(RegExp(r'^[0-3]+$').hasMatch(env), isTrue);
     });
   });
 }

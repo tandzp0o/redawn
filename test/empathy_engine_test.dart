@@ -335,6 +335,20 @@ void main() {
       expect(decoded.topTodos.length, 1);
       expect(decoded.topTodos.first.title, 'Gửi báo cáo');
       expect(decoded.fallbackLines, ['Nhìn anh làm gì?']);
+
+      const snap = LipSyncSnapshot(
+        isSpeaking: true,
+        envelope: '01230',
+        frameMs: 33,
+        startedAtEpochMs: 1000,
+      );
+      expect(snap.visemeAt(1000), 0);
+      expect(snap.visemeAt(1033), 1);
+      expect(snap.visemeAt(1066), 2);
+      expect(snap.visemeAt(1099), 3);
+      expect(snap.visemeAt(1132), 0);
+      expect(snap.visemeAt(2000), 0);
+      expect(LipSyncSnapshot.idle.visemeAt(1050), 0);
     });
 
     test('filterInstalledLocalViVoices keeps only installed local Vietnamese voices', () {
