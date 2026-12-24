@@ -1,7 +1,7 @@
 name: redawn
 description: "ReDawn — Local-First Cozy Alarm, To-do & Companion App"
 publish_to: 'none'
-version: 0.6.0+11
+version: 0.7.0+12
 
 environment:
   sdk: ^3.14.3
@@ -51,6 +51,12 @@ flutter:
     - assets/pets/cream_bunny/
     - assets/pets/snow_fox/
     - assets/pets/cozy_senior/
+    - assets/pets/red_panda/
+    - assets/pets/cloud_dragon/
+    - assets/pets/cozy_penguin/
+    - assets/pets/tea_maid/
+    - assets/pets/book_girl/
+    - assets/pets/sunny_junior/
     - assets/audio/rings/
     - assets/audio/bgm/
     - assets/audio/sfx/

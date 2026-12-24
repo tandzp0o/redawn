@@ -68,11 +68,16 @@ def chroma_key_frame(rgb: np.ndarray) -> Image.Image:
     spill = (edge | (green_excess > 14.0)) & (g > max_rb)
     arr[:, :, 1][spill] = np.minimum(g[spill], max_rb[spill] + 2.0)
 
-    # Clear faint Veo watermark near bottom-right green corner (bottom 45px, right 95px)
+    # Clear faint Veo watermark ONLY on green background pixels near bottom-right corner
+    # (never punch a notch out of opaque character fur, tails, or sleeves!).
     if h >= 400 and w >= 400:
         wm = np.zeros((h, w), dtype=bool)
         wm[h - 48 :, w - 100 :] = True
-        alpha[wm & ((green_excess > 4.0) | (r < 220))] = 0.0
+        near_bg = np.zeros((h, w), dtype=bool)
+        for dy in (-3, 0, 3):
+            for dx in (-3, 0, 3):
+                near_bg |= np.roll(np.roll(bg, dy, axis=0), dx, axis=1)
+        alpha[wm & near_bg & (green_excess > 10.0)] = 0.0
 
     alpha[alpha < 22.0] = 0.0
     arr[:, :, 3] = alpha
