@@ -10,6 +10,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
+import 'package:redawn/features/radio/radio_audio_registry.dart';
 import 'package:redawn/features/radio/radio_catalog.dart';
 
 /// Real-time audio-driven anime lip-sync payload broadcast to UI & Overlay Isolate.
@@ -66,8 +67,10 @@ class AudioAgentService {
   AudioAgentService({
     OfflineAiVoiceService? offlineAiVoice,
     VoiceClipRegistry? clipRegistry,
+    RadioAudioRegistry? radioRegistry,
   })  : offlineAiVoice = offlineAiVoice ?? OfflineAiVoiceService(),
-        clipRegistry = clipRegistry ?? VoiceClipRegistry() {
+        clipRegistry = clipRegistry ?? VoiceClipRegistry(),
+        radioRegistry = radioRegistry ?? RadioAudioRegistry() {
     _tts.setCompletionHandler(() {
       _ttsSpeaking = false;
       _syncSpeakingFlag();
@@ -92,11 +95,13 @@ class AudioAgentService {
       _syncSpeakingFlag();
     });
     unawaited(this.clipRegistry.ensureLoaded());
+    unawaited(this.radioRegistry.ensureLoaded());
     unawaited(ensureTtsReady());
   }
 
   final OfflineAiVoiceService offlineAiVoice;
   final VoiceClipRegistry clipRegistry;
+  final RadioAudioRegistry radioRegistry;
   static const Duration _ttsCallTimeout = Duration(seconds: 3);
   static const Duration _setEngineTimeout = Duration(seconds: 4);
   static const Duration _maxSpeechWait = Duration(seconds: 20);
@@ -125,6 +130,11 @@ class AudioAgentService {
       ValueNotifier<LipSyncSnapshot>(LipSyncSnapshot.idle);
   final ValueNotifier<String?> activePreviewVoiceIdNotifier =
       ValueNotifier<String?>(null);
+  final ValueNotifier<int> radioCueIndexNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<double> radioProgressNotifier = ValueNotifier<double>(0.0);
+  final ValueNotifier<List<String>> radioSubtitleLinesNotifier =
+      ValueNotifier<List<String>>(const []);
+  StreamSubscription<Duration>? _radioPositionSub;
   final StreamController<bool> _speakingController =
       StreamController<bool>.broadcast();
   final StreamController<LipSyncSnapshot> _lipSyncController =
@@ -1262,8 +1272,9 @@ class AudioAgentService {
     } catch (_) {}
   }
 
-  /// Plays a full 15-30s Motivational Mini-Radio episode with cozy looping BGM,
-  /// animated line-by-line subtitles, and strictly locked character voice.
+  /// Plays a continuous 20-28s Motivational Mini-Radio episode with cozy looping
+  /// stereo BGM and millisecond-exact subtitle sync driven directly by
+  /// `_voicePlayer.positionStream` (zero polling jank, zero full-screen rebuilds).
   Future<void> playRadioEpisode({
     required RadioEpisode episode,
     required String personaId,
@@ -1274,20 +1285,17 @@ class AudioAgentService {
     String? customBgmPath,
     double bgmVolume = 0.24,
     String? preferredVariant,
-    required void Function(int lineIndex, double progress) onProgress,
     required VoidCallback onCompleted,
   }) async {
     await stopAll();
     _isRadioPlaying = true;
+    radioCueIndexNotifier.value = 0;
+    radioProgressNotifier.value = 0.0;
+    radioSubtitleLinesNotifier.value = episode.lines;
+
     await _configureAudioSession();
     await clipRegistry.ensureLoaded();
-
-    final lines = episode.lines;
-    final total = lines.isEmpty ? 1 : lines.length;
-    final isLockedStudio =
-        strictVoiceLock &&
-        (voiceProfile.studioPersonaId != null ||
-            voiceProfile.isAuditionSampleOnly);
+    await radioRegistry.ensureLoaded();
 
     try {
       if (soundEnabled) {
@@ -1296,98 +1304,140 @@ class AudioAgentService {
           customFilePath: customBgmPath,
           volume: bgmVolume,
         );
-        // Warm 0.9s musical intro before voice enters (radio feel).
+        // Warm 0.9s musical intro before voice enters (Morning Radio feel).
         await Future<void>.delayed(const Duration(milliseconds: 900));
       }
+      if (!_isRadioPlaying) return;
 
-      for (var i = 0; i < lines.length; i++) {
-        if (!_isRadioPlaying) return;
-        final line = lines[i];
-        onProgress(i, (i + 0.12) / total);
+      // Priority 1: Pre-rendered continuous 20-28s Studio Radio `.m4a` with
+      // millisecond-exact sentence cues from `radio_manifest.json`.
+      final studioEntry = soundEnabled
+          ? radioRegistry.findEpisode(
+              studioPersonaId: voiceProfile.studioPersonaId,
+              episodeId: episode.id,
+              allowPersonaFallback: !strictVoiceLock,
+            )
+          : null;
 
-        final isFirst = i == 0;
-        final isLast = i == lines.length - 1;
-        final lineTrigger = isFirst
-            ? episode.triggerKey
-            : (isLast ? 'closing' : 'tap_random');
+      if (studioEntry != null) {
+        final cueTexts = studioEntry.cues.isNotEmpty
+            ? studioEntry.cues.map((c) => c.text).toList()
+            : episode.lines;
+        radioSubtitleLinesNotifier.value = cueTexts;
+        final totalMs = studioEntry.durationMs > 0
+            ? studioEntry.durationMs
+            : 22000;
 
-        bool spoke = false;
-        if (soundEnabled) {
-          if (!isLockedStudio) {
-            spoke = await speakWithVoice(
-              text: line,
-              voice: voiceProfile,
-              personaId: personaId,
-              triggerReason: lineTrigger,
-              preferredVariant: preferredVariant,
-              strictVoiceLock: strictVoiceLock,
-              allowTriggerFallback: true,
-              waitForCompletion: true,
-            );
-          } else {
-            // For locked Studio voices: check exact match first (supports future
-            // full Colab radio packs!). Otherwise voice the opening + closing
-            // beats in the exact same Studio timbre and pace middle heartfelt
-            // beats softly over the warm piano/guitar BGM so the speaker NEVER
-            // shifts to a different engine.
-            final exactClip = clipRegistry.findClipForVoice(
-              voiceProfile,
-              text: line,
-              triggerReason: lineTrigger,
-              preferredVariant: preferredVariant,
-              allowTriggerFallback: false,
-            );
-            if (exactClip != null) {
-              spoke = await _playVoiceAsset(
-                exactClip,
-                waitForCompletion: true,
-              );
-            } else if (isFirst || isLast) {
-              spoke = await speakWithVoice(
-                text: line,
-                voice: voiceProfile,
-                personaId: personaId,
-                triggerReason: lineTrigger,
-                preferredVariant: preferredVariant,
-                strictVoiceLock: true,
-                allowTriggerFallback: true,
-                waitForCompletion: true,
-              );
-            }
+        await _radioPositionSub?.cancel();
+        _radioPositionSub = _voicePlayer.positionStream.listen((pos) {
+          if (!_isRadioPlaying) return;
+          final ms = pos.inMilliseconds;
+          final nextCue = studioEntry.cueIndexAt(ms);
+          if (radioCueIndexNotifier.value != nextCue) {
+            radioCueIndexNotifier.value = nextCue;
           }
-        }
+          final nextFrac = (ms / totalMs).clamp(0.0, 0.99);
+          if ((nextFrac - radioProgressNotifier.value).abs() >= 0.008) {
+            radioProgressNotifier.value = nextFrac;
+          }
+        });
 
-        if (!_isRadioPlaying) return;
-
-        // Calculate gentle reading pace if silent or poetic middle beat.
-        final wordCount = line.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-        final holdMs = spoke
-            ? 850
-            : (2800 + wordCount * 155).clamp(3600, 6800);
-        const stepMs = 120;
-        var elapsed = 0;
-        while (elapsed < holdMs && _isRadioPlaying) {
-          await Future<void>.delayed(const Duration(milliseconds: stepMs));
-          elapsed += stepMs;
-          final lineFrac = (elapsed / holdMs).clamp(0.0, 1.0);
-          final overall = ((i + 0.15 + 0.85 * lineFrac) / total).clamp(0.0, 0.98);
-          onProgress(i, overall);
+        await _playVoiceAsset(studioEntry.asset, waitForCompletion: true);
+        await _radioPositionSub?.cancel();
+        _radioPositionSub = null;
+      } else if (soundEnabled &&
+          voiceProfile.studioPersonaId == null &&
+          !voiceProfile.isAuditionSampleOnly) {
+        // Priority 2: Pure dynamic ONNX voice — synthesize full transcript into
+        // ONE seamless WAV file so playback stays continuous with zero gaps!
+        final installed = await offlineAiVoice.installedPackIds();
+        final chosenPackId = OfflineAiVoiceService.selectPackForVoice(
+          voiceProfile,
+          installed,
+          strictLock: strictVoiceLock,
+        );
+        final fullText = episode.lines.join(' ');
+        final wavPath = chosenPackId != null
+            ? await offlineAiVoice.synthesizeToWavFile(
+                text: fullText,
+                personaId: personaId,
+                personaSpeechRate: voiceProfile.speechRate,
+                packIdOverride: chosenPackId,
+              )
+            : null;
+        if (wavPath != null && _isRadioPlaying) {
+          final charTotals =
+              episode.lines.map((l) => math.max(10, l.length)).toList();
+          final allChars = charTotals.fold<int>(0, (s, v) => s + v);
+          await _radioPositionSub?.cancel();
+          _radioPositionSub = _voicePlayer.positionStream.listen((pos) {
+            if (!_isRadioPlaying) return;
+            final durMs = _voicePlayer.duration?.inMilliseconds ?? 22000;
+            final frac = (pos.inMilliseconds / math.max(1, durMs)).clamp(0.0, 0.99);
+            if ((frac - radioProgressNotifier.value).abs() >= 0.008) {
+              radioProgressNotifier.value = frac;
+            }
+            var acc = 0.0;
+            var cueIdx = episode.lines.length - 1;
+            for (var i = 0; i < charTotals.length; i++) {
+              acc += charTotals[i] / allChars;
+              if (frac < acc) {
+                cueIdx = i;
+                break;
+              }
+            }
+            if (radioCueIndexNotifier.value != cueIdx) {
+              radioCueIndexNotifier.value = cueIdx;
+            }
+          });
+          await _playVoiceFile(wavPath, waitForCompletion: true);
+          await _radioPositionSub?.cancel();
+          _radioPositionSub = null;
+        } else {
+          await _paceRadioSilently(episode.lines);
         }
+      } else {
+        // Silent / text-only reading pace (or audition sample with no full radio track).
+        await _paceRadioSilently(episode.lines);
       }
 
       if (_isRadioPlaying) {
-        onProgress(lines.isEmpty ? 0 : lines.length - 1, 1.0);
-        // Gentle 1.8s BGM outro fade.
+        final linesCount = radioSubtitleLinesNotifier.value.length;
+        if (linesCount > 0) {
+          radioCueIndexNotifier.value = linesCount - 1;
+        }
+        radioProgressNotifier.value = 1.0;
+        // Gentle 1.8s BGM outro fade-out.
         if (soundEnabled) {
           for (var step = 5; step >= 1 && _isRadioPlaying; step--) {
             await setRadioBgmVolume(bgmVolume * (step / 6));
-            await Future<void>.delayed(const Duration(milliseconds: 320));
+            await Future<void>.delayed(const Duration(milliseconds: 300));
           }
         }
       }
     } finally {
+      await _radioPositionSub?.cancel();
+      _radioPositionSub = null;
       await stopAll();
       onCompleted();
+    }
+  }
+
+  Future<void> _paceRadioSilently(List<String> lines) async {
+    final total = math.max(1, lines.length);
+    for (var i = 0; i < lines.length && _isRadioPlaying; i++) {
+      radioCueIndexNotifier.value = i;
+      final wordCount =
+          lines[i].split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      final holdMs = (2800 + wordCount * 165).clamp(3600, 6200);
+      const tickMs = 80;
+      var elapsed = 0;
+      while (elapsed < holdMs && _isRadioPlaying) {
+        await Future<void>.delayed(const Duration(milliseconds: tickMs));
+        elapsed += tickMs;
+        final frac = ((i + elapsed / holdMs) / total).clamp(0.0, 0.99);
+        radioProgressNotifier.value = frac;
+      }
     }
   }
 
@@ -1418,6 +1468,8 @@ class AudioAgentService {
   Future<void> stopAll() async {
     _isBriefingPlaying = false;
     _isRadioPlaying = false;
+    await _radioPositionSub?.cancel();
+    _radioPositionSub = null;
     _playerSpeaking = false;
     _ttsSpeaking = false;
     activePreviewVoiceIdNotifier.value = null;
@@ -1436,10 +1488,14 @@ class AudioAgentService {
 
   void dispose() {
     _voicePlayerSub?.cancel();
+    _radioPositionSub?.cancel();
     _completeActiveSpeech();
     isSpeakingNotifier.dispose();
     lipSyncNotifier.dispose();
     activePreviewVoiceIdNotifier.dispose();
+    radioCueIndexNotifier.dispose();
+    radioProgressNotifier.dispose();
+    radioSubtitleLinesNotifier.dispose();
     _speakingController.close();
     _lipSyncController.close();
     _voicePlayer.dispose();
