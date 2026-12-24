@@ -29,18 +29,19 @@
 ---
 
 ## 2. Sync Metadata
-- `memory_revision`: `14`
-- `project_version`: `0.6.0-beta` (`0.6.0+11`)
+- `memory_revision`: `15`
+- `project_version`: `0.7.0-beta` (`0.7.0+12`)
 - `branch`: `main` (duy nhất)
 - `github_repo`: `https://github.com/tandzp0o/redawn`
-- `latest_release`: `v0.6.0-beta` (`https://github.com/tandzp0o/redawn/releases/tag/v0.6.0-beta`)
+- `latest_release`: `v0.7.0-beta` (`https://github.com/tandzp0o/redawn/releases/tag/v0.7.0-beta`)
 - `last_updated`: `2026-12-24`
 - `flutter_sdk`: `3.50.3` (Dart `3.14.3`)
 - `android_sdk`: `compileSdk = 37`, `minSdk = 24`, `targetSdk = 36`, `ndk = 28.2.13676358`
 - `last_verified`:
-  - `flutter analyze`: **0 issues** (`No issues found!`, 38.5s)
+  - `flutter analyze`: **0 issues** (`No issues found!`, 10.0s)
   - `flutter test`: **20/20 passed** (`empathy_engine_test.dart`, `theme_config_test.dart`, `comic_bubble_widget_test.dart`, `offline_ai_voice_test.dart`)
-  - **9 Pet/Nhân vật tích hợp (65 PNG RGBA, `8.18 MB`):** 100% khung biểu cảm trích xuất trực tiếp từ **Google Flow** (5 video `Veo 3.1 - Lite` 720p + 4 bộ ảnh 2K `Nano Banana 3` miễn phí `0 tín dụng`; còn **`8 tín dụng Google Flow`** dự phòng).
+  - **15 Pet/Nhân vật tích hợp (124 PNG RGBA, `15.16 MB`):** 100% khung hình **Google Flow** — 14 nhân vật từ video **`Veo 3.1 - Lite` (720p)** + `cream_bunny` giữ nguyên tai cụp đầy đủ từ 2K `Nano Banana 3` (tất cả đủ trọn bộ 8 khóa: `idle`, `talk_small`, `talk_mid`, `talk`, `blink`, `wave`, `wink`, `avatar`).
+  - **Google Flow credit còn lại:** tài khoản `/u/2/` (`PRO`, reset `09:58 vào 17 thg 1`) còn **`950 / 1.050 tín dụng`**!
   - 108/108 clip `.m4a` có envelope khẩu hình 30fps trong `assets/audio/voices/lip_sync.json` (`25.9 KB`).
 
 ---
@@ -56,26 +57,27 @@
 5. **60fps Anchored Anime Rig (100% Google Flow Art, KHÔNG nhún):**
    - Thân/vai/vị trí **đứng yên cố định 100%** (không bob/breath/sway/nod).
    - `PetCharacterView` (`IndexedStack` GPU cache, 7 slot: `0` `idle`, `1` `talk_small`, `2` `talk_mid`, `3` `talk`, `4` `blink`, `5` `wave`, `6` `wink`), điều khiển bằng `Ticker` 60/120fps đồng bộ `lip_sync.json` + `computeWavVisemeEnvelope` (WAV `sherpa_onnx`).
-   - **5 nhân vật chính (`Veo 3.1 - Lite` 720p, đủ 7 slot + `avatar`):** `gentle_female` (Linh), `cheerful_female` (Na), `attentive_butler` (Sebastian), `cold_ceo` (Minh Triết), `mochi_cat` (Mèo Mochi — ghép mặt Flow lên thân đầy đủ không cắt mép).
-   - **4 nhân vật mới (`Nano Banana 3` 2K miễn phí, đủ `idle`/`talk_mid`/`talk`/`blink`/`wink`/`avatar`):** `shiba_pup` (Cún Shiba Bơ), `cream_bunny` (Thỏ Kem Bông), `snow_fox` (Tiểu Hồ Ly Tuyết), `cozy_senior` (Học trưởng Minh Khang).
+   - **15 Pet/Nhân vật built-in (đủ 8 asset khóa khung):**
+     - Nhóm đầu (5): `gentle_female` (Linh), `cheerful_female` (Na), `attentive_butler` (Sebastian), `cold_ceo` (Minh Triết), `mochi_cat` (Mèo Mochi).
+     - Nhóm 2 (4): `shiba_pup` (Cún Shiba Bơ), `cream_bunny` (Thỏ Kem Bông — 2K full tai cụp), `snow_fox` (Tiểu Hồ Ly Tuyết), `cozy_senior` (Học trưởng Minh Khang — đẩy kính).
+     - Nhóm 3 (6 mới): `red_panda` (Gấu Đỏ Hạt Dẻ), `cloud_dragon` (Bé Rồng Mây), `cozy_penguin` (Cánh Cụt Pingu), `tea_maid` (Hầu gái Yến Nhi), `book_girl` (An Nhiên mọt sách), `sunny_junior` (Học đệ Minh Khôi).
    - Hỗ trợ upload Pet `.gif`/`.webp` nguyên bản qua `FilePicker.pickFiles(type: FileType.image)`.
 6. **iPhone Liquid Glass Bubble UI:** `LiquidGlassBackdrop`, `GlassBubbleSurface`, `GlassFloatingNavBar`, `ComicSpeechBubble` kiểu bong bóng kính (6 theme built-in, gồm `aurora_glass`).
-7. **Logo cố định + Thông báo động theo Pet:** Logo ReDawn giữ nguyên, 5 Pet chính có icon thông báo riêng, 4 Pet mới fallback an toàn về `ic_notif_redawn`.
+7. **Logo cố định + Thông báo động theo Pet:** 5 Pet chính có icon thông báo riêng, 10 Pet mở rộng fallback an toàn về `ic_notif_redawn`.
 
 ---
 
 ## 4. Verified Technical Pitfalls & Fixes (Đọc kỹ để không vấp lại)
-- **Không tự vẽ miệng bằng Python:** Khẩu hình tự vẽ gây lệch nét vẽ so với AI frame. Dùng **Google Flow**: `Veo 3.1 - Lite` (set cùng ảnh cho `Bắt đầu` & `Kết thúc`, khóa tay luôn trong khung) + `Nano Banana 3` (`0 tín dụng`!).
-- **Khử nền xanh & watermark Flow:** Dùng `tools/extract_flow_video_assets.py` (video MP4) và `tools/process_flow_new_pet.py` (ảnh 2K, hòa trộn vùng mặt vào `idle.png` khóa alpha/viền ngoài, không nhảy khung).
-- **Không dùng Animated WebP/GIF cho Pet chính:** WebP 72-frame nặng ~1.16 MB/Pet và lặp mù không khớp audio; bộ PNG `IndexedStack` chỉ ~0.9 MB/Pet, nét hơn và dừng miệng đúng cuối câu audio.
-- **Tách riêng VoiceStudio:** `debpalash/VoiceStudio` (AGPL-3.0, nặng nhiều GB) chỉ nên dùng ngoài máy tính/Colab qua API `localhost:3900/v1`, không nhúng vào APK.
+- **Bug watermark `Veo` góc dưới phải (`extract_flow_video_assets.py`):** Mask cũ lẹm vào rìa tay áo/lông nhân vật. Đã sửa chỉ xóa `wm & near_bg & (green_excess > 10.0)` — KHÔNG đục góc nhân vật; với đốm sparkle tách rời (`tea_maid`), dùng lọc connected-component `< 400 px`.
+- **Không tự vẽ miệng bằng Python:** Khẩu hình tự vẽ gây lệch nét vẽ so với AI frame. Dùng **Google Flow**: `Veo 3.1 - Lite` (set cùng ảnh cho `Bắt đầu` & `Kết thúc`, khóa tripod tĩnh) + `Nano Banana 3` (`0 tín dụng`!).
+- **VoiceStudio (`debpalash/VoiceStudio`, `v0.6.2`, AGPL-3.0):** Chạy ngoài APK (PC này không có GPU NVIDIA — CPU `Ultra 7 265`, `32 GB RAM`, `C:` trống `40 GB`, `D:` trống `1.44 TB`). Không nhúng vào APK.
 - **Flutter 3.50 Material & Plugins:** Dùng `package:material_ui/material_ui.dart`; `file_picker` v13.6.3 (`FilePicker.pickFiles`); giữ `android/app/src/main/res/raw/keep.xml`; cấm mở Drift SQLite trong Overlay Isolate; tắt `kotlin.incremental` & `lintVital*`; `compileSdk = 37`.
 
 ---
 
 ## 5. Current Ground-Truth File Map
 - **Specs:** `docs.md`, `docs/01_architecture_and_data.md` .. `docs/05_development_roadmap_and_apk_plan.md`
-- **Assets & Tools:** `assets/branding/`, `assets/pets/{gentle_female,cheerful_female,attentive_butler,cold_ceo,mochi_cat,shiba_pup,cream_bunny,snow_fox,cozy_senior}/`, `assets/fonts/`, `assets/audio/voices/{manifest.json,lip_sync.json,...}`, `tools/{extract_flow_video_assets.py,process_flow_new_pet.py,build_lip_sync_envelopes.py,generate_voices/}`
+- **Assets & Tools:** `assets/branding/`, `assets/pets/` (15 thư mục), `assets/fonts/`, `assets/audio/voices/{manifest.json,lip_sync.json,...}`, `tools/{extract_flow_video_assets.py,process_flow_new_pet.py,build_lip_sync_envelopes.py,generate_voices/}`
 - **Core:** `lib/core/theme/`, `lib/core/data/seed_data.dart`, `lib/core/database/`, `lib/core/adapters/companion_display_adapter.dart`, `lib/core/services/{audio_agent_service.dart,voice_catalog.dart,voice_clip_registry.dart,offline_ai_voice_service.dart,notification_service.dart,media_storage.dart}`, `lib/core/providers/app_providers.dart`
 - **Features:** `lib/features/{onboarding,home,alarm,companion,routine,empathy,overlay,theme_studio,test_lab}/`, `lib/features/overlay/widgets/{pet_character_view.dart,comic_speech_bubble.dart}`, `lib/features/companion/widgets/pet_customizer_sheet.dart`, `lib/features/empathy/persona_addressing.dart`
 - **Tests:** `test/{empathy_engine_test.dart,theme_config_test.dart,comic_bubble_widget_test.dart,offline_ai_voice_test.dart}`
@@ -83,20 +85,20 @@
 ---
 
 ## 6. Completed Milestones
-- **v0.1.0-alpha – v0.3.1-beta:** Spec v2.0, Drift v1→v2, Alarm/Briefing, Overlay menu, R8 `keep.xml`, TTS fix, `sherpa_onnx` 2.0.4, 108 clip Studio + 12 mẫu `VoxCPM2`.
-- **v0.4.0-beta (`0.4.0+9`):** Hợp nhất Pet × Voice (`PetCustomizerSheet` + `VoiceCatalog` + Drift v3), Strict Voice Sync, iPhone Liquid Glass UI (`aurora_glass`), fix tràn UI.
-- **v0.5.0-beta (`0.5.0+10`):** 60fps Anchored Anime Rig (`IndexedStack`), `lip_sync.json` (108/108 clip 30fps RMS+ZCR), `computeWavVisemeEnvelope`, `LipSyncSnapshot` broadcast sang Overlay.
-- **v0.6.0-beta (`0.6.0+11`):**
-  - Thay toàn bộ mouth/blink tự vẽ bằng **100% khung hình thật từ Google Flow `Veo 3.1 - Lite` (720p)** cho cả 5 nhân vật chính (`Linh`, `Na`, `Sebastian`, `Minh Triết`, `Mèo Mochi`), kèm `wave` & `wink` + `avatar.png` mới.
-  - Bổ sung **4 Pet/Nhân vật mới 2K từ Google Flow `Nano Banana 3` (`0 tín dụng`)**: **Cún Shiba Bơ** (`shiba_pup`), **Thỏ Kem Bông** (`cream_bunny`), **Tiểu Hồ Ly Tuyết** (`snow_fox`), **Học trưởng Minh Khang** (`cozy_senior`) — tổng **9 Pet**.
-  - Nối slot `wink` (slot `6`) vào `PetCharacterView`, `CompanionBubblePayload`, `OverlayPetApp`, và toàn bộ màn hình chính/báo thức/onboarding.
+- **v0.1.0-alpha – v0.4.0-beta:** Spec v2.0, Drift v3, Alarm/Briefing, Overlay menu, R8 `keep.xml`, TTS fix, `sherpa_onnx` 2.0.4, 108 clip Studio + 12 mẫu `VoxCPM2`, Strict Voice Sync, iPhone Liquid Glass UI (`aurora_glass`).
+- **v0.5.0-beta (`0.5.0+10`):** 60fps Anchored Anime Rig (`IndexedStack`), `lip_sync.json` (108/108 clip 30fps RMS+ZCR), `computeWavVisemeEnvelope`, broadcast Overlay.
+- **v0.6.0-beta (`0.6.0+11`):** 5 nhân vật chính chuyển 100% Google Flow `Veo 3.1 - Lite` + 4 Pet 2K `Nano Banana 3` (`0 tín dụng`) + slot `wink` (slot `6`).
+- **v0.7.0-beta (`0.7.0+12`):**
+  - Nâng cấp 3/4 Pet nhóm 2 (`shiba_pup`, `snow_fox`, `cozy_senior`) lên video **`Veo 3.1 - Lite` (720p)** với cử chỉ tay/đẩy kính/vẫy chân (`cream_bunny` giữ trọn tai cụp từ 2K `Nano Banana 3`).
+  - Tạo & tích hợp thêm **6 nhân vật/Pet mới 100% `Veo 3.1 - Lite`** (`red_panda`, `cloud_dragon`, `cozy_penguin`, `tea_maid`, `book_girl`, `sunny_junior`) — tổng **`15` Pet/Nhân vật** (124 PNG RGBA, `15.16 MB`).
+  - Sửa bug mask xóa watermark `Veo` cắt góc tay áo/lông trong `tools/extract_flow_video_assets.py`.
 
 ---
 
 ## 7. Active Next Tasks (Theo thứ tự ưu tiên)
-1. **Nhận feedback thực tế từ user trên `v0.6.0-beta`** (chất lượng 5 nhân vật video + 4 Pet mới `Nano Banana 3`, tốc độ nhép miệng & chuyển đổi biểu cảm `blink`/`wink`/`wave`).
-2. **Tạo bộ thoại Studio riêng cho 4 Pet mới** (hoặc khi user chốt mẫu `VoxCPM2`, chạy `ReDawn_VoxCPM2_Colab_Pro.ipynb` + `tools/build_lip_sync_envelopes.py`).
-3. **Tùy chọn nâng cấp thêm cử chỉ/video** bằng `8 tín dụng Google Flow` còn lại (hoặc sau mốc reset `09:26 vào 28 thg 12`) và tùy biến thêm icon thông báo riêng cho 4 Pet mới nếu cần.
+1. **Nhận feedback thực tế từ user trên `v0.7.0-beta`** (dàn 15 nhân vật Google Flow, tốc độ mở danh sách & mượt mà trên điện thoại).
+2. **Tạo bộ thoại Studio riêng cho 10 Pet mở rộng** (ưu tiên nếu user muốn tải `VoiceStudio` về `D:\` tạo giọng mẫu rồi chạy `ReDawn_VoxCPM2_Colab_Pro.ipynb` + `tools/build_lip_sync_envelopes.py`).
+3. **Tùy chọn tận dụng `950 tín dụng Google Flow` còn lại** cho video biểu cảm phụ (sleepy/chúc ngủ ngon, ăn mừng khi xong hết việc) hoặc tạo thêm nhân vật theo yêu cầu.
 
 ---
 
