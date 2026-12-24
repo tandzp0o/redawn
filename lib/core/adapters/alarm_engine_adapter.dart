@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 import 'package:alarm/alarm.dart' as alarm_pkg;
 import 'package:alarm/utils/alarm_set.dart';
@@ -6,11 +8,51 @@ import 'package:flutter/foundation.dart';
 import 'package:redawn/core/database/app_database.dart';
 
 class AlarmEngineAdapter {
+  static bool get _supportsNativeAlarm =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  final StreamController<AlarmSet> _desktopRingingController =
+      StreamController<AlarmSet>.broadcast();
+  final Map<int, alarm_pkg.AlarmSettings> _desktopScheduled = {};
+  Timer? _desktopTicker;
+
   Future<void> init() async {
-    await alarm_pkg.Alarm.init();
+    if (_supportsNativeAlarm) {
+      await alarm_pkg.Alarm.init();
+      return;
+    }
+    _ensureDesktopTicker();
   }
 
-  Stream<AlarmSet> get ringingStream => alarm_pkg.Alarm.ringing;
+  void _ensureDesktopTicker() {
+    _desktopTicker ??= Timer.periodic(const Duration(seconds: 3), (_) {
+      if (_desktopScheduled.isEmpty) return;
+      final now = DateTime.now();
+      final due = <alarm_pkg.AlarmSettings>[];
+      for (final entry in _desktopScheduled.entries.toList()) {
+        if (!entry.value.dateTime.isAfter(now)) {
+          due.add(entry.value);
+          _desktopScheduled.remove(entry.key);
+        }
+      }
+      if (due.isNotEmpty && !_desktopRingingController.isClosed) {
+        _desktopRingingController.add(AlarmSet(due));
+      }
+    });
+  }
+
+  Stream<AlarmSet> get ringingStream => _supportsNativeAlarm
+      ? alarm_pkg.Alarm.ringing
+      : _desktopRingingController.stream;
+
+  Future<void> _setAlarm(alarm_pkg.AlarmSettings settings) async {
+    if (_supportsNativeAlarm) {
+      await alarm_pkg.Alarm.set(alarmSettings: settings);
+    } else {
+      _ensureDesktopTicker();
+      _desktopScheduled[settings.id] = settings;
+    }
+  }
 
   Future<void> scheduleAlarm(
     Alarm alarmRow, {
@@ -56,7 +98,7 @@ class AlarmEngineAdapter {
       ),
     );
 
-    await alarm_pkg.Alarm.set(alarmSettings: settings);
+    await _setAlarm(settings);
   }
 
   Future<void> scheduleQuickTestAlarm({
@@ -90,7 +132,7 @@ class AlarmEngineAdapter {
         iconColor: iconColor,
       ),
     );
-    await alarm_pkg.Alarm.set(alarmSettings: settings);
+    await _setAlarm(settings);
   }
 
   Future<void> snoozeAlarm({
@@ -126,19 +168,27 @@ class AlarmEngineAdapter {
         iconColor: iconColor,
       ),
     );
-    await alarm_pkg.Alarm.set(alarmSettings: settings);
+    await _setAlarm(settings);
   }
 
   Future<void> stopAlarm(int id) async {
-    await alarm_pkg.Alarm.stop(id);
+    if (_supportsNativeAlarm) {
+      await alarm_pkg.Alarm.stop(id);
+    } else {
+      _desktopScheduled.remove(id);
+    }
   }
 
   Future<void> cancelAlarm(int id) async {
-    await alarm_pkg.Alarm.stop(id);
+    await stopAlarm(id);
   }
 
   Future<void> stopAllAlarms() async {
-    await alarm_pkg.Alarm.stopAll();
+    if (_supportsNativeAlarm) {
+      await alarm_pkg.Alarm.stopAll();
+    } else {
+      _desktopScheduled.clear();
+    }
   }
 
   static List<int> decodeRepeatDays(String raw) {

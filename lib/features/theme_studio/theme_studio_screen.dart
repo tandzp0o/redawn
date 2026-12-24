@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/providers/app_providers.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/services/desktop_window_service.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
@@ -100,7 +101,12 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            GlassFloatingNavBar.clearanceFor(context),
+          ),
           children: [
             Text(
               'Giao diện & Cài đặt',
@@ -217,73 +223,109 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Bật Pet nổi trên màn hình khác'),
-                      subtitle: const Text(
-                        'Nhỏ gọn bám mép màn hình, bung thoại truyện tranh khi có tin nhắn',
-                      ),
-                      value: profile.overlayEnabled,
-                      onChanged: (v) async {
-                        if (v && !await display.hasOverlayPermission()) {
-                          final ok = await display.requestOverlayPermission();
-                          if (!ok) return;
-                        }
-                        await db.updateProfile(
-                          UserProfilesCompanion(overlayEnabled: Value(v)),
-                        );
-                        await orchestrator.syncIdleOverlay();
-                      },
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text('Cạnh bám:'),
-                        SegmentedButton<String>(
-                          segments: const [
-                            ButtonSegment(value: 'left', label: Text('Trái')),
-                            ButtonSegment(value: 'right', label: Text('Phải')),
-                          ],
-                          selected: {profile.overlayEdgeSide},
-                          onSelectionChanged: (s) async {
-                            await db.updateProfile(
-                              UserProfilesCompanion(
-                                overlayEdgeSide: Value(s.first),
+                    if (DesktopWindowService.isSupported)
+                      ValueListenableBuilder<bool>(
+                        valueListenable:
+                            DesktopWindowService.instance.isMiniPetModeNotifier,
+                        builder: (context, isMini, _) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SwitchListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text(
+                                  'Chế độ Pet Mini luôn nổi trên Desktop',
+                                ),
+                                subtitle: const Text(
+                                  'Thu gọn thành cửa sổ Pet nhỏ luôn nổi trên các ứng dụng Windows khác (kéo thả tự do)',
+                                ),
+                                value: isMini,
+                                onChanged: (_) => DesktopWindowService.instance
+                                    .toggleMiniPetMode(),
                               ),
-                            );
-                            await orchestrator.syncIdleOverlay();
-                          },
+                              const SizedBox(height: 4),
+                              FilledButton.tonalIcon(
+                                onPressed: () => DesktopWindowService.instance
+                                    .enterMiniPetMode(),
+                                icon: const Icon(
+                                  Icons.picture_in_picture_alt_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Bật Pet Mini góc màn hình ngay'),
+                              ),
+                            ],
+                          );
+                        },
+                      )
+                    else ...[
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Bật Pet nổi trên màn hình khác'),
+                        subtitle: const Text(
+                          'Nhỏ gọn bám mép màn hình, bung thoại truyện tranh khi có tin nhắn',
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Kích thước Pet: ${(profile.overlaySize * 100).round()}%',
-                    ),
-                    Slider(
-                      value: profile.overlaySize,
-                      min: 0.8,
-                      max: 1.3,
-                      onChanged: (v) => db.updateProfile(
-                        UserProfilesCompanion(overlaySize: Value(v)),
+                        value: profile.overlayEnabled,
+                        onChanged: (v) async {
+                          if (v && !await display.hasOverlayPermission()) {
+                            final ok = await display.requestOverlayPermission();
+                            if (!ok) return;
+                          }
+                          await db.updateProfile(
+                            UserProfilesCompanion(overlayEnabled: Value(v)),
+                          );
+                          await orchestrator.syncIdleOverlay();
+                        },
                       ),
-                      onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
-                    ),
-                    Text(
-                      'Độ mờ khi nghỉ: ${(profile.overlayOpacity * 100).round()}%',
-                    ),
-                    Slider(
-                      value: profile.overlayOpacity,
-                      min: 0.45,
-                      max: 1.0,
-                      onChanged: (v) => db.updateProfile(
-                        UserProfilesCompanion(overlayOpacity: Value(v)),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text('Cạnh bám:'),
+                          SegmentedButton<String>(
+                            segments: const [
+                              ButtonSegment(value: 'left', label: Text('Trái')),
+                              ButtonSegment(value: 'right', label: Text('Phải')),
+                            ],
+                            selected: {profile.overlayEdgeSide},
+                            onSelectionChanged: (s) async {
+                              await db.updateProfile(
+                                UserProfilesCompanion(
+                                  overlayEdgeSide: Value(s.first),
+                                ),
+                              );
+                              await orchestrator.syncIdleOverlay();
+                            },
+                          ),
+                        ],
                       ),
-                      onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
-                    ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Kích thước Pet: ${(profile.overlaySize * 100).round()}%',
+                      ),
+                      Slider(
+                        value: profile.overlaySize,
+                        min: 0.8,
+                        max: 1.3,
+                        onChanged: (v) => db.updateProfile(
+                          UserProfilesCompanion(overlaySize: Value(v)),
+                        ),
+                        onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
+                      ),
+                      Text(
+                        'Độ mờ khi nghỉ: ${(profile.overlayOpacity * 100).round()}%',
+                      ),
+                      Slider(
+                        value: profile.overlayOpacity,
+                        min: 0.45,
+                        max: 1.0,
+                        onChanged: (v) => db.updateProfile(
+                          UserProfilesCompanion(overlayOpacity: Value(v)),
+                        ),
+                        onChangeEnd: (_) => orchestrator.syncIdleOverlay(),
+                      ),
+                    ],
                   ],
                 ),
               ),

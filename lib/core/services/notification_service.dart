@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
@@ -9,8 +10,11 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
+  static bool get _supportsMobileNotifications =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   Future<void> ensureInitialized() async {
-    if (_initialized) return;
+    if (_initialized || !_supportsMobileNotifications) return;
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -70,6 +74,7 @@ class NotificationService {
     required bool isCustomPetFile,
     required Color accentColor,
   }) async {
+    if (!_supportsMobileNotifications) return;
     await ensureInitialized();
     final avatarBytes = await loadPetAvatarBytes(
       petId: petId,
