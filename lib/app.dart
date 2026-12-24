@@ -16,10 +16,10 @@ import 'package:redawn/features/chat/companion_chat_screen.dart';
 import 'package:redawn/features/companion/companion_screen.dart';
 import 'package:redawn/features/home/home_screen.dart';
 import 'package:redawn/features/onboarding/onboarding_screen.dart';
+import 'package:redawn/features/overlay/desktop_overlay_pet_shell.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 import 'package:redawn/features/radio/radio_player_screen.dart';
 import 'package:redawn/features/theme_studio/theme_studio_screen.dart';
-import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 
 class ReDawnApp extends ConsumerStatefulWidget {
   const ReDawnApp({super.key});
@@ -94,7 +94,7 @@ class _ReDawnAppState extends ConsumerState<ReDawnApp> {
                 DesktopWindowService.instance.isMiniPetModeNotifier,
             builder: (context, isMiniPet, _) {
               if (isMiniPet) {
-                return _DesktopMiniPetShell(themeConfig: themeConfig);
+                return DesktopOverlayPetShell(themeConfig: themeConfig);
               }
               return _MainShell(themeConfig: themeConfig);
             },
@@ -472,230 +472,19 @@ class _MainShellState extends ConsumerState<_MainShell> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () =>
-                      DesktopWindowService.instance.enterMiniPetMode(),
+                  onPressed: () {
+                    final edge = profile?.overlayEdgeSide ?? 'right';
+                    final scale = profile?.overlaySize ?? 1.0;
+                    DesktopWindowService.instance.enterMiniPetMode(
+                      edgeSide: edge,
+                      scale: scale,
+                    );
+                  },
                   icon: const Icon(Icons.picture_in_picture_alt_rounded, size: 17),
-                  label: const Text('Pet Mini luôn nổi'),
+                  label: const Text('Pet nổi trên Desktop'),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact Always-on-Top Floating Pet Widget for Windows Desktop (mirrors
-/// Android's floating Pet Overlay with 60fps lip-sync, drag-anywhere header,
-/// comic bubble, and 1-click jump back to full window / Radio / Chat).
-class _DesktopMiniPetShell extends ConsumerWidget {
-  const _DesktopMiniPetShell({required this.themeConfig});
-
-  final RedawnThemeConfig themeConfig;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.redawn;
-    final profile = ref.watch(userProfileProvider).asData?.value;
-    final pets = ref.watch(petsProvider).asData?.value ?? const <InstalledPet>[];
-    final bubble = ref.watch(inAppBubbleProvider).asData?.value;
-    final activeCustom = ref.watch(activePetCustomizationProvider);
-    final audio = ref.read(audioAgentProvider);
-    final orchestrator = ref.read(companionOrchestratorProvider);
-
-    final activePet = profile == null
-        ? null
-        : pets.where((p) => p.id == profile.activePetId).firstOrNull;
-    final sprites = CompanionOrchestrator.resolvePetSpritesSync(activePet);
-    final petName = activeCustom.customDisplayName?.trim().isNotEmpty == true
-        ? activeCustom.customDisplayName!.trim()
-        : (activePet?.name ?? 'ReDawn Pet');
-
-    final header = Row(
-      children: [
-        Icon(Icons.drag_indicator_rounded, size: 16, color: t.textSecondary),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            petName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: t.textPrimary,
-            ),
-          ),
-        ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Mở lại cửa sổ lớn',
-          onPressed: () => DesktopWindowService.instance.exitMiniPetMode(),
-          icon: const Icon(Icons.open_in_full_rounded, size: 16),
-        ),
-      ],
-    );
-
-    return LiquidGlassBackdrop(
-      isDark: themeConfig.isDark,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Padding(
-          padding: const EdgeInsets.all(10),
-          child: GlassBubbleSurface(
-            enableBlur: true,
-            blurSigma: 20,
-            borderRadius: 24,
-            highlighted: true,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            child: Column(
-              children: [
-                if (DesktopWindowService.isSupported)
-                  DragToMoveArea(child: header)
-                else
-                  header,
-                const SizedBox(height: 4),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => orchestrator.triggerCompanion(
-                      triggerReason: 'tap_random',
-                      explanation: 'Chạm vào Pet Mini Desktop',
-                      expression: 'happy',
-                      bypassGuardrails: true,
-                      sendToOverlay: false,
-                    ),
-                    child: Center(
-                      child: ValueListenableBuilder<LipSyncSnapshot>(
-                        valueListenable: audio.lipSyncNotifier,
-                        builder: (context, lipSync, _) {
-                          return PetCharacterView(
-                            imagePath: activePet != null
-                                ? CompanionOrchestrator.resolvePetImagePathSync(
-                                    petRow: activePet,
-                                    expression: 'idle',
-                                  )
-                                : 'assets/pets/gentle_female/idle.png',
-                            talkSmallImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['talk_small'],
-                            talkMidImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['talk_mid'],
-                            talkImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['talk'],
-                            blinkImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['blink'],
-                            waveImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['wave'],
-                            winkImagePath: activePet?.isCustom == true
-                                ? null
-                                : sprites['wink'],
-                            lipSyncEnvelope: lipSync.envelope,
-                            lipSyncFrameMs: lipSync.frameMs,
-                            lipSyncStartedAtMs: lipSync.startedAtEpochMs,
-                            isCustomFile: activePet?.isCustom ?? false,
-                            size: 132,
-                            isSpeaking: lipSync.isSpeaking,
-                            animationStyle: activeCustom.animationStyle ??
-                                defaultAnimationStyleForPet(
-                                  profile?.activePetId ?? 'gentle_female',
-                                ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: t.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    (bubble?.text.trim().isNotEmpty == true)
-                        ? bubble!.text
-                        : 'Chạm vào mình để nghe một lời động viên nhỏ nhé ✨',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: t.bubbleFontFamily,
-                      fontSize: 13.5,
-                      height: 1.32,
-                      color: t.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    IconButton.filledTonal(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Nói một câu động viên',
-                      onPressed: () => orchestrator.triggerCompanion(
-                        triggerReason: 'tap_random',
-                        explanation: 'Động viên từ Pet Mini Desktop',
-                        expression: 'happy',
-                        bypassGuardrails: true,
-                        sendToOverlay: false,
-                      ),
-                      icon: const Icon(Icons.chat_bubble_rounded, size: 17),
-                    ),
-                    IconButton.filledTonal(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Mở Đài phát thanh 20s',
-                      onPressed: () async {
-                        await DesktopWindowService.instance.exitMiniPetMode();
-                        if (context.mounted) {
-                          unawaited(
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const RadioPlayerScreen(),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.radio_rounded, size: 17),
-                    ),
-                    IconButton.filledTonal(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Mở phòng Tâm sự',
-                      onPressed: () async {
-                        await DesktopWindowService.instance.exitMiniPetMode();
-                        if (context.mounted) {
-                          unawaited(
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const CompanionChatScreen(),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.forum_rounded, size: 17),
-                    ),
-                    IconButton.filled(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Phóng to lại',
-                      onPressed: () =>
-                          DesktopWindowService.instance.exitMiniPetMode(),
-                      icon: const Icon(Icons.open_in_full_rounded, size: 17),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

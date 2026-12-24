@@ -1,11 +1,12 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart' show Size;
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
-/// Manages Windows/macOS/Linux native window sizing, rounded corners, and the
-/// Always-on-Top compact "Pet Mini góc màn hình" mode (equivalent to Android's
-/// floating Pet Overlay). Complete no-op on Android/iOS/Web.
+/// Manages Windows/macOS/Linux native window sizing, per-pixel transparent
+/// frameless Always-on-Top Pet + Manga Comic Bubble overlay mode (mirrors
+/// Android's floating Pet Overlay), and edge-anchored resizing so the Pet stays
+/// completely stationary when its speech bubble pops open.
 class DesktopWindowService {
   DesktopWindowService._();
 
@@ -15,6 +16,7 @@ class DesktopWindowService {
       !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
   final ValueNotifier<bool> isMiniPetModeNotifier = ValueNotifier<bool>(false);
+  Rect _savedNormalBounds = const Rect.fromLTWH(80, 60, 1180, 740);
   Size _lastNormalSize = const Size(1180, 740);
 
   bool get isMiniPetMode => isMiniPetModeNotifier.value;
@@ -40,29 +42,87 @@ class DesktopWindowService {
     }
   }
 
-  Future<void> enterMiniPetMode() async {
+  Future<void> enterMiniPetMode({
+    String edgeSide = 'right',
+    double scale = 1.0,
+  }) async {
     final win = _currentWindow();
     if (win == null) {
       isMiniPetModeNotifier.value = true;
       return;
     }
     try {
-      final cur = win.size.toSize();
-      if (cur.width >= 600 && cur.height >= 480) {
-        _lastNormalSize = cur;
+      if (!isMiniPetMode) {
+        final curBounds = win.bounds.toRect();
+        if (curBounds.width >= 600 && curBounds.height >= 480) {
+          _savedNormalBounds = curBounds;
+          _lastNormalSize = curBounds.size;
+        }
       }
       if (win.isMaximized) {
         win.unmaximize();
       }
-      win.minimumSize = const Size(276, 344).toNative();
-      win.setSize(const Size(304, 386).toNative(), false);
+
+      final clampedScale = scale.clamp(0.8, 1.3);
+      final compactW = (176 * clampedScale).roundToDouble();
+      final compactH = (206 * clampedScale).roundToDouble();
+
+      // True transparent frameless floating Pet window on Windows DWM
+      // (NO box frame, NO border, NO drop shadow rectangle!).
+      win.isResizable = false;
+      win.minimumSize = const Size(120, 130).toNative();
+      win.setFrameless(true);
+      win.hasShadow = false;
+      win.backgroundColor = const Color(0x00000000).toNative();
       win.isAlwaysOnTop = true;
-      win.titleBarStyle = TitleBarStyle.hidden;
-      win.setCornerPreference(WindowCornerPreference.round);
+
+      // Anchor near bottom-right (or bottom-left) corner of current window.
+      final cur = win.bounds.toRect();
+      final double left = edgeSide == 'left'
+          ? cur.left + 16
+          : cur.right - compactW - 16;
+      final double top = cur.bottom - compactH - 16;
+
+      win.bounds = Rect.fromLTWH(left, top, compactW, compactH).toNative();
       isMiniPetModeNotifier.value = true;
     } catch (e) {
       debugPrint('DesktopWindowService.enterMiniPetMode: $e');
+      isMiniPetModeNotifier.value = true;
     }
+  }
+
+  /// Resizes the transparent overlay canvas while keeping the Pet's anchored
+  /// bottom corner fixed in place so popping out the manga speech bubble or
+  /// quick menu NEVER makes the Pet jump sideways!
+  void setOverlayCanvasSize(
+    Size nextSize, {
+    required String edgeSide,
+  }) {
+    final win = _currentWindow();
+    if (win == null || !isMiniPetMode) return;
+    try {
+      final cur = win.bounds.toRect();
+      final double newLeft = edgeSide == 'left'
+          ? cur.left
+          : cur.right - nextSize.width;
+      final double newTop = cur.bottom - nextSize.height;
+      win.bounds = Rect.fromLTWH(
+        newLeft,
+        newTop,
+        nextSize.width,
+        nextSize.height,
+      ).toNative();
+    } catch (e) {
+      debugPrint('DesktopWindowService.setOverlayCanvasSize: $e');
+    }
+  }
+
+  void startDragging() {
+    final win = _currentWindow();
+    if (win == null) return;
+    try {
+      win.startDragging();
+    } catch (_) {}
   }
 
   Future<void> exitMiniPetMode() async {
@@ -73,22 +133,35 @@ class DesktopWindowService {
     }
     try {
       win.isAlwaysOnTop = false;
+      win.setFrameless(false);
       win.titleBarStyle = TitleBarStyle.normal;
+      win.hasShadow = true;
+      win.backgroundColor = const Color(0xFFFAF6F0).toNative();
+      win.isResizable = true;
       win.minimumSize = const Size(820, 620).toNative();
-      win.setSize(_lastNormalSize.toNative(), false);
-      win.center();
+      if (_savedNormalBounds.width >= 600 &&
+          _savedNormalBounds.height >= 480) {
+        win.bounds = _savedNormalBounds.toNative();
+      } else {
+        win.setSize(_lastNormalSize.toNative(), false);
+        win.center();
+      }
       win.focus();
       isMiniPetModeNotifier.value = false;
     } catch (e) {
       debugPrint('DesktopWindowService.exitMiniPetMode: $e');
+      isMiniPetModeNotifier.value = false;
     }
   }
 
-  Future<void> toggleMiniPetMode() async {
+  Future<void> toggleMiniPetMode({
+    String edgeSide = 'right',
+    double scale = 1.0,
+  }) async {
     if (isMiniPetMode) {
       await exitMiniPetMode();
     } else {
-      await enterMiniPetMode();
+      await enterMiniPetMode(edgeSide: edgeSide, scale: scale);
     }
   }
 }

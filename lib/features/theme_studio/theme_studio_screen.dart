@@ -241,13 +241,21 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                                   'Thu gọn thành cửa sổ Pet nhỏ luôn nổi trên các ứng dụng Windows khác (kéo thả tự do)',
                                 ),
                                 value: isMini,
-                                onChanged: (_) => DesktopWindowService.instance
-                                    .toggleMiniPetMode(),
+                                onChanged: (_) =>
+                                    DesktopWindowService.instance
+                                        .toggleMiniPetMode(
+                                  edgeSide: profile.overlayEdgeSide,
+                                  scale: profile.overlaySize,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               FilledButton.tonalIcon(
-                                onPressed: () => DesktopWindowService.instance
-                                    .enterMiniPetMode(),
+                                onPressed: () =>
+                                    DesktopWindowService.instance
+                                        .enterMiniPetMode(
+                                  edgeSide: profile.overlayEdgeSide,
+                                  scale: profile.overlaySize,
+                                ),
                                 icon: const Icon(
                                   Icons.picture_in_picture_alt_rounded,
                                   size: 18,
