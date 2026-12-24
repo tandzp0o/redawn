@@ -352,5 +352,53 @@ void main() {
       expect(env.length, greaterThan(40));
       expect(RegExp(r'^[0-3]+$').hasMatch(env), isTrue);
     });
+
+    test('findClipForVoice locks strictly to one Studio speaker and respects variant', () async {
+      final manifestFile = File('assets/audio/voices/manifest.json');
+      final decoded =
+          jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>;
+      final registry = VoiceClipRegistry();
+      registry.loadFromDecodedManifest(decoded);
+
+      final butler = voiceProfileById('vn_thien_minh');
+      final femaleVariant = VoiceClipRegistry.preferredVariantFor(
+        studioPersonaId: butler.studioPersonaId,
+        userGender: 'female',
+      );
+      expect(femaleVariant, 'co_chu');
+
+      // Dynamic unmatched text (e.g. custom user name) MUST still stay inside attentive_butler!
+      final asset = registry.findClipForVoice(
+        butler,
+        text: 'Chào Cô chủ Lan, hôm nay có 5 việc rất đặc biệt!',
+        triggerReason: 'morning_greeting',
+        preferredVariant: femaleVariant,
+      );
+      expect(asset, isNotNull);
+      expect(asset!.contains('attentive_butler/'), isTrue);
+      expect(asset.contains('co_chu'), isTrue);
+
+      // Morning Briefing dynamic To-do line with allowTriggerFallback: false returns null
+      // so Studio voices never play a wrong line or switch speaker mid-briefing.
+      final todoSkip = registry.findClipForVoice(
+        butler,
+        text: 'Hôm nay là Thứ Năm, các việc gồm: họp team, gửi báo cáo.',
+        triggerReason: 'morning_briefing_todo',
+        preferredVariant: femaleVariant,
+        allowTriggerFallback: false,
+      );
+      expect(todoSkip, isNull);
+
+      // Pure ONNX voice never returns a Studio clip asset.
+      final pureOnnx = voiceProfileById('onnx_diemdam');
+      expect(
+        registry.findClipForVoice(
+          pureOnnx,
+          text: 'Chào buổi sáng',
+          triggerReason: 'morning_greeting',
+        ),
+        isNull,
+      );
+    });
   });
 }

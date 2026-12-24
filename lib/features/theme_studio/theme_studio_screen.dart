@@ -45,11 +45,15 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
             );
       final sample =
           'Chào ${addr.greetingCall}, giọng đọc tiếng Việt của ReDawn đã hoạt động rồi nhé.';
+      final activeVoice = ref.read(activeVoiceProfileProvider);
+      final activeCustom = ref.read(activePetCustomizationProvider);
       final report = await ref
           .read(audioAgentProvider)
           .speakDiagnosticSample(
             personaId: profile.activePersonaId,
             sampleText: sample,
+            voiceProfile: activeVoice,
+            strictVoiceLock: activeCustom.strictVoiceLock,
           )
           .timeout(const Duration(seconds: 8));
       if (mounted) {

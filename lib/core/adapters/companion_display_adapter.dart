@@ -74,6 +74,11 @@ class CompanionBubblePayload {
     this.voiceId = 'vn_ngoc_huyen',
     this.voiceName = 'Ngọc Huyền',
     this.strictVoiceLock = true,
+    this.studioPersonaId,
+    this.preferredVariant,
+    this.audioAssetPath,
+    this.sfxCuePath,
+    this.playAudioInOverlay = false,
     this.animationStyle = 'gentle',
     this.talkSmallImagePath,
     this.talkMidImagePath,
@@ -123,6 +128,11 @@ class CompanionBubblePayload {
   final String voiceId;
   final String voiceName;
   final bool strictVoiceLock;
+  final String? studioPersonaId;
+  final String? preferredVariant;
+  final String? audioAssetPath;
+  final String? sfxCuePath;
+  final bool playAudioInOverlay;
   final String animationStyle;
   final String? talkSmallImagePath;
   final String? talkMidImagePath;
@@ -173,6 +183,11 @@ class CompanionBubblePayload {
         'voiceId': voiceId,
         'voiceName': voiceName,
         'strictVoiceLock': strictVoiceLock,
+        if (studioPersonaId != null) 'studioPersonaId': studioPersonaId,
+        if (preferredVariant != null) 'preferredVariant': preferredVariant,
+        if (audioAssetPath != null) 'audioAssetPath': audioAssetPath,
+        if (sfxCuePath != null) 'sfxCuePath': sfxCuePath,
+        'playAudioInOverlay': playAudioInOverlay,
         'animationStyle': animationStyle,
         'talkSmallImagePath': talkSmallImagePath,
         'talkMidImagePath': talkMidImagePath,
@@ -228,6 +243,11 @@ class CompanionBubblePayload {
       voiceId: (json['voiceId'] as String?) ?? 'vn_ngoc_huyen',
       voiceName: (json['voiceName'] as String?) ?? 'Ngọc Huyền',
       strictVoiceLock: (json['strictVoiceLock'] as bool?) ?? true,
+      studioPersonaId: json['studioPersonaId'] as String?,
+      preferredVariant: json['preferredVariant'] as String?,
+      audioAssetPath: json['audioAssetPath'] as String?,
+      sfxCuePath: json['sfxCuePath'] as String?,
+      playAudioInOverlay: (json['playAudioInOverlay'] as bool?) ?? false,
       animationStyle: (json['animationStyle'] as String?) ?? 'gentle',
       talkSmallImagePath: json['talkSmallImagePath'] as String?,
       talkMidImagePath: json['talkMidImagePath'] as String?,

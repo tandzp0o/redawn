@@ -676,9 +676,13 @@ class AudioAgentService {
     }
   }
 
-  /// Strict Voice Sync speaker: guarantees the selected [voice] NEVER silently
-  /// swaps to a different character's voice or robotic device TTS when
-  /// [strictVoiceLock] is `true`.
+  /// Strict single-voice speaker: guarantees the selected [voice] NEVER mixes
+  /// two different speakers/engines for the same character when
+  /// [strictVoiceLock] is `true`:
+  /// - Studio voices (`vn_*`): ONLY bundled clips under `voice.studioPersonaId`
+  ///   (exact match -> same-voice trigger clip). NEVER jumps to ONNX/Google TTS.
+  /// - Pure ONNX voices (`onnx_*`): ONLY `voice.onnxPackId`.
+  /// - VoxCPM2 audition samples: ONLY `voice.previewAssetPath`.
   Future<bool> speakWithVoice({
     required String text,
     required VoiceProfile voice,
@@ -686,6 +690,7 @@ class AudioAgentService {
     String triggerReason = 'tap_random',
     String? preferredVariant,
     bool strictVoiceLock = true,
+    bool allowTriggerFallback = true,
     double? customRate,
     double? customPitch,
     bool waitForCompletion = false,
@@ -703,11 +708,14 @@ class AudioAgentService {
       unawaited(playCozySfx(catCue));
     }
 
-    // Priority 1: Exact bundled Studio clip strictly belonging to `voice.studioPersonaId`.
+    // Priority 1: Studio clip strictly belonging to `voice.studioPersonaId`.
     if (voice.studioPersonaId != null) {
-      final studioAsset = clipRegistry.findClipAsset(
-        personaId: voice.studioPersonaId!,
+      final studioAsset = clipRegistry.findClipForVoice(
+        voice,
         text: text,
+        triggerReason: triggerReason,
+        preferredVariant: preferredVariant,
+        allowTriggerFallback: strictVoiceLock ? allowTriggerFallback : false,
       );
       if (studioAsset != null) {
         return _playVoiceAsset(
@@ -715,9 +723,27 @@ class AudioAgentService {
           waitForCompletion: waitForCompletion,
         );
       }
+      // Strict Voice Lock for Studio voices: NEVER fall through to a different
+      // speaker (ONNX Altotram/VAIS/DiemDam/TramVang or device FlutterTts)!
+      if (strictVoiceLock) {
+        unawaited(playCozySfx('assets/audio/sfx/bubble_pop.wav'));
+        return false;
+      }
     }
 
-    // Priority 2: Exact paired `sherpa_onnx` dynamic model (`voice.onnxPackId`).
+    // VoxCPM2 sample voice under strict lock: never mix with ONNX or device TTS.
+    if (voice.isAuditionSampleOnly && strictVoiceLock) {
+      if (voice.previewAssetPath != null && voice.previewAssetPath!.isNotEmpty) {
+        return _playVoiceAsset(
+          voice.previewAssetPath!,
+          waitForCompletion: waitForCompletion,
+        );
+      }
+      unawaited(playCozySfx('assets/audio/sfx/bubble_pop.wav'));
+      return false;
+    }
+
+    // Priority 2: Paired `sherpa_onnx` dynamic model (`voice.onnxPackId`).
     final installed = await offlineAiVoice.installedPackIds();
     final chosenPackId = OfflineAiVoiceService.selectPackForVoice(
       voice,
@@ -739,10 +765,8 @@ class AudioAgentService {
       }
     }
 
-    // Priority 3 (Strict Lock): Reuse a clip of the EXACT SAME Studio voice for
-    // this trigger reason (or its signature preview clip for VoxCPM2 auditions)
-    // instead of switching to a wrong character/device voice!
-    if (voice.studioPersonaId != null) {
+    // Priority 3 (unlocked fallback): same-voice Studio clip if available.
+    if (voice.studioPersonaId != null && allowTriggerFallback) {
       final sameVoiceClip = clipRegistry.findTriggerClipForStudioPersona(
         studioPersonaId: voice.studioPersonaId!,
         triggerReason: triggerReason,
@@ -764,7 +788,6 @@ class AudioAgentService {
     }
 
     if (strictVoiceLock) {
-      // Honest subtle chime instead of violating user's voice lock with a wrong timbre.
       unawaited(playCozySfx('assets/audio/sfx/bubble_pop.wav'));
       return false;
     }
@@ -1084,21 +1107,28 @@ class AudioAgentService {
   Future<TtsDiagnosticReport> speakDiagnosticSample({
     required String personaId,
     required String sampleText,
+    VoiceProfile? voiceProfile,
+    bool strictVoiceLock = true,
   }) async {
     final report = await inspectTtsStatus(personaId: personaId);
-    final spoken = await speakPersonaLine(
+    final effectiveVoice =
+        voiceProfile ?? voiceProfileById(defaultVoiceIdForPersona(personaId));
+    final spoken = await speakWithVoice(
       text: sampleText,
+      voice: effectiveVoice,
       personaId: personaId,
+      triggerReason: 'tap_random',
+      strictVoiceLock: strictVoiceLock,
       waitForCompletion: false,
     );
     final statusMsg = spoken
-        ? '${report.message} Đã gửi lệnh phát thử câu thoại mẫu.'
+        ? '${report.message} Đã phát thử đúng giọng ${effectiveVoice.shortName}.'
         : '${report.message}${_lastTtsError != null ? ' (Không phát được: $_lastTtsError)' : ' Không phát được âm thanh thử.'}';
     return TtsDiagnosticReport(
       isInitialized: report.isInitialized,
       hasVietnamese: report.hasVietnamese && _lastTtsError == null,
       engineName: report.engineName,
-      selectedVoice: report.selectedVoice,
+      selectedVoice: effectiveVoice.displayName,
       availableViVoiceCount: report.availableViVoiceCount,
       message: statusMsg,
     );
@@ -1153,14 +1183,20 @@ class AudioAgentService {
       );
       onSubtitle(todoText);
       if (soundEnabled) {
-        await speakWithVoice(
+        final spokeTodo = await speakWithVoice(
           text: todoText,
           voice: effectiveVoice,
           personaId: personaId,
           triggerReason: 'morning_briefing_todo',
           strictVoiceLock: strictVoiceLock,
+          allowTriggerFallback: false,
           waitForCompletion: true,
         );
+        if (!spokeTodo) {
+          // Hold subtitle smoothly so locked Studio voices never jump to a
+          // second speaker mid-briefing.
+          await Future<void>.delayed(const Duration(seconds: 4));
+        }
       } else {
         await Future<void>.delayed(const Duration(seconds: 4));
       }

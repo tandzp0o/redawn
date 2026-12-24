@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
+import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/services/voice_clip_registry.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
@@ -28,12 +32,23 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       MethodChannel('com.redawn.app/launcher');
 
   final Random _rng = Random();
+  final VoiceClipRegistry _clipRegistry = VoiceClipRegistry();
+  final AudioPlayer _overlayPlayer = AudioPlayer(
+    handleInterruptions: false,
+    handleAudioSessionActivation: false,
+  );
+  final AudioPlayer _overlaySfxPlayer = AudioPlayer(
+    handleInterruptions: false,
+    handleAudioSessionActivation: false,
+  );
   StreamSubscription<dynamic>? _sub;
+  StreamSubscription<PlayerState>? _playerSub;
   Timer? _collapseTimer;
   Timer? _fallbackTimer;
   Timer? _focusTimer;
   FlutterTts? _localTts;
   bool _localTtsReady = false;
+  bool _overlayAudioSessionReady = false;
   List<Map<String, String>> _overlayViVoices = const [];
 
   CompanionBubblePayload? _payload;
@@ -57,6 +72,19 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
   @override
   void initState() {
     super.initState();
+    unawaited(_clipRegistry.ensureLoaded());
+    _playerSub = _overlayPlayer.playerStateStream.listen((state) {
+      final active = state.playing &&
+          state.processingState != ProcessingState.completed &&
+          state.processingState != ProcessingState.idle;
+      if (!active && _isSpeaking && mounted) {
+        setState(() {
+          _isSpeaking = false;
+          _lipSyncEnvelope = '';
+          _lipSyncStartedAtMs = 0;
+        });
+      }
+    });
     _sub = FlutterOverlayWindow.overlayListener.listen((raw) {
       try {
         final decoded = raw is String
@@ -73,6 +101,10 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
           final env = (decoded['envelope'] as String?) ?? '';
           final fMs = (decoded['frameMs'] as num?)?.toInt() ?? 33;
           final startMs = (decoded['startedAtMs'] as num?)?.toInt() ?? 0;
+          // Do not clobber active local Overlay playback with idle echoes from Main.
+          if (!speaking && _overlayPlayer.playing) {
+            return;
+          }
           if (mounted) {
             setState(() {
               _isSpeaking = speaking;
@@ -122,6 +154,11 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
               voiceId: next.voiceId,
               voiceName: next.voiceName,
               strictVoiceLock: next.strictVoiceLock,
+              studioPersonaId: next.studioPersonaId,
+              preferredVariant: next.preferredVariant,
+              audioAssetPath: next.audioAssetPath,
+              sfxCuePath: next.sfxCuePath,
+              playAudioInOverlay: false,
               animationStyle: next.animationStyle,
               talkSmallImagePath: next.talkSmallImagePath,
               talkMidImagePath: next.talkMidImagePath,
@@ -181,6 +218,107 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     } else {
       await _resizeForCurrentMode();
     }
+
+    if (next.playAudioInOverlay && _soundEnabled) {
+      await _clipRegistry.ensureLoaded();
+      final asset = next.audioAssetPath ??
+          _clipRegistry.findClipForVoice(
+            voiceProfileById(next.voiceId),
+            text: next.text,
+            triggerReason: next.triggerReason,
+            preferredVariant: next.preferredVariant,
+          );
+      if (asset != null) {
+        unawaited(_playOverlayAsset(asset, sfxCuePath: next.sfxCuePath));
+      }
+    }
+  }
+
+  Future<void> _ensureOverlayAudioSession() async {
+    if (_overlayAudioSessionReady) return;
+    try {
+      final session = await AudioSession.instance.timeout(
+        const Duration(seconds: 2),
+      );
+      await session
+          .configure(
+            const AudioSessionConfiguration(
+              avAudioSessionCategory: AVAudioSessionCategory.playback,
+              avAudioSessionCategoryOptions:
+                  AVAudioSessionCategoryOptions.duckOthers,
+              avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+              androidAudioAttributes: AndroidAudioAttributes(
+                contentType: AndroidAudioContentType.speech,
+                usage: AndroidAudioUsage.media,
+              ),
+              androidAudioFocusGainType:
+                  AndroidAudioFocusGainType.gainTransientMayDuck,
+              androidWillPauseWhenDucked: false,
+            ),
+          )
+          .timeout(const Duration(seconds: 2));
+      await session.setActive(true).timeout(const Duration(seconds: 2));
+      _overlayAudioSessionReady = true;
+    } catch (_) {}
+  }
+
+  Future<void> _playOverlaySfx(String assetPath) async {
+    try {
+      await _overlaySfxPlayer.stop();
+      await _overlaySfxPlayer.setAsset(assetPath);
+      await _overlaySfxPlayer.setVolume(0.5);
+      await _overlaySfxPlayer.play();
+    } catch (_) {}
+  }
+
+  Future<void> _playOverlayAsset(String assetPath, {String? sfxCuePath}) async {
+    try {
+      await _ensureOverlayAudioSession();
+      await _clipRegistry.ensureLoaded();
+      if (sfxCuePath != null && sfxCuePath.isNotEmpty) {
+        unawaited(_playOverlaySfx(sfxCuePath));
+      } else {
+        unawaited(_playOverlaySfx('assets/audio/sfx/bubble_pop.wav'));
+      }
+      await _overlayPlayer.stop();
+      await _overlayPlayer.setAsset(assetPath);
+      await _overlayPlayer.setVolume(1.0);
+      final env = _clipRegistry.envelopeForAsset(assetPath);
+      final startMs = DateTime.now().millisecondsSinceEpoch;
+      if (mounted) {
+        setState(() {
+          _isSpeaking = true;
+          _lipSyncEnvelope = env;
+          _lipSyncFrameMs = _clipRegistry.lipSyncFrameMs;
+          _lipSyncStartedAtMs = startMs;
+        });
+      }
+      unawaited(_overlayPlayer.play());
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isSpeaking = false;
+          _lipSyncEnvelope = '';
+          _lipSyncStartedAtMs = 0;
+        });
+      }
+    }
+  }
+
+  Future<void> _stopOverlayAudio() async {
+    if (mounted && _isSpeaking) {
+      setState(() {
+        _isSpeaking = false;
+        _lipSyncEnvelope = '';
+        _lipSyncStartedAtMs = 0;
+      });
+    }
+    try {
+      await _overlayPlayer.stop();
+    } catch (_) {}
+    try {
+      await _localTts?.stop();
+    } catch (_) {}
   }
 
   Future<void> _setMode(_OverlayMode target) async {
@@ -229,21 +367,47 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     } catch (_) {}
   }
 
-  Future<void> _speakOffline(String text) async {
+  Future<void> _speakOffline(String text, {String reason = 'tap_random'}) async {
     final current = _payload;
     if (!_soundEnabled || text.trim().isEmpty) return;
-    // Strict Voice Sync: never override the locked Studio/ONNX voice with
-    // device robotic TTS from the overlay isolate.
-    if (current == null || current.strictVoiceLock) {
-      unawaited(
-        _sendAction(
-          CompanionUserAction(
-            action: 'replay_audio',
-            replayText: text,
+
+    // Priority 1: Play bundled Studio/sample `.m4a` DIRECTLY inside the Overlay
+    // Isolate so audio works 100% reliably even when Main app is backgrounded
+    // or paused, while staying strictly locked to ONE single voice!
+    if (current != null) {
+      await _clipRegistry.ensureLoaded();
+      final voice = voiceProfileById(current.voiceId);
+      final directAsset = (reason == current.triggerReason &&
+              text.trim() == current.text.trim() &&
+              current.audioAssetPath != null)
+          ? current.audioAssetPath
+          : _clipRegistry.findClipForVoice(
+              voice,
+              text: text,
+              triggerReason: reason,
+              preferredVariant: current.preferredVariant,
+            );
+      if (directAsset != null) {
+        final sfx = VoiceClipRegistry.catSfxCueForVoice(
+          voice: voice,
+          text: text,
+        );
+        await _playOverlayAsset(directAsset, sfxCuePath: sfx);
+        return;
+      }
+
+      // Pure ONNX voice (or unlocked mode without Studio clip): route to Main Isolate.
+      if (current.strictVoiceLock) {
+        unawaited(
+          _sendAction(
+            CompanionUserAction(
+              action: 'replay_audio',
+              replayText: text,
+            ),
           ),
-        ),
-      );
-      return;
+        );
+        return;
+      }
     }
     try {
       final tts = _localTts ??= FlutterTts();
@@ -261,15 +425,19 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       }
       final chosen = AudioAgentService.pickInstalledLocalViVoice(
         _overlayViVoices,
-        voiceGender: current.voiceGender,
+        voiceGender: current?.voiceGender ?? 'female',
       );
       if (chosen != null) {
         try {
           await tts.setVoice(chosen).timeout(const Duration(seconds: 2));
         } catch (_) {}
       }
-      await tts.setSpeechRate(current.speechRate).timeout(const Duration(seconds: 2));
-      await tts.setPitch(current.speechPitch).timeout(const Duration(seconds: 2));
+      await tts
+          .setSpeechRate(current?.speechRate ?? 0.46)
+          .timeout(const Duration(seconds: 2));
+      await tts
+          .setPitch(current?.speechPitch ?? 1.0)
+          .timeout(const Duration(seconds: 2));
       await tts.stop().timeout(const Duration(seconds: 2));
       await tts.speak(text).timeout(const Duration(seconds: 3));
     } catch (_) {}
@@ -305,6 +473,8 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       voiceId: current.voiceId,
       voiceName: current.voiceName,
       strictVoiceLock: current.strictVoiceLock,
+      studioPersonaId: current.studioPersonaId,
+      preferredVariant: current.preferredVariant,
       animationStyle: current.animationStyle,
       talkSmallImagePath: current.talkSmallImagePath,
       talkMidImagePath: current.talkMidImagePath,
@@ -320,10 +490,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
       showBubble: true,
     );
     _applyPayload(synthetic);
-    // Only invoke fallback TTS when user explicitly disabled strictVoiceLock.
-    if (!current.strictVoiceLock) {
-      unawaited(_speakOffline(text));
-    }
+    // Always speak directly inside Overlay Isolate using the locked Studio voice
+    // (or unlocked fallback TTS when user turned off strict lock).
+    unawaited(_speakOffline(text, reason: reason));
   }
 
   void _requestWithOfflineFallback({
@@ -410,6 +579,7 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     _focusTimer?.cancel();
     _collapseTimer?.cancel();
     _fallbackTimer?.cancel();
+    await _stopOverlayAudio();
     await _sendAction(const CompanionUserAction(action: 'hide_overlay'));
     await FlutterOverlayWindow.closeOverlay();
   }
@@ -426,6 +596,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
     _fallbackTimer?.cancel();
     _focusTimer?.cancel();
     _sub?.cancel();
+    _playerSub?.cancel();
+    _overlayPlayer.dispose();
+    _overlaySfxPlayer.dispose();
     _localTts?.stop();
     super.dispose();
   }
@@ -548,9 +721,9 @@ class _OverlayPetAppState extends State<OverlayPetApp> {
                   );
                 }
               : null,
-          onSpeak: () => _speakOffline(p.text),
+          onSpeak: () => _speakOffline(p.text, reason: p.triggerReason),
           onStop: () {
-            setState(() => _isSpeaking = false);
+            unawaited(_stopOverlayAudio());
             _sendAction(const CompanionUserAction(action: 'stop_audio'));
           },
           onMenu: () => _setMode(_OverlayMode.menu),

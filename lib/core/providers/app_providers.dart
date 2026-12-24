@@ -10,6 +10,7 @@ import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/notification_service.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
+import 'package:redawn/core/services/voice_clip_registry.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
@@ -242,11 +243,16 @@ class CompanionOrchestrator {
         final text = action.replayText?.trim() ?? _latestPayload?.text.trim() ?? '';
         if (text.isNotEmpty) {
           final resolved = _resolveVoiceBinding(profile);
+          final variant = VoiceClipRegistry.preferredVariantFor(
+            studioPersonaId: resolved.voice.studioPersonaId,
+            userGender: profile.userGender,
+          );
           await _ref.read(audioAgentProvider).speakWithVoice(
                 text: text,
                 voice: resolved.voice,
                 personaId: profile.activePersonaId,
                 triggerReason: _latestPayload?.triggerReason ?? 'tap_random',
+                preferredVariant: variant,
                 strictVoiceLock: resolved.strictLock,
               );
         }
@@ -441,6 +447,9 @@ class CompanionOrchestrator {
     String? microActionLabel,
     String? microActionType,
     bool showBubble = true,
+    String? audioAssetPath,
+    String? sfxCuePath,
+    bool playAudioInOverlay = false,
     UserProfile? profileOverride,
     InstalledPet? petRowOverride,
     InstalledPersona? personaRowOverride,
@@ -472,6 +481,10 @@ class CompanionOrchestrator {
         : 'sprite';
     final binding = _resolveVoiceBinding(profile);
     final voice = binding.voice;
+    final preferredVariant = VoiceClipRegistry.preferredVariantFor(
+      studioPersonaId: voice.studioPersonaId,
+      userGender: profile.userGender,
+    );
     final animStyle =
         binding.custom.animationStyle ?? defaultAnimationStyleForPet(profile.activePetId);
 
@@ -544,6 +557,11 @@ class CompanionOrchestrator {
       voiceId: voice.id,
       voiceName: voice.shortName,
       strictVoiceLock: binding.strictLock,
+      studioPersonaId: voice.studioPersonaId,
+      preferredVariant: preferredVariant,
+      audioAssetPath: audioAssetPath,
+      sfxCuePath: sfxCuePath,
+      playAudioInOverlay: playAudioInOverlay,
       animationStyle: animStyle,
       talkSmallImagePath: isCustom ? null : sprites['talk_small'],
       talkMidImagePath: isCustom ? null : sprites['talk_mid'],
@@ -620,12 +638,41 @@ class CompanionOrchestrator {
           )
         : decision;
 
+    final overlayActive = sendToOverlay && await display.isOverlayActive();
+    final binding = _resolveVoiceBinding(profile);
+    final preferredVariant = VoiceClipRegistry.preferredVariantFor(
+      studioPersonaId: binding.voice.studioPersonaId,
+      userGender: profile.userGender,
+    );
+    final wantSound = effectiveMode == EffectiveOutputMode.soundOnly ||
+        effectiveMode == EffectiveOutputMode.both;
+
+    await audio.clipRegistry.ensureLoaded();
+    final resolvedStudioAsset = wantSound
+        ? audio.clipRegistry.findClipForVoice(
+            binding.voice,
+            text: finalDecision.text,
+            triggerReason: finalDecision.triggerReason,
+            preferredVariant: preferredVariant,
+            allowTriggerFallback: binding.strictLock,
+          )
+        : null;
+    final resolvedSfx = wantSound
+        ? VoiceClipRegistry.catSfxCueForVoice(
+            voice: binding.voice,
+            text: finalDecision.text,
+          )
+        : null;
+    // When overlay is active and we have a bundled Studio/sample `.m4a`, let
+    // the Overlay Isolate play it directly (reliable even when main app is
+    // backgrounded/paused, zero echo, instant 60fps lip-sync!).
+    final playInOverlay =
+        overlayActive && wantSound && resolvedStudioAsset != null;
+
     final interactionId = await empathy.recordInteraction(
       personaId: profile.activePersonaId,
       decision: finalDecision,
-      deliveryMode: sendToOverlay && await display.isOverlayActive()
-          ? 'overlay'
-          : 'in_app',
+      deliveryMode: overlayActive ? 'overlay' : 'in_app',
     );
 
     final showBubble = effectiveMode != EffectiveOutputMode.soundOnly;
@@ -638,15 +685,16 @@ class CompanionOrchestrator {
       microActionLabel: finalDecision.microActionLabel,
       microActionType: finalDecision.microActionType,
       showBubble: showBubble,
+      audioAssetPath: resolvedStudioAsset,
+      sfxCuePath: resolvedSfx,
+      playAudioInOverlay: playInOverlay,
       profileOverride: profile,
     );
 
     _latestPayload = payload;
     await display.showMessage(payload, sendToOverlay: sendToOverlay);
 
-    if (effectiveMode == EffectiveOutputMode.soundOnly ||
-        effectiveMode == EffectiveOutputMode.both) {
-      final binding = _resolveVoiceBinding(profile);
+    if (wantSound && !playInOverlay) {
       unawaited(audio.playCozySfx('assets/audio/sfx/bubble_pop.wav'));
       unawaited(
         audio.speakWithVoice(
@@ -654,6 +702,7 @@ class CompanionOrchestrator {
           voice: binding.voice,
           personaId: profile.activePersonaId,
           triggerReason: finalDecision.triggerReason,
+          preferredVariant: preferredVariant,
           strictVoiceLock: binding.strictLock,
         ),
       );

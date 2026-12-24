@@ -1,7 +1,7 @@
 name: redawn
 description: "ReDawn — Local-First Cozy Alarm, To-do & Companion App"
 publish_to: 'none'
-version: 0.7.0+12
+version: 0.7.1+13
 
 environment:
   sdk: ^3.14.3

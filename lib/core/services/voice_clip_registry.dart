@@ -358,6 +358,54 @@ class VoiceClipRegistry {
     return null;
   }
 
+  /// Deterministically resolves a single bundled `.m4a` asset strictly matching
+  /// [voice] so a character locked to a Studio/VoxCPM2 voice NEVER switches to
+  /// a second speaker or robotic TTS.
+  String? findClipForVoice(
+    VoiceProfile voice, {
+    required String text,
+    required String triggerReason,
+    String? preferredVariant,
+    bool allowTriggerFallback = true,
+  }) {
+    if (voice.studioPersonaId != null) {
+      final exact = findClipAsset(
+        personaId: voice.studioPersonaId!,
+        text: text,
+      );
+      if (exact != null) return exact;
+      if (allowTriggerFallback) {
+        return findTriggerClipForStudioPersona(
+          studioPersonaId: voice.studioPersonaId!,
+          triggerReason: triggerReason,
+          preferredVariant: preferredVariant,
+        )?.asset;
+      }
+      return null;
+    }
+    if (voice.isAuditionSampleOnly &&
+        voice.previewAssetPath != null &&
+        voice.previewAssetPath!.isNotEmpty &&
+        allowTriggerFallback) {
+      return voice.previewAssetPath;
+    }
+    return null;
+  }
+
+  /// Maps user gender/persona to the preferred pre-rendered Studio clip variant.
+  static String preferredVariantFor({
+    required String? studioPersonaId,
+    required String userGender,
+  }) {
+    return switch (studioPersonaId) {
+      'attentive_butler' =>
+        userGender.toLowerCase() == 'female' ? 'co_chu' : 'cau_chu',
+      'cold_ceo_male' => 'anh_em',
+      'mochi_cat' => 'mochi_sen',
+      _ => 'default',
+    };
+  }
+
   /// Subtle cat SFX cue when the selected voice enables meow/purr cues.
   static String? catSfxCueForVoice({
     required VoiceProfile voice,
