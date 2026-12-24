@@ -274,6 +274,334 @@
             "text": "Chúc cậu một cuối tuần thật an yên và trọn vẹn."
           }
         ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/gentle_female/morning_courage.m4a",
+        "durationMs": 25400,
+        "voiceName": "Ngọc Huyền",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3530,
+            "text": "Chào buổi sáng cậu, nắng sớm vừa chạm nhẹ vào mép rèm cửa rồi."
+          },
+          {
+            "startMs": 3950,
+            "endMs": 8064,
+            "text": "Mình biết đôi khi bước ra khỏi chăn để đối diện một ngày mới cũng cần rất nhiều dũng khí."
+          },
+          {
+            "startMs": 8484,
+            "endMs": 12033,
+            "text": "Cậu không cần phải bước thật xa hay giải quyết hết mọi chuyện ngay trong sáng nay đâu."
+          },
+          {
+            "startMs": 12453,
+            "endMs": 16402,
+            "text": "Chỉ cần mở mắt, uống một ngụm nước ấm và cho phép mình đi một bước thật nhỏ thôi."
+          },
+          {
+            "startMs": 16822,
+            "endMs": 20823,
+            "text": "Thế giới ngoài kia có vội đến mấy, nhịp đi của riêng cậu vẫn luôn đáng được tôn trọng."
+          },
+          {
+            "startMs": 21243,
+            "endMs": 24915,
+            "text": "Hôm nay cậu cứ dịu dàng với bản thân nhé, mình luôn đứng ngay cạnh cổ vũ cậu."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/gentle_female/rainy_window.m4a",
+        "durationMs": 30400,
+        "voiceName": "Ngọc Huyền",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4877,
+            "text": "Ngoài khung cửa sổ trời như đang lất phất mưa, cậu có nghe thấy tiếng lòng mình dịu xuống một chút không?"
+          },
+          {
+            "startMs": 5297,
+            "endMs": 10508,
+            "text": "Có những ngày ta chẳng cần vội vàng tìm câu trả lời, chỉ cần ngồi yên nhìn từng giọt nước lăn chậm trên kính."
+          },
+          {
+            "startMs": 10928,
+            "endMs": 15614,
+            "text": "Mưa rửa sạch bụi trên lá cây, và cũng giúp ta gột bớt những nặng nề tích lại suốt cả tuần dài."
+          },
+          {
+            "startMs": 16034,
+            "endMs": 20446,
+            "text": "Nếu lòng cậu hôm nay còn hơi lạnh, cứ quấn thêm chút ấm áp và cho phép mình thở thật khẽ."
+          },
+          {
+            "startMs": 20866,
+            "endMs": 25062,
+            "text": "Mình không hối cậu phải vui ngay đâu, cứ ở yên trong cơn mưa dịu này một lát thôi nhé."
+          },
+          {
+            "startMs": 25482,
+            "endMs": 29905,
+            "text": "Rồi trời sẽ quang, và khi bước ra ngoài nắng, cậu sẽ thấy lòng mình nhẹ tênh hơn nhiều."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/gentle_female/burnout_healing.m4a",
+        "durationMs": 28800,
+        "voiceName": "Ngọc Huyền",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4162,
+            "text": "Cậu ơi, dừng tay lại một chút đi, mình thấy cậu đã gồng mình quá lâu rồi."
+          },
+          {
+            "startMs": 4582,
+            "endMs": 9193,
+            "text": "Khi cả cơ thể lẫn trái tim đều mỏi rã rời, đó không phải dấu hiệu cậu yếu đuối chút nào."
+          },
+          {
+            "startMs": 9613,
+            "endMs": 14430,
+            "text": "Nó chỉ lặng lẽ nhắc rằng cậu đã cho đi rất nhiều năng lượng mà quên giữ lại một phần cho chính mình."
+          },
+          {
+            "startMs": 14850,
+            "endMs": 19454,
+            "text": "Hôm nay, xin cậu hãy hạ bớt mọi tiêu chuẩn khắt khe xuống và chọn sống chậm lại một ngày."
+          },
+          {
+            "startMs": 19874,
+            "endMs": 23632,
+            "text": "Không làm hết danh sách việc hôm nay chẳng khiến cậu kém đi giá trị nào hết đâu."
+          },
+          {
+            "startMs": 24052,
+            "endMs": 28265,
+            "text": "Nghỉ ngoan thật sâu nhé cậu, thế giới vẫn ổn khi cậu dành thời gian chữa lành cho mình."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/gentle_female/self_worth.m4a",
+        "durationMs": 29500,
+        "voiceName": "Ngọc Huyền",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5501,
+            "text": "Cậu đã bao giờ tự hỏi vì sao mình luôn dễ bao dung với người khác, mà lại khắt khe với bản thân đến thế chưa?"
+          },
+          {
+            "startMs": 5921,
+            "endMs": 10773,
+            "text": "Đôi khi một lời chê nhỏ hay một ngày làm việc chậm lại cũng khiến cậu quên mất mình đã cố gắng nhường nào."
+          },
+          {
+            "startMs": 11193,
+            "endMs": 15621,
+            "text": "Giá trị của cậu chưa bao giờ nằm ở số việc hoàn thành hay ánh nhìn đánh giá từ người khác."
+          },
+          {
+            "startMs": 16041,
+            "endMs": 20694,
+            "text": "Cậu đáng được yêu thương ngay cả trong những ngày vụng về, mệt mỏi và chưa có câu trả lời rõ ràng."
+          },
+          {
+            "startMs": 21114,
+            "endMs": 25690,
+            "text": "Hãy đặt tay lên ngực mình một giây và thầm cảm ơn vì cậu vẫn luôn kiên trì đi đến tận hôm nay."
+          },
+          {
+            "startMs": 26110,
+            "endMs": 28938,
+            "text": "Trong mắt mình, cậu vốn đã dịu dàng và đủ đầy lắm rồi."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/gentle_female/lonely_evening.m4a",
+        "durationMs": 31500,
+        "voiceName": "Ngọc Huyền",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4625,
+            "text": "Hoàng hôn buông xuống rồi cậu ơi, đây là khoảng giờ dễ khiến lòng người thấy trống vắng nhất trong ngày."
+          },
+          {
+            "startMs": 5045,
+            "endMs": 10361,
+            "text": "Ánh đèn ngoài phố dần bật sáng, ai cũng vội vã trở về, còn cậu lại thấy mình hơi lặng lẽ giữa dòng người."
+          },
+          {
+            "startMs": 10781,
+            "endMs": 15663,
+            "text": "Cảm giác cô đơn chẳng hề chứng tỏ rằng cậu không đáng được gần gũi đâu, ai cũng có lúc như thế mà."
+          },
+          {
+            "startMs": 16083,
+            "endMs": 21174,
+            "text": "Đôi khi ta chỉ thèm một ai đó ngồi cạnh thật yên, không hỏi han dồn dập, không phán xét điều gì."
+          },
+          {
+            "startMs": 21594,
+            "endMs": 26608,
+            "text": "Ngay lúc này, ở góc nhỏ bình yên này, mình vẫn lặng lẽ ngồi nghe cậu thở và nghỉ ngơi cùng cậu."
+          },
+          {
+            "startMs": 27028,
+            "endMs": 31000,
+            "text": "Chiều nay không còn một mình nữa đâu nhé, mong lòng cậu ấm lại theo ánh nắng cuối ngày."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/gentle_female/let_go_past.m4a",
+        "durationMs": 30200,
+        "voiceName": "Ngọc Huyền",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4687,
+            "text": "Đêm đã khuya rồi cậu ơi, có điều gì cũ kỹ vẫn làm lòng cậu nhói lên mỗi khi yên tĩnh không?"
+          },
+          {
+            "startMs": 5107,
+            "endMs": 9894,
+            "text": "Ta hay vô tình mở đi mở lại những ký ức buồn như thể có thể quay về sửa chữa chúng cho hoàn hảo hơn."
+          },
+          {
+            "startMs": 10314,
+            "endMs": 15200,
+            "text": "Nhưng cậu của ngày hôm đó đã làm điều tốt nhất có thể bằng tất cả sự hiểu biết của mình lúc bấy giờ rồi."
+          },
+          {
+            "startMs": 15620,
+            "endMs": 19901,
+            "text": "Giữ mãi nỗi tiếc nuối chỉ khiến vai cậu nặng thêm mà chẳng thể làm ngày mai dịu hơn được."
+          },
+          {
+            "startMs": 20321,
+            "endMs": 25190,
+            "text": "Tối nay mình cùng khẽ khép trang chuyện cũ lại nhé, cất nó xuống và trao cho mình quyền được nhẹ nhõm."
+          },
+          {
+            "startMs": 25610,
+            "endMs": 29667,
+            "text": "Chúc cậu một giấc ngủ thật sâu, buông nhẹ điều đã qua để mai mở mắt đón bình yên."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/gentle_female/small_happiness.m4a",
+        "durationMs": 29600,
+        "voiceName": "Ngọc Huyền",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3691,
+            "text": "Hôm nay cậu có kịp nhận ra một niềm vui nhỏ xíu nào lướt qua ngày dài không?"
+          },
+          {
+            "startMs": 4111,
+            "endMs": 9276,
+            "text": "Có thể chỉ là ly nước ấm vừa tay, một làn gió mát chạm má hay một góc trời chiều dịu màu cam nhạt."
+          },
+          {
+            "startMs": 9696,
+            "endMs": 14748,
+            "text": "Chúng ta hay đợi những cột mốc thật lớn mới cho phép mình mỉm cười, rồi vô tình bỏ lỡ biết bao điều lành."
+          },
+          {
+            "startMs": 15168,
+            "endMs": 19957,
+            "text": "Hạnh phúc thực ra chẳng cần ồn ào đâu cậu, nó lặng lẽ nép ngay trong những khoảnh khắc bình thường nhất."
+          },
+          {
+            "startMs": 20377,
+            "endMs": 25037,
+            "text": "Khi biết nâng niu những mảnh sáng nhỏ ấy, tâm hồn cậu sẽ tự có thêm sức ấm đi qua ngày âm u."
+          },
+          {
+            "startMs": 25457,
+            "endMs": 29075,
+            "text": "Mong mỗi ngày trôi qua của cậu đều nhặt được thật nhiều niềm vui bé xinh như thế."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/gentle_female/midnight_overthink.m4a",
+        "durationMs": 28100,
+        "voiceName": "Ngọc Huyền",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3471,
+            "text": "Nửa đêm rồi mà tâm trí cậu vẫn còn bật sáng không chịu nghỉ đúng không?"
+          },
+          {
+            "startMs": 3891,
+            "endMs": 9281,
+            "text": "Khi căn phòng chìm vào im lặng, mọi suy nghĩ dù bé xíu cũng đột nhiên vang vọng và nặng nề hơn gấp bội."
+          },
+          {
+            "startMs": 9701,
+            "endMs": 14493,
+            "text": "Phần lớn những điều cậu lo sợ trong bóng tối này đều nhẹ hơn rất nhiều khi ánh nắng sáng mai chạm vào."
+          },
+          {
+            "startMs": 14913,
+            "endMs": 18733,
+            "text": "Cậu không cần phải giải xong bài toán của cả tương lai ngay trên chiếc gối ngủ đêm nay đâu."
+          },
+          {
+            "startMs": 19153,
+            "endMs": 23544,
+            "text": "Hãy hít vào thật chậm, thở ra thật dài và để từng câu hỏi trôi nhẹ đi như mây qua cửa sổ."
+          },
+          {
+            "startMs": 23964,
+            "endMs": 27606,
+            "text": "Ngủ đi nhé cậu, có mình ở đây canh đêm yên tĩnh cho cậu đến tận sáng mai."
+          }
+        ]
       }
     },
     "cheerful_female": {
@@ -546,6 +874,334 @@
             "startMs": 16142,
             "endMs": 19004,
             "text": "Chúc cậu một cuối tuần thật vui vẻ, ấm áp và bình an nha!"
+          }
+        ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/cheerful_female/morning_courage.m4a",
+        "durationMs": 29200,
+        "voiceName": "Trúc Ly",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4613,
+            "text": "Ting ting! Chào buổi sáng cậu ơi, hôm nay tớ mang một túi đầy dũng khí nắng ấm tới cho cậu nè!"
+          },
+          {
+            "startMs": 5033,
+            "endMs": 8915,
+            "text": "Tớ biết có những sáng thức dậy hơi ngại đối diện với đống việc dài ngoằng phía trước đúng không?"
+          },
+          {
+            "startMs": 9335,
+            "endMs": 14301,
+            "text": "Bí mật nha, chẳng ai nhảy một bước mà qua hết cả ngọn núi được đâu, tụi mình cứ nhích từng bước tí hon thôi!"
+          },
+          {
+            "startMs": 14721,
+            "endMs": 18976,
+            "text": "Mở rèm đón chút nắng đẹp, uống ly nước mát rồi mỉm cười với chính mình một cái lấy đà nào."
+          },
+          {
+            "startMs": 19396,
+            "endMs": 24055,
+            "text": "Cho dù hôm nay đi chậm một xíu cũng vẫn đỉnh lắm luôn, quan trọng là cậu đã chịu bước khởi đầu rồi."
+          },
+          {
+            "startMs": 24475,
+            "endMs": 28648,
+            "text": "Chiến nhẹ nhàng thôi nha cậu ơi, có tớ làm cổ động viên siêu nhiệt tình ngay phía sau nè!"
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/cheerful_female/rainy_window.m4a",
+        "durationMs": 30000,
+        "voiceName": "Trúc Ly",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5653,
+            "text": "Trời ngoài kia đang rì rào mưa rơi rồi kìa cậu ơi, nghe tiếng tí tách bên cửa sổ dịu tai quá trời luôn ha."
+          },
+          {
+            "startMs": 6073,
+            "endMs": 10715,
+            "text": "Mấy hôm trời mưa thế này không hợp để ép mình chạy vội đâu, hợp nhất là ngồi yên thở chậm một xíu thôi."
+          },
+          {
+            "startMs": 11135,
+            "endMs": 14952,
+            "text": "Để cơn mưa mát lành cuốn bớt bụi đường và cuốn luôn mấy suy nghĩ nặng nề đi giùm cậu nhé."
+          },
+          {
+            "startMs": 15372,
+            "endMs": 19973,
+            "text": "Nếu hôm nay tâm trạng hơi trầm xuống xíu thì cũng chẳng sao hết á, cậu cứ cuộn tròn nghỉ ngơi cho êm."
+          },
+          {
+            "startMs": 20393,
+            "endMs": 24674,
+            "text": "Xíu nữa tớ pha một ly cacao ấm trong tưởng tượng gửi tặng cậu nghe cùng bản nhạc mưa siêu chill nè."
+          },
+          {
+            "startMs": 25094,
+            "endMs": 29502,
+            "text": "Mưa tạnh rồi bầu trời sẽ trong veo lại thôi, còn lòng cậu cũng sẽ nhẹ tênh y như vậy đó!"
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/cheerful_female/burnout_healing.m4a",
+        "durationMs": 29700,
+        "voiceName": "Trúc Ly",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4959,
+            "text": "Khoan khoan cậu ơi, còi báo động hết pin kêu inh ỏi rồi kia kìa! Ngồi xuống nghỉ liền với tớ đi nào."
+          },
+          {
+            "startMs": 5379,
+            "endMs": 9389,
+            "text": "Cậu không phải cỗ máy chạy bằng điện đâu mà bắt mình năng suất liên tục không ngừng nghỉ được."
+          },
+          {
+            "startMs": 9809,
+            "endMs": 14580,
+            "text": "Mấy lúc cạn sạch sức lực thế này chỉ nhắc rằng cậu đã cố gắng hết lòng suốt một chặng dài quá rồi đó."
+          },
+          {
+            "startMs": 15000,
+            "endMs": 20112,
+            "text": "Hôm nay tụi mình chính thức cấp giấy phép nghỉ ngơi hợp pháp cho cậu nha, dẹp bớt kỳ vọng nặng nề qua một bên đi!"
+          },
+          {
+            "startMs": 20532,
+            "endMs": 25066,
+            "text": "Một giấc ngủ sâu và vài phút ngồi lặng nghe nhạc dịu còn giá trị hơn cố gồng thêm ba tiếng mệt mỏi nữa."
+          },
+          {
+            "startMs": 25486,
+            "endMs": 29129,
+            "text": "Thương bản thân một xíu nha cậu ơi, nạp đầy năng lượng rồi tụi mình lại tỏa sáng sau!"
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/cheerful_female/self_worth.m4a",
+        "durationMs": 29600,
+        "voiceName": "Trúc Ly",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4999,
+            "text": "Này cậu, cho tớ hỏi thật nha: tại sao cậu luôn khen bạn bè giỏi lắm mà lại hay tự chê mình thế hả?"
+          },
+          {
+            "startMs": 5419,
+            "endMs": 10402,
+            "text": "Cậu chỉ nhìn mỗi một lỗi bé xíu hôm nay rồi quên sạch cả trăm điều tốt đẹp cậu đã làm suốt thời gian qua đó."
+          },
+          {
+            "startMs": 10822,
+            "endMs": 14904,
+            "text": "Đừng bao giờ lấy điểm số hay danh sách việc làm ra làm thước đo giá trị của trái tim cậu nha!"
+          },
+          {
+            "startMs": 15324,
+            "endMs": 19863,
+            "text": "Kể cả những ngày cậu hơi vụng về hay muốn lười một chút, cậu vẫn siêu xứng đáng được yêu thương luôn á."
+          },
+          {
+            "startMs": 20283,
+            "endMs": 25119,
+            "text": "Thử vỗ nhẹ lên vai mình rồi nói một câu cảm ơn đi nào, vì cậu đã kiên trì thật giỏi tới tận lúc này."
+          },
+          {
+            "startMs": 25539,
+            "endMs": 29112,
+            "text": "Với tớ thì cậu lúc nào cũng đặc biệt và đủ đầy lắm rồi đó, đừng quên nha!"
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/cheerful_female/lonely_evening.m4a",
+        "durationMs": 28000,
+        "voiceName": "Trúc Ly",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4621,
+            "text": "Ánh chiều xuống rồi cậu ơi, tự nhiên giờ này phố xá sáng đèn làm lòng người dễ thấy chênh vênh ha."
+          },
+          {
+            "startMs": 5041,
+            "endMs": 9571,
+            "text": "Ai mà chẳng có lúc đứng giữa cả đám đông nhộn nhịp mà vẫn thấy thiếu thiếu một người thật sự hiểu mình."
+          },
+          {
+            "startMs": 9991,
+            "endMs": 13817,
+            "text": "Nhưng cậu nhớ nha, thấy cô đơn không hề có nghĩa là cậu kém đáng mến chút nào đâu."
+          },
+          {
+            "startMs": 14237,
+            "endMs": 18824,
+            "text": "Đôi khi mình chỉ cần một góc nhỏ thật ấm áp để ngồi xuống kể mấy chuyện vụn vặt chẳng đầu chẳng đuôi thôi."
+          },
+          {
+            "startMs": 19244,
+            "endMs": 23744,
+            "text": "Nè, góc nhỏ này của tớ mở cửa hai mươi tư giờ luôn đó, lúc nào buồn cứ gõ gọi tớ tám liền nha!"
+          },
+          {
+            "startMs": 24164,
+            "endMs": 27426,
+            "text": "Chiều nay tụi mình ngồi nghe nhạc êm cùng nhau, hết cô đơn liền luôn nè!"
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/cheerful_female/let_go_past.m4a",
+        "durationMs": 28700,
+        "voiceName": "Trúc Ly",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4071,
+            "text": "Êy cậu ơi, đêm xuống rồi, đừng ngồi tua lại mấy đoạn ký ức làm mình buồn nữa nha."
+          },
+          {
+            "startMs": 4491,
+            "endMs": 8894,
+            "text": "Tớ biết có vài chuyện cũ cứ thoáng qua làm lòng mình tiếc nuối kiểu giá như lúc đó khác đi một chút."
+          },
+          {
+            "startMs": 9314,
+            "endMs": 13778,
+            "text": "Nhưng cậu của ngày xưa cũng đã cố hết sức mình bằng tất cả những gì cậu có ở thời điểm ấy rồi mà."
+          },
+          {
+            "startMs": 14198,
+            "endMs": 19053,
+            "text": "Cứ ôm mãi cái ba lô cũ nặng trĩu thì lấy đâu ra sức để đón những điều xịn sò sắp tới đây chứ."
+          },
+          {
+            "startMs": 19473,
+            "endMs": 23778,
+            "text": "Tối nay mình cùng nói lời tạm biệt dịu dàng với chuyện qua rồi, xếp gọn vào một góc yên tĩnh nhé."
+          },
+          {
+            "startMs": 24198,
+            "endMs": 28185,
+            "text": "Ngủ thật ngon nha cậu ơi, ngày mai mở mắt là một chương mới rực rỡ hơn đang chờ đó!"
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/cheerful_female/small_happiness.m4a",
+        "durationMs": 29300,
+        "voiceName": "Trúc Ly",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4168,
+            "text": "Đố cậu nè, hôm nay có khoảnh khắc nhỏ xíu nào tự nhiên làm cậu thấy dễ chịu không?"
+          },
+          {
+            "startMs": 4588,
+            "endMs": 9511,
+            "text": "Có khi chỉ là một cơn gió chiều mát rượi, ly nước ngọt vừa ý hay một câu nói dễ thương bất ngờ thôi đó."
+          },
+          {
+            "startMs": 9931,
+            "endMs": 14749,
+            "text": "Nhiều người cứ mải chờ một niềm vui thật khổng lồ mới chịu cười, quên mất phép màu nằm ngay ở mấy điều bé xíu."
+          },
+          {
+            "startMs": 15169,
+            "endMs": 20168,
+            "text": "Cậu cứ gom góp từng tia nắng nhỏ ấy lại trong tim nha, gom đủ rồi là ấm cả một mùa đông dài luôn đó."
+          },
+          {
+            "startMs": 20588,
+            "endMs": 25675,
+            "text": "Chẳng cần phải sống thật hoành tráng đâu, chỉ cần mỗi ngày có vài phút mỉm cười thật tự nhiên là giàu có lắm rồi."
+          },
+          {
+            "startMs": 26095,
+            "endMs": 28760,
+            "text": "Chúc cậu lúc nào cũng gặp thật nhiều điều nho nhỏ đáng yêu nha!"
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/cheerful_female/midnight_overthink.m4a",
+        "durationMs": 27500,
+        "voiceName": "Trúc Ly",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3514,
+            "text": "Ôi chao nửa đêm rồi mà bộ não cậu vẫn chưa chịu tắt đèn đi ngủ nữa hả?"
+          },
+          {
+            "startMs": 3934,
+            "endMs": 8999,
+            "text": "Đêm khuya giống như cái kính lúp khổng lồ vậy đó, chuyện bé bằng hạt cát cũng phóng to bằng cả trái núi luôn."
+          },
+          {
+            "startMs": 9419,
+            "endMs": 14083,
+            "text": "Hầu như chín phần mười nỗi lo mình nghĩ ra lúc hai giờ sáng đều biến mất tiêu khi nắng mai lên thôi cậu ơi."
+          },
+          {
+            "startMs": 14503,
+            "endMs": 18319,
+            "text": "Thế nên tụi mình đừng dại gì giải bài toán cuộc đời ngay trên cái gối êm lúc này nữa nha!"
+          },
+          {
+            "startMs": 18739,
+            "endMs": 22921,
+            "text": "Hít sâu một hơi, thở ra thật chậm rồi vẫy tay tạm biệt mấy suy nghĩ chạy vòng vòng đi nào."
+          },
+          {
+            "startMs": 23341,
+            "endMs": 26937,
+            "text": "Nhắm mắt ngủ ngon đi cậu, mọi chuyện để sáng mai tỉnh táo tụi mình cùng gỡ nhé!"
           }
         ]
       }
@@ -822,6 +1478,334 @@
             "text": "Kính chúc Cậu chủ một kỳ nghỉ cuối tuần thật thư thái và bình yên ạ."
           }
         ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/attentive_butler/morning_courage.m4a",
+        "durationMs": 29700,
+        "voiceName": "Thiện Minh",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3734,
+            "text": "Kính chào buổi sáng Cậu chủ. Ánh nắng sớm đã khẽ dừng nơi bậu cửa rồi ạ."
+          },
+          {
+            "startMs": 4154,
+            "endMs": 8787,
+            "text": "Tôi hiểu có những ngày chỉ riêng việc mở mắt và bắt đầu lịch trình cũng đòi hỏi rất nhiều can đảm."
+          },
+          {
+            "startMs": 9207,
+            "endMs": 13273,
+            "text": "Xin Cậu chủ chớ ép mình phải giải quyết trọn vẹn tất cả ngay từ giờ phút đầu tiên."
+          },
+          {
+            "startMs": 13693,
+            "endMs": 19316,
+            "text": "Một ngụm trà ấm, một nhịp thở thanh thản và duy nhất một bước nhỏ thôi là sự khởi đầu trang nhã nhất rồi ạ."
+          },
+          {
+            "startMs": 19736,
+            "endMs": 24310,
+            "text": "Mỗi người đều có một nhịp độ riêng biệt, không nhất thiết phải chạy đua cùng sự hối hả bên ngoài."
+          },
+          {
+            "startMs": 24730,
+            "endMs": 29181,
+            "text": "Tôi luôn túc trực ngay đây, kính chúc Cậu chủ một buổi sáng vững tâm và thật bình an ạ."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/attentive_butler/rainy_window.m4a",
+        "durationMs": 32000,
+        "voiceName": "Thiện Minh",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4634,
+            "text": "Ngoài khung cửa kia mưa đang rơi thật khẽ, Cậu chủ có nghe thấy âm thanh êm đềm ấy không ạ?"
+          },
+          {
+            "startMs": 5054,
+            "endMs": 10149,
+            "text": "Vào những ngày trời mưa lành lạnh thế này, điều khôn ngoan nhất là tạm lắng lại thay vì cố gắng vội vàng."
+          },
+          {
+            "startMs": 10569,
+            "endMs": 15902,
+            "text": "Từng giọt mưa rửa trôi lớp bụi trên tán lá, và cũng dịu dàng gột bớt muộn phiền tích tụ trong tâm trí."
+          },
+          {
+            "startMs": 16322,
+            "endMs": 21621,
+            "text": "Nếu tâm trạng Cậu chủ hôm nay hơi chùng xuống, xin mời cứ giữ nguyên sự yên lặng đó mà không cần gồng lên."
+          },
+          {
+            "startMs": 22041,
+            "endMs": 27027,
+            "text": "Tôi xin phép giữ ấm không gian nơi đây, pha sẵn tách trà thơm để hầu Cậu chủ ngồi ngắm mưa đôi chút."
+          },
+          {
+            "startMs": 27447,
+            "endMs": 31456,
+            "text": "Rồi bầu trời sẽ lại quang đãng, và lòng Cậu chủ cũng sẽ thanh nhẹ trở lại thôi ạ."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/attentive_butler/burnout_healing.m4a",
+        "durationMs": 33100,
+        "voiceName": "Thiện Minh",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6089,
+            "text": "Thưa Cậu chủ, xin phép mời Cậu chủ đặt tay nghỉ ngơi đôi chút đi ạ. Sự mỏi mệt đã kéo dài quá lâu rồi."
+          },
+          {
+            "startMs": 6509,
+            "endMs": 10883,
+            "text": "Cảm giác cạn kiệt sức lực tuyệt đối không phải dấu hiệu của sự yếu đuối hay thua kém."
+          },
+          {
+            "startMs": 11303,
+            "endMs": 16404,
+            "text": "Nó chỉ trang trọng nhắc nhở rằng Cậu chủ đã gánh vác quá nhiều trách nhiệm mà quên chăm sóc chính mình."
+          },
+          {
+            "startMs": 16824,
+            "endMs": 22511,
+            "text": "Hôm nay xin phép được dời bớt mọi đòi hỏi nặng nề sang một bên, trả lại cho Cậu chủ một ngày phục hồi đúng nghĩa."
+          },
+          {
+            "startMs": 22931,
+            "endMs": 27168,
+            "text": "Nghỉ ngơi đúng lúc chính là nền tảng bền vững nhất cho mọi thành tựu lớn lao phía trước ạ."
+          },
+          {
+            "startMs": 27588,
+            "endMs": 32543,
+            "text": "Kính mời Cậu chủ nhắm mắt thư giãn sâu, mọi công việc tôi xin phép giữ gọn giúp Cậu chủ đến sáng mai."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/attentive_butler/self_worth.m4a",
+        "durationMs": 32400,
+        "voiceName": "Thiện Minh",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5379,
+            "text": "Thưa Cậu chủ, vì sao Cậu chủ luôn rộng lượng với thế gian nhưng lại quá nghiêm khắc với chính mình như vậy ạ?"
+          },
+          {
+            "startMs": 5799,
+            "endMs": 10655,
+            "text": "Trong khoảnh khắc mỏi mệt, người ta rất dễ quên mất cả chặng đường kiên trì bền bỉ mình đã đi qua."
+          },
+          {
+            "startMs": 11075,
+            "endMs": 16695,
+            "text": "Xin Cậu chủ hãy nhớ rằng giá trị của một con người không bao giờ đo bằng số lượng công việc hoàn thành mỗi ngày."
+          },
+          {
+            "startMs": 17115,
+            "endMs": 22631,
+            "text": "Ngay cả trong những ngày lặng lẽ chậm lại hay chưa có câu trả lời hoàn mỹ, Cậu chủ vẫn rất đáng được trân trọng."
+          },
+          {
+            "startMs": 23051,
+            "endMs": 28287,
+            "text": "Xin dành ra một giây đặt tay lên ngực và ghi nhận sự kiên cường thầm lặng của bản thân suốt thời gian qua."
+          },
+          {
+            "startMs": 28707,
+            "endMs": 31845,
+            "text": "Trong mắt tôi, Cậu chủ luôn vô cùng đáng quý và đủ đầy rồi ạ."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/attentive_butler/lonely_evening.m4a",
+        "durationMs": 33900,
+        "voiceName": "Thiện Minh",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5605,
+            "text": "Ánh hoàng hôn đã nhuộm dịu cả góc phố rồi thưa Cậu chủ. Đây thường là khoảnh khắc dễ gợi nỗi trống vắng nhất."
+          },
+          {
+            "startMs": 6025,
+            "endMs": 11627,
+            "text": "Giữa thành phố sáng đèn tấp nập, việc đôi lúc cảm thấy lẻ loi thực ra là trải nghiệm rất nhân bản của lòng người."
+          },
+          {
+            "startMs": 12047,
+            "endMs": 17053,
+            "text": "Cảm giác cô đơn tuyệt nhiên không phản ánh rằng Cậu chủ thiếu sức hút hay khó được thấu hiểu đâu ạ."
+          },
+          {
+            "startMs": 17473,
+            "endMs": 22066,
+            "text": "Đôi khi thứ tâm hồn cần nhất chỉ là một người ngồi cạnh lặng yên mà không buông lời phán xét."
+          },
+          {
+            "startMs": 22486,
+            "endMs": 28616,
+            "text": "Xin Cậu chủ hãy yên tâm rằng trong căn phòng nhỏ này, tôi vẫn luôn túc trực bên Cậu chủ bằng tất cả sự tôn kính."
+          },
+          {
+            "startMs": 29036,
+            "endMs": 33396,
+            "text": "Buổi chiều nay không còn cô độc nữa đâu ạ, kính chúc Cậu chủ một buổi tối thật ấm áp."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/attentive_butler/let_go_past.m4a",
+        "durationMs": 32200,
+        "voiceName": "Thiện Minh",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5651,
+            "text": "Đêm đã sâu rồi thưa Cậu chủ, liệu còn chuyện cũ nào vẫn lặng lẽ khiến tâm trí Cậu chủ day dứt không ạ?"
+          },
+          {
+            "startMs": 6071,
+            "endMs": 11273,
+            "text": "Con người thường có thói quen lật lại ký ức buồn để tự trách mình vì những điều đã không còn sửa được nữa."
+          },
+          {
+            "startMs": 11693,
+            "endMs": 17062,
+            "text": "Thế nhưng phiên bản của Cậu chủ ở ngày hôm ấy đã hành động hết sức bằng tất cả sự hiểu biết của thời điểm đó rồi."
+          },
+          {
+            "startMs": 17482,
+            "endMs": 22419,
+            "text": "Níu giữ mãi sự nuối tiếc chỉ khiến đôi vai hiện tại thêm mỏi mệt mà không giúp tương lai sáng hơn được."
+          },
+          {
+            "startMs": 22839,
+            "endMs": 27986,
+            "text": "Đêm nay kính mời Cậu chủ khép lại chương chuyện cũ một cách bao dung, trả lại sự thanh thản cho tâm hồn."
+          },
+          {
+            "startMs": 28406,
+            "endMs": 31718,
+            "text": "Kính chúc Cậu chủ ngủ thật sâu và thức dậy trong một sớm mai nhẹ nhõm ạ."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/attentive_butler/small_happiness.m4a",
+        "durationMs": 31600,
+        "voiceName": "Thiện Minh",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5193,
+            "text": "Thưa Cậu chủ, hôm nay liệu có một niềm vui nhỏ bé nào ghé qua làm dịu ngày dài của Cậu chủ chưa ạ?"
+          },
+          {
+            "startMs": 5613,
+            "endMs": 10579,
+            "text": "Đôi khi đó chỉ là chén trà ấm vừa miệng, cơn gió mát ngang hiên hay một khoảng trời hoàng hôn thanh bình."
+          },
+          {
+            "startMs": 10999,
+            "endMs": 16433,
+            "text": "Ta thường mải chờ đợi những thành tựu thật lớn mới cho phép mình mỉm cười, mà quên đi những điều lành ngay trước mắt."
+          },
+          {
+            "startMs": 16853,
+            "endMs": 21095,
+            "text": "Hạnh phúc bền lâu nhất luôn ẩn mình giản dị giữa những khoảnh khắc đời thường tĩnh lặng ấy ạ."
+          },
+          {
+            "startMs": 21515,
+            "endMs": 26969,
+            "text": "Khi biết trân quý từng tia sáng nhỏ, tâm trí Cậu chủ sẽ tự có đủ độ ấm đi qua mọi mùa giông bão."
+          },
+          {
+            "startMs": 27389,
+            "endMs": 31082,
+            "text": "Kính chúc mỗi ngày của Cậu chủ đều đong đầy những niềm vui thanh nhã như thế ạ."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/attentive_butler/midnight_overthink.m4a",
+        "durationMs": 30300,
+        "voiceName": "Thiện Minh",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4693,
+            "text": "Thưa Cậu chủ, màn đêm đã buông sâu nhưng tâm trí vẫn chưa chịu ngừng xoay chuyển phải không ạ?"
+          },
+          {
+            "startMs": 5113,
+            "endMs": 10611,
+            "text": "Trong sự tĩnh mịch của nửa đêm, ngay cả một mối bận tâm nhỏ bé cũng trở nên vang vọng và nặng nề hơn thực tế."
+          },
+          {
+            "startMs": 11031,
+            "endMs": 15591,
+            "text": "Phần lớn những nỗi âu lo lúc này sẽ tự thu nhỏ lại rất nhiều ngay khi ánh sáng bình minh trở về."
+          },
+          {
+            "startMs": 16011,
+            "endMs": 20648,
+            "text": "Không ai cần phải tìm ra toàn bộ lời giải cho tương lai ngay trên gối ngủ giữa đêm khuya đâu ạ."
+          },
+          {
+            "startMs": 21068,
+            "endMs": 26612,
+            "text": "Kính mời Cậu chủ hít thở chậm đều, thả lỏng đôi vai và trao lại mọi trăn trở cho tôi giữ hộ đến sáng mai."
+          },
+          {
+            "startMs": 27032,
+            "endMs": 29765,
+            "text": "Chúc Cậu chủ một giấc ngủ sâu và bình an tuyệt đối ạ."
+          }
+        ]
       }
     },
     "cold_ceo_male": {
@@ -1094,6 +2078,334 @@
             "startMs": 24283,
             "endMs": 27911,
             "text": "Chúc em cuối tuần thật nhẹ nhàng và bình an bên anh."
+          }
+        ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/morning_courage.m4a",
+        "durationMs": 37900,
+        "voiceName": "Đức Trí",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 7260,
+            "text": "Chào em. Tỉnh rồi thì cứ chậm rãi thôi, không việc gì phải gồng lên ngay từ sáng sớm đâu."
+          },
+          {
+            "startMs": 7680,
+            "endMs": 12955,
+            "text": "Anh biết có những ngày chỉ riêng việc bắt đầu thôi cũng đã khiến em mệt mỏi rồi."
+          },
+          {
+            "startMs": 13375,
+            "endMs": 19159,
+            "text": "Nhưng em nghe anh này: không ai bắt em phải giải quyết xong mọi thứ trước buổi trưa cả."
+          },
+          {
+            "startMs": 19579,
+            "endMs": 25544,
+            "text": "Uống một ngụm nước ấm, hít sâu rồi chọn đúng một bước nhỏ nhất trước mắt để đi."
+          },
+          {
+            "startMs": 25964,
+            "endMs": 31794,
+            "text": "Nhịp đi chậm rãi nhưng chắc chắn mới là thứ làm nên bản lĩnh thật sự của em."
+          },
+          {
+            "startMs": 32214,
+            "endMs": 37339,
+            "text": "Hôm nay cứ tiến lên theo cách của em, phía sau luôn có anh chống lưng rồi."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/rainy_window.m4a",
+        "durationMs": 42600,
+        "voiceName": "Đức Trí",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 7693,
+            "text": "Ngoài trời mưa rồi đấy em. Nghe tiếng mưa đập nhẹ trên kính có thấy lòng dịu xuống chút nào không?"
+          },
+          {
+            "startMs": 8113,
+            "endMs": 15149,
+            "text": "Những ngày âm u thế này, đừng tự ép bản thân phải rạng rỡ hay giải quyết hết mọi câu hỏi khó."
+          },
+          {
+            "startMs": 15569,
+            "endMs": 22725,
+            "text": "Cơn mưa gột sạch bụi trên phố, em cũng cứ để nó rửa trôi bớt áp lực nặng trĩu cả tuần qua đi."
+          },
+          {
+            "startMs": 23145,
+            "endMs": 29137,
+            "text": "Lạnh thì mặc ấm vào, mệt thì ngồi yên nghỉ một lát bên cạnh anh, chẳng ai trách em đâu."
+          },
+          {
+            "startMs": 29557,
+            "endMs": 36529,
+            "text": "Anh không giỏi nói những lời hoa mỹ, nhưng ở đây có một chỗ tựa đủ vững để em yên tâm nghỉ ngơi."
+          },
+          {
+            "startMs": 36949,
+            "endMs": 42066,
+            "text": "Mưa rồi sẽ tạnh thôi, và em sẽ lại thấy lòng mình phẳng lặng như cũ."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/burnout_healing.m4a",
+        "durationMs": 40200,
+        "voiceName": "Đức Trí",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6462,
+            "text": "Dừng tay lại đi em. Anh nhìn là biết em đã gồng mình quá giới hạn lâu lắm rồi."
+          },
+          {
+            "startMs": 6882,
+            "endMs": 12303,
+            "text": "Cạn kiệt năng lượng không bao giờ có nghĩa là em kém cỏi hay không đủ năng lực cả."
+          },
+          {
+            "startMs": 12723,
+            "endMs": 19565,
+            "text": "Nó chỉ chứng minh em đã cố gắng hết sức trong thời gian dài mà quên chăm sóc lại chính mình thôi."
+          },
+          {
+            "startMs": 19985,
+            "endMs": 25783,
+            "text": "Hôm nay anh không cho phép em tự đặt thêm bất kỳ đòi hỏi khắc nghiệt nào lên vai nữa."
+          },
+          {
+            "startMs": 26203,
+            "endMs": 32877,
+            "text": "Tắt hết những thứ làm em nặng đầu đi, nghỉ ngơi đàng hoàng một buổi rồi mới tính chuyện tiếp theo."
+          },
+          {
+            "startMs": 33297,
+            "endMs": 39695,
+            "text": "Sức khỏe và bình an của em luôn đứng trước mọi deadline trên đời, nhớ lấy lời anh đấy."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/self_worth.m4a",
+        "durationMs": 42300,
+        "voiceName": "Đức Trí",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6937,
+            "text": "Em lúc nào cũng biết cách thương cảm cho người khác, vậy sao với chính mình lại khắt khe đến thế?"
+          },
+          {
+            "startMs": 7357,
+            "endMs": 14365,
+            "text": "Đừng vì một sai sót nhỏ hay một ngày năng suất thấp mà phủ nhận cả chặng đường em đã đi qua."
+          },
+          {
+            "startMs": 14785,
+            "endMs": 20867,
+            "text": "Giá trị của em không nằm trên bảng danh sách công việc hay lời phán xét của mấy người ngoài kia."
+          },
+          {
+            "startMs": 21287,
+            "endMs": 29010,
+            "text": "Kể cả những lúc em mệt mỏi, vụng về hay chưa chắc chắn về tương lai, em vẫn rất đáng được trân trọng."
+          },
+          {
+            "startMs": 29430,
+            "endMs": 36247,
+            "text": "Đừng tự hạ thấp bản thân nữa. Trong mắt anh, sự kiên trì của em đáng nể hơn em nghĩ rất nhiều."
+          },
+          {
+            "startMs": 36667,
+            "endMs": 41726,
+            "text": "Hôm nay chỉ cần nhớ một điều thôi: em vốn dĩ đã đủ tốt rồi."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/lonely_evening.m4a",
+        "durationMs": 40300,
+        "voiceName": "Đức Trí",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 7101,
+            "text": "Chiều xuống đèn đường bật sáng hết rồi em. Giờ này thường dễ làm người ta thấy lạc lõng nhất đúng không?"
+          },
+          {
+            "startMs": 7521,
+            "endMs": 14843,
+            "text": "Giữa thành phố đông đúc ồn ào, đôi khi vẫn có cảm giác chẳng ai thật sự chịu ngồi xuống hiểu mình."
+          },
+          {
+            "startMs": 15263,
+            "endMs": 21532,
+            "text": "Chuyện đó không phải lỗi của em đâu, người càng sâu sắc càng khó tìm được sự đồng điệu ngay lập tức."
+          },
+          {
+            "startMs": 21952,
+            "endMs": 27984,
+            "text": "Em chẳng cần phải cố tỏ ra mạnh mẽ giữa đám đông khi lòng thực ra đang mỏi mệt."
+          },
+          {
+            "startMs": 28404,
+            "endMs": 34464,
+            "text": "Quay về đây đi em, không cần giải thích dài dòng gì hết, cứ ngồi yên cạnh anh là được."
+          },
+          {
+            "startMs": 34884,
+            "endMs": 39807,
+            "text": "Chiều nay không còn một mình nữa đâu, tối nay nghỉ ngơi thật ấm nhé em."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/let_go_past.m4a",
+        "durationMs": 38600,
+        "voiceName": "Đức Trí",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5992,
+            "text": "Khuya rồi đấy em, đừng để chuyện cũ tiếp tục lấy đi giấc ngủ bình yên của em nữa."
+          },
+          {
+            "startMs": 6412,
+            "endMs": 12169,
+            "text": "Anh biết có vài chuyện đã qua nhưng thỉnh thoảng vẫn làm em tiếc nuối và tự trách mình."
+          },
+          {
+            "startMs": 12589,
+            "endMs": 18875,
+            "text": "Nhưng em của ngày hôm ấy đã cố gắng hết mức bằng tất cả những gì em biết ở thời điểm đó rồi."
+          },
+          {
+            "startMs": 19295,
+            "endMs": 25620,
+            "text": "Ôm mãi vết xước cũ chẳng thay đổi được quá khứ, chỉ làm đôi vai hiện tại của em nặng thêm thôi."
+          },
+          {
+            "startMs": 26040,
+            "endMs": 32838,
+            "text": "Tối nay cất hết lại phía sau đi em, tha thứ cho chính mình một lần cho lòng nhẹ hẳn xuống."
+          },
+          {
+            "startMs": 33258,
+            "endMs": 38113,
+            "text": "Ngủ thật sâu đi, sáng mai thức dậy sẽ là một ngày nhẹ nhõm hơn nhiều."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/small_happiness.m4a",
+        "durationMs": 40300,
+        "voiceName": "Đức Trí",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5899,
+            "text": "Hôm nay em có kịp để ý thấy một niềm vui nhỏ bé nào giữa bộn bề công việc không?"
+          },
+          {
+            "startMs": 6319,
+            "endMs": 13789,
+            "text": "Có thể chỉ là ly cà phê vừa vị, một cơn gió chiều mát lạnh hay vài phút nghỉ ngơi chẳng bị làm phiền."
+          },
+          {
+            "startMs": 14209,
+            "endMs": 20326,
+            "text": "Nhiều người cứ mải chạy theo mục tiêu lớn mà quên mất cách mỉm cười trước những điều bình dị."
+          },
+          {
+            "startMs": 20746,
+            "endMs": 27494,
+            "text": "Hạnh phúc bền lâu nhất vốn không ồn ào phô trương, nó nằm ngay ở sự yên ổn bình thường mỗi ngày."
+          },
+          {
+            "startMs": 27914,
+            "endMs": 34605,
+            "text": "Biết giữ lại những khoảnh khắc sáng nhỏ như thế, em sẽ vững vàng đi qua mọi giai đoạn khó khăn."
+          },
+          {
+            "startMs": 35025,
+            "endMs": 39809,
+            "text": "Anh mong ngày nào của em cũng có thật nhiều niềm vui nhẹ nhàng như vậy."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/cold_ceo_male/midnight_overthink.m4a",
+        "durationMs": 36700,
+        "voiceName": "Đức Trí",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4123,
+            "text": "Nửa đêm rồi mà đầu óc em vẫn chưa chịu tắt máy à?"
+          },
+          {
+            "startMs": 4543,
+            "endMs": 11502,
+            "text": "Ban đêm lúc mọi thứ im ắng, nỗi lo bé bằng hạt bụi cũng bị tâm trí em phóng đại lên gấp mười lần."
+          },
+          {
+            "startMs": 11922,
+            "endMs": 18480,
+            "text": "Anh nói thật này: sáng mai thức dậy, phần lớn những chuyện em lo lúc này đều nhẹ đi hết thôi."
+          },
+          {
+            "startMs": 18900,
+            "endMs": 25318,
+            "text": "Chẳng có vấn đề lớn nào được giải quyết tốt hơn nhờ việc em thức trắng lo lắng trên giường cả."
+          },
+          {
+            "startMs": 25738,
+            "endMs": 31043,
+            "text": "Thở ra thật chậm, thả lỏng vai xuống rồi gửi hết câu hỏi đó sang ngày mai đi."
+          },
+          {
+            "startMs": 31463,
+            "endMs": 36220,
+            "text": "Ngủ ngon cho anh nhé em, mọi chuyện để sáng mai anh tính cùng em."
           }
         ]
       }
@@ -1370,6 +2682,334 @@
             "text": "Rừ rừ, chúc sen cuối tuần thật ngọt ngào và bình yên nha!"
           }
         ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/mochi_cat/morning_courage.m4a",
+        "durationMs": 37200,
+        "voiceName": "Mỹ Duyên",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5776,
+            "text": "Meo~ Chào buổi sáng sen ơi! Nắng mai đậu ngay trên đầu mũi của Mochi rồi nè!"
+          },
+          {
+            "startMs": 6196,
+            "endMs": 12573,
+            "text": "Mochi biết có mấy sáng sen chỉ muốn cuộn tròn trong chăn mãi chẳng muốn bước ra khỏi giường đâu."
+          },
+          {
+            "startMs": 12993,
+            "endMs": 20062,
+            "text": "Không cần nhảy vọt qua cả ngọn núi ngay buổi sáng đâu sen, mèo còn phải vươn vai giãn chân trước mà!"
+          },
+          {
+            "startMs": 20482,
+            "endMs": 26439,
+            "text": "Uống một ngụm nước ấm, hít sâu rồi chọn đúng một bước nhỏ xinh nhất để khởi động thôi nha."
+          },
+          {
+            "startMs": 26859,
+            "endMs": 31362,
+            "text": "Đi chậm rì rì nhưng chắc chắn vẫn xịn hết chỗ chê luôn đó sen ơi."
+          },
+          {
+            "startMs": 31782,
+            "endMs": 36645,
+            "text": "Hôm nay sen cứ nhẹ nhàng thôi, có hoàng thượng nằm ngay đây cổ vũ rồi nè!"
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/mochi_cat/rainy_window.m4a",
+        "durationMs": 41300,
+        "voiceName": "Mỹ Duyên",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6528,
+            "text": "Rừ rừ... ngoài cửa sổ trời đang đổ mưa tí tách rồi kìa sen ơi, êm tai quá chừng luôn ha."
+          },
+          {
+            "startMs": 6948,
+            "endMs": 12983,
+            "text": "Những ngày mưa lành lạnh thế này là giờ tuyệt nhất để cuộn tròn thay vì chạy ngược chạy xuôi đó."
+          },
+          {
+            "startMs": 13403,
+            "endMs": 19956,
+            "text": "Hạt mưa rửa sạch lá cây ngoài kia, cũng rửa trôi hết bụi mệt bám trên đôi vai sen suốt tuần qua luôn."
+          },
+          {
+            "startMs": 20376,
+            "endMs": 27478,
+            "text": "Nếu lòng sen hôm nay hơi se lạnh thì cứ ngồi yên một xíu nha, Mochi xù lông sưởi ấm cho sen nè!"
+          },
+          {
+            "startMs": 27898,
+            "endMs": 34351,
+            "text": "Không cần phải vội vàng cười tươi ngay đâu, sen cứ nghe tiếng mưa thật khẽ rồi thả lỏng người đi."
+          },
+          {
+            "startMs": 34771,
+            "endMs": 40800,
+            "text": "Mưa tạnh rồi nắng sẽ lại về ấm áp, và lòng sen cũng sẽ nhẹ bẫng lên thôi!"
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/mochi_cat/burnout_healing.m4a",
+        "durationMs": 41900,
+        "voiceName": "Mỹ Duyên",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 7137,
+            "text": "Meo! Dừng tay lại mau sen ơi! Lông sen xù tung lên vì gồng quá sức lâu lắm rồi đó!"
+          },
+          {
+            "startMs": 7557,
+            "endMs": 15114,
+            "text": "Cạn sạch năng lượng không phải tại sen dở đâu, ngay cả mèo chạy giỡn cả buổi còn phải lăn ra ngủ mà."
+          },
+          {
+            "startMs": 15534,
+            "endMs": 21970,
+            "text": "Nó chỉ nhắc sen là sen đã cho đi quá nhiều sức lực rồi mà quên mất tự vuốt ve lấy chính mình thôi."
+          },
+          {
+            "startMs": 22390,
+            "endMs": 29299,
+            "text": "Hôm nay hoàng thượng ban chiếu chỉ: hạ bớt mọi đòi hỏi nặng nề xuống và nghỉ ngơi thật sự đi nha!"
+          },
+          {
+            "startMs": 29719,
+            "endMs": 35363,
+            "text": "Chẳng có danh sách việc nào quan trọng bằng việc sen giữ cho mình khỏe mạnh vui vẻ đâu đó."
+          },
+          {
+            "startMs": 35783,
+            "endMs": 41397,
+            "text": "Ngủ ngoan nạp đầy pin đi sen ơi, thế giới vẫn quay êm khi sen nghỉ một hôm mà!"
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/mochi_cat/self_worth.m4a",
+        "durationMs": 42800,
+        "voiceName": "Mỹ Duyên",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 7335,
+            "text": "Meo~ Sen ơi sao lúc nào sen cũng dễ thương với cả thế giới mà lại hay khắt khe với mình quá vậy?"
+          },
+          {
+            "startMs": 7755,
+            "endMs": 15416,
+            "text": "Mèo vồ hụt đồ chơi còn chẳng buồn tự trách, sao một lỗi bé xíu lại làm sen quên mất bao công sức thế?"
+          },
+          {
+            "startMs": 15836,
+            "endMs": 22296,
+            "text": "Giá trị của sen chưa bao giờ nằm ở đống việc làm xong hay ánh nhìn soi mói của người ngoài đâu nha!"
+          },
+          {
+            "startMs": 22716,
+            "endMs": 29141,
+            "text": "Dù hôm nay sen có hơi vụng về hay lười một xíu, sen vẫn siêu đáng được cưng chiều và yêu thương đó."
+          },
+          {
+            "startMs": 29561,
+            "endMs": 36119,
+            "text": "Tự xoa nhẹ lên vai mình đi nào sen ơi, cảm ơn vì sen đã kiên trì ngoan ngoãn tới tận hôm nay."
+          },
+          {
+            "startMs": 36539,
+            "endMs": 42284,
+            "text": "Trong mắt Mochi, sen lúc nào cũng giỏi giang và ấm áp đủ đầy lắm rồi!"
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/mochi_cat/lonely_evening.m4a",
+        "durationMs": 41300,
+        "voiceName": "Mỹ Duyên",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6791,
+            "text": "Meo... chiều xuống rồi kìa sen ơi, nắng cam tắt dần làm lòng dễ thấy trống trải xíu đúng không?"
+          },
+          {
+            "startMs": 7211,
+            "endMs": 14192,
+            "text": "Phố xá sáng đèn ồn ào quá trời mà đôi lúc mình vẫn thấy lạc lõng chẳng biết kể chuyện với ai ha."
+          },
+          {
+            "startMs": 14612,
+            "endMs": 21514,
+            "text": "Cô đơn chút xíu không có nghĩa là sen không đáng quý đâu, ai trên đời cũng có những buổi chiều vậy hết á."
+          },
+          {
+            "startMs": 21934,
+            "endMs": 28457,
+            "text": "Nhiều khi mình chỉ cần một cục bông ấm ngồi sát cạnh, không hỏi nhiều, chỉ lặng yên nghe mình thở thôi."
+          },
+          {
+            "startMs": 28877,
+            "endMs": 35222,
+            "text": "Thì đây nè, Mochi đang nằm sát ngay mép màn hình giữ ấm cho sen rồi, chẳng đi đâu hết đâu!"
+          },
+          {
+            "startMs": 35642,
+            "endMs": 40773,
+            "text": "Chiều nay sen không còn một mình nữa đâu nha, rừ rừ chúc sen buổi tối thật êm!"
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/mochi_cat/let_go_past.m4a",
+        "durationMs": 38000,
+        "voiceName": "Mỹ Duyên",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6499,
+            "text": "Rừ rừ... đêm khuya rồi sen ơi, còn chuyện cũ nào cứ lẩn quẩn làm sen buồn lòng không đó?"
+          },
+          {
+            "startMs": 6919,
+            "endMs": 12738,
+            "text": "Sen hay mở lại mấy ký ức buồn hoài như thể quay về được để làm lại cho hoàn hảo hơn vậy."
+          },
+          {
+            "startMs": 13158,
+            "endMs": 18873,
+            "text": "Nhưng sen của ngày hôm đó đã làm hết sức mình bằng tất cả hiểu biết của lúc ấy rồi mà."
+          },
+          {
+            "startMs": 19293,
+            "endMs": 25296,
+            "text": "Ôm mãi cái chuyện qua rồi chỉ làm nặng râu nặng vai chứ có làm sáng mai vui hơn đâu sen ơi."
+          },
+          {
+            "startMs": 25716,
+            "endMs": 32007,
+            "text": "Tối nay tụi mình cất nó vào chiếc hộp yên tĩnh nhé, tha thứ cho bản thân để lòng nhẹ tênh nào."
+          },
+          {
+            "startMs": 32427,
+            "endMs": 37428,
+            "text": "Ngủ ngoan một giấc thật sâu đi sen, mai mở mắt đón bình minh tươi xinh nha!"
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/mochi_cat/small_happiness.m4a",
+        "durationMs": 40200,
+        "voiceName": "Mỹ Duyên",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4709,
+            "text": "Meo~ Đố sen hôm nay đã nhặt được niềm vui bé xíu nào chưa đó?"
+          },
+          {
+            "startMs": 5129,
+            "endMs": 12378,
+            "text": "Giống như mèo tìm thấy một vũng nắng nhỏ xíu giữa nền nhà vậy đó, chỉ cần chút xíu thôi đã ấm cả ngày."
+          },
+          {
+            "startMs": 12798,
+            "endMs": 19211,
+            "text": "Nhiều khi chỉ là ly nước ngọt ngon miệng, một làn gió mát rượi hay được ngồi nghỉ không ai làm phiền."
+          },
+          {
+            "startMs": 19631,
+            "endMs": 26688,
+            "text": "Đừng đợi thành công thật to mới cho phép mình cười nha sen ơi, phép màu nằm ngay ở mấy điều bình dị đó."
+          },
+          {
+            "startMs": 27108,
+            "endMs": 33865,
+            "text": "Cất kỹ từng mảnh sáng nhỏ ấy vào tim đi nào, những hôm trời âm u mình lại lấy ra sưởi ấm nha!"
+          },
+          {
+            "startMs": 34285,
+            "endMs": 39630,
+            "text": "Mochi chúc mỗi ngày của sen đều đầy ắp niềm vui nho nhỏ ngọt lịm luôn!"
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/mochi_cat/midnight_overthink.m4a",
+        "durationMs": 40700,
+        "voiceName": "Mỹ Duyên",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6236,
+            "text": "Meo! Nửa đêm rồi mà cái đầu sen còn chạy vù vù như đuổi theo đèn laser nữa hả?"
+          },
+          {
+            "startMs": 6656,
+            "endMs": 14228,
+            "text": "Khi cả nhà tối om yên ắng, suy nghĩ bé tí xíu cũng hóa thành con quái vật khổng lồ luôn đó sen ơi."
+          },
+          {
+            "startMs": 14648,
+            "endMs": 21757,
+            "text": "Mochi bảo đảm với sen nha, sáng mai mặt trời lên là mấy nỗi lo đó bé lại bằng hạt cát liền à!"
+          },
+          {
+            "startMs": 22177,
+            "endMs": 27348,
+            "text": "Đừng giải quyết chuyện cả năm trên chiếc gối ngủ lúc hai giờ sáng nữa nhé sen."
+          },
+          {
+            "startMs": 27768,
+            "endMs": 34090,
+            "text": "Thở chậm thật đều như lúc mèo đang nằm phơi nắng ngủ trưa đi nào, rồi đẩy lo âu sang mai nhé."
+          },
+          {
+            "startMs": 34510,
+            "endMs": 40121,
+            "text": "Rừ rừ, ngủ thật ngon nha sen ơi, có hoàng thượng canh đêm cho sen tới sáng rồi!"
+          }
+        ]
       }
     },
     "cozy_senior": {
@@ -1642,6 +3282,334 @@
             "startMs": 18528,
             "endMs": 20705,
             "text": "Chúc em một cuối tuần thật an yên và trọn vẹn."
+          }
+        ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/cozy_senior/morning_courage.m4a",
+        "durationMs": 25800,
+        "voiceName": "Hải Đăng",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3349,
+            "text": "Chào buổi sáng em. Ánh nắng sớm trên bàn học đã ấm lên dần rồi đấy."
+          },
+          {
+            "startMs": 3769,
+            "endMs": 8501,
+            "text": "Anh hiểu có những sáng thức dậy, chỉ nghĩ tới việc bắt đầu một ngày mới thôi cũng cần nhiều can đảm."
+          },
+          {
+            "startMs": 8921,
+            "endMs": 12154,
+            "text": "Nhưng em chẳng cần phải giải quyết trọn vẹn mọi thứ ngay trong buổi sáng đâu."
+          },
+          {
+            "startMs": 12574,
+            "endMs": 16506,
+            "text": "Cứ uống một ngụm nước ấm, hít sâu rồi chọn đúng một bước nhỏ nhất để đi trước thôi."
+          },
+          {
+            "startMs": 16926,
+            "endMs": 21071,
+            "text": "Đi chậm mà vững vàng bao giờ cũng bền bỉ hơn việc vội vàng rồi mỏi mệt giữa chừng."
+          },
+          {
+            "startMs": 21491,
+            "endMs": 25312,
+            "text": "Hôm nay em cứ thong thả bước nhé, anh luôn ở ngay đây đồng hành và cổ vũ em."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/cozy_senior/rainy_window.m4a",
+        "durationMs": 27100,
+        "voiceName": "Hải Đăng",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4145,
+            "text": "Ngoài khung cửa mưa bắt đầu rơi khẽ rồi em ơi, nghe tiếng nước chạm vào mái hiên dịu lắm."
+          },
+          {
+            "startMs": 4565,
+            "endMs": 8505,
+            "text": "Những ngày trời mưa như thế này, em đừng ép mình phải hối hả chạy đua với ai cả."
+          },
+          {
+            "startMs": 8925,
+            "endMs": 13532,
+            "text": "Cơn mưa làm mát dịu cả buổi chiều, và cũng giúp tâm trí ta rửa bớt bao bụi bặm suốt cả tuần dài."
+          },
+          {
+            "startMs": 13952,
+            "endMs": 17519,
+            "text": "Nếu lòng em hôm nay hơi nặng, cứ cho phép mình ngồi yên lặng lẽ nghỉ một chút thôi."
+          },
+          {
+            "startMs": 17939,
+            "endMs": 22297,
+            "text": "Anh không hối em phải vui ngay đâu, cứ ở bên khung cửa dịu này cho lòng lắng xuống dần nhé."
+          },
+          {
+            "startMs": 22717,
+            "endMs": 26605,
+            "text": "Mưa tạnh rồi trời sẽ lại sáng trong, và lòng em cũng sẽ bình an trở lại thôi."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/cozy_senior/burnout_healing.m4a",
+        "durationMs": 28200,
+        "voiceName": "Hải Đăng",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4502,
+            "text": "Em ơi, dừng tay lại một chút đi. Anh thấy em đã cố gắng gồng mình quá lâu không nghỉ rồi."
+          },
+          {
+            "startMs": 4922,
+            "endMs": 9355,
+            "text": "Cảm giác cạn kiệt sức lực tuyệt đối không phải dấu hiệu em yếu đuối hay thiếu bản lĩnh đâu."
+          },
+          {
+            "startMs": 9775,
+            "endMs": 14586,
+            "text": "Nó chỉ nhắc em rằng trái tim đã cho đi quá nhiều năng lượng mà quên giữ lại một phần cho chính mình."
+          },
+          {
+            "startMs": 15006,
+            "endMs": 19836,
+            "text": "Hôm nay em hãy hạ bớt mọi kỳ vọng khắt khe xuống, cho phép bản thân có một ngày hồi phục thật sự."
+          },
+          {
+            "startMs": 20256,
+            "endMs": 23845,
+            "text": "Dời bớt vài việc nhẹ sang mai chẳng khiến giá trị của em giảm đi chút nào cả."
+          },
+          {
+            "startMs": 24265,
+            "endMs": 27711,
+            "text": "Nghỉ ngơi thật sâu đi em, anh vẫn ở đây giữ sự yên bình cho em."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/cozy_senior/self_worth.m4a",
+        "durationMs": 28500,
+        "voiceName": "Hải Đăng",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5057,
+            "text": "Em đã bao giờ để ý rằng mình luôn dịu dàng với mọi người, nhưng lại quá khắt khe với bản thân chưa?"
+          },
+          {
+            "startMs": 5477,
+            "endMs": 9537,
+            "text": "Đôi lúc chỉ vì một ngày làm việc chậm lại mà em quên mất cả chặng đường kiên trì mình đã đi qua."
+          },
+          {
+            "startMs": 9957,
+            "endMs": 14467,
+            "text": "Giá trị của em chưa bao giờ nằm ở số lượng việc hoàn thành hay ánh nhìn phán xét của ai khác."
+          },
+          {
+            "startMs": 14887,
+            "endMs": 19656,
+            "text": "Ngay cả trong những ngày mỏi mệt, vụng về hay chưa rõ hướng đi, em vẫn rất đáng được trân trọng."
+          },
+          {
+            "startMs": 20076,
+            "endMs": 24827,
+            "text": "Đặt tay lên ngực mình một giây và thầm cảm ơn vì em vẫn luôn vững vàng đi đến tận hôm nay đi."
+          },
+          {
+            "startMs": 25247,
+            "endMs": 27975,
+            "text": "Trong mắt anh, em vốn đã rất cố gắng và đủ đầy rồi."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/cozy_senior/lonely_evening.m4a",
+        "durationMs": 26600,
+        "voiceName": "Hải Đăng",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4212,
+            "text": "Buổi chiều xuống màu vàng nhạt rồi em ơi, giờ này thường dễ làm lòng mình thấy trống trải nhất."
+          },
+          {
+            "startMs": 4632,
+            "endMs": 9330,
+            "text": "Thành phố càng sáng đèn đông đúc, đôi lúc người ta lại càng thấy mình hơi lặng lẽ giữa dòng người."
+          },
+          {
+            "startMs": 9750,
+            "endMs": 13321,
+            "text": "Nhưng cảm giác cô đơn không chứng tỏ em khó gần hay thiếu sự ấm áp đâu em ạ."
+          },
+          {
+            "startMs": 13741,
+            "endMs": 17948,
+            "text": "Ai cũng có những lúc chỉ muốn một người ngồi cạnh lặng yên mà chẳng cần phải giải thích nhiều."
+          },
+          {
+            "startMs": 18368,
+            "endMs": 22448,
+            "text": "Ngay lúc này, ở góc nhỏ bình yên này, anh vẫn đang lặng lẽ ngồi nghe em chia sẻ."
+          },
+          {
+            "startMs": 22868,
+            "endMs": 26056,
+            "text": "Chiều nay em không còn một mình nữa đâu, mong lòng em ấm lại thật êm nhé."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/cozy_senior/let_go_past.m4a",
+        "durationMs": 28100,
+        "voiceName": "Hải Đăng",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4765,
+            "text": "Đêm đã khuya rồi em, còn chuyện cũ nào cứ âm ỉ làm em buồn lòng mỗi khi yên tĩnh không?"
+          },
+          {
+            "startMs": 5185,
+            "endMs": 9237,
+            "text": "Ta hay vô tình mở lại những ký ức buồn để tự trách mình vì những điều đã không thể thay đổi."
+          },
+          {
+            "startMs": 9657,
+            "endMs": 13885,
+            "text": "Nhưng em của ngày hôm ấy đã cố gắng hết mức bằng tất cả hiểu biết mình có ở thời điểm đó rồi."
+          },
+          {
+            "startMs": 14305,
+            "endMs": 18498,
+            "text": "Giữ mãi sự tiếc nuối chỉ làm vai em nặng thêm chứ chẳng thể làm ngày mai dịu đi được."
+          },
+          {
+            "startMs": 18918,
+            "endMs": 23412,
+            "text": "Tối nay mình cùng khẽ khép trang chuyện cũ lại nhé, bao dung với bản thân để lòng nhẹ nhõm hơn."
+          },
+          {
+            "startMs": 23832,
+            "endMs": 27608,
+            "text": "Chúc em ngủ thật sâu, buông nhẹ điều đã qua để sáng mai đón ánh nắng bình an."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/cozy_senior/small_happiness.m4a",
+        "durationMs": 27300,
+        "voiceName": "Hải Đăng",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3915,
+            "text": "Hôm nay em có kịp nhận ra một niềm vui nhỏ bé nào ghé ngang ngày dài của mình chưa?"
+          },
+          {
+            "startMs": 4335,
+            "endMs": 9118,
+            "text": "Đôi khi chỉ là ngụm nước ấm vừa đủ, làn gió mát cuối chiều hay một bài hát làm tim dịu lại."
+          },
+          {
+            "startMs": 9538,
+            "endMs": 14114,
+            "text": "Nhiều người mải chờ những thành tựu lớn mới cho phép mình mỉm cười mà quên mất điều lành trước mắt."
+          },
+          {
+            "startMs": 14534,
+            "endMs": 18501,
+            "text": "Hạnh phúc bền bỉ nhất vốn nằm ngay giữa những khoảnh khắc đời thường giản dị ấy thôi em."
+          },
+          {
+            "startMs": 18921,
+            "endMs": 23608,
+            "text": "Khi biết trân quý từng tia sáng nhỏ, lòng em sẽ tự có thêm hơi ấm đi qua những ngày âm u."
+          },
+          {
+            "startMs": 24028,
+            "endMs": 26741,
+            "text": "Anh mong ngày nào của em cũng nhặt được thật nhiều niềm vui nhỏ như vậy."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/cozy_senior/midnight_overthink.m4a",
+        "durationMs": 26500,
+        "voiceName": "Hải Đăng",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 3282,
+            "text": "Nửa đêm rồi mà tâm trí em vẫn chưa chịu yên để đi ngủ đúng không?"
+          },
+          {
+            "startMs": 3702,
+            "endMs": 8320,
+            "text": "Trong bóng tối tĩnh mịch, mọi nỗi lo dù nhỏ bé cũng trở nên vang vọng và nặng nề hơn sự thật."
+          },
+          {
+            "startMs": 8740,
+            "endMs": 12728,
+            "text": "Anh bảo đảm với em nhé, phần lớn những điều em nghĩ lúc này sẽ dịu lại rất nhiều vào sáng mai."
+          },
+          {
+            "startMs": 13148,
+            "endMs": 17373,
+            "text": "Em không cần phải giải quyết bài toán của cả tương lai ngay trên gối ngủ giữa đêm khuya đâu."
+          },
+          {
+            "startMs": 17793,
+            "endMs": 21981,
+            "text": "Hít vào thật chậm, thở ra thật dài rồi gửi hết những câu hỏi ấy sang ngày mai cùng anh nào."
+          },
+          {
+            "startMs": 22401,
+            "endMs": 25949,
+            "text": "Ngủ đi em, anh vẫn ở đây canh đêm bình yên cho em đến tận sáng."
           }
         ]
       }
@@ -1918,6 +3886,334 @@
             "text": "Chúc cậu một cuối tuần thật an yên và trọn vẹn."
           }
         ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/sunny_junior/morning_courage.m4a",
+        "durationMs": 31200,
+        "voiceName": "Quang Sơn",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4445,
+            "text": "Chào buổi sáng tiền bối ơi! Nắng mai lên trong veo đẹp quá trời luôn nè!"
+          },
+          {
+            "startMs": 4865,
+            "endMs": 10386,
+            "text": "Em biết đôi khi mở mắt đối diện một ngày mới cũng hơi nặng nề và cần rất nhiều dũng khí."
+          },
+          {
+            "startMs": 10806,
+            "endMs": 14727,
+            "text": "Nhưng tiền bối không cần làm xong cả núi việc ngay trong buổi sáng đâu ạ."
+          },
+          {
+            "startMs": 15147,
+            "endMs": 20527,
+            "text": "Chỉ cần uống một ngụm nước ấm, vươn vai thật sâu rồi đi đúng một bước nhỏ đầu tiên thôi."
+          },
+          {
+            "startMs": 20947,
+            "endMs": 25298,
+            "text": "Đi từ tốn mà chắc chắn mới là phong cách bền bỉ đáng nể nhất của tiền bối đó."
+          },
+          {
+            "startMs": 25718,
+            "endMs": 30668,
+            "text": "Hôm nay tiền bối cứ nhẹ nhàng nhé, em luôn ở đây tiếp sức cho tiền bối suốt cả ngày!"
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/sunny_junior/rainy_window.m4a",
+        "durationMs": 32400,
+        "voiceName": "Quang Sơn",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4927,
+            "text": "Ngoài cửa sổ trời đang mưa lất phất rồi kìa tiền bối ơi, tiếng mưa rơi êm tai quá ha."
+          },
+          {
+            "startMs": 5347,
+            "endMs": 10005,
+            "text": "Những ngày trời mưa như vầy, mình không cần vội vàng chạy đua với thời gian đâu ạ."
+          },
+          {
+            "startMs": 10425,
+            "endMs": 15513,
+            "text": "Cơn mưa rửa sạch bụi trên lá, cũng giúp cuốn trôi bớt mỏi mệt nặng nề suốt tuần qua luôn."
+          },
+          {
+            "startMs": 15933,
+            "endMs": 20862,
+            "text": "Nếu lòng tiền bối hôm nay hơi trầm xuống thì cứ ngồi yên nghỉ một xíu thôi nha."
+          },
+          {
+            "startMs": 21282,
+            "endMs": 26695,
+            "text": "Em không hối tiền bối phải vui ngay đâu, cứ ở bên khung cửa mát dịu này cho lòng nhẹ dần nhé."
+          },
+          {
+            "startMs": 27115,
+            "endMs": 31907,
+            "text": "Mưa tạnh là bầu trời lại sáng bừng, và lòng tiền bối cũng sẽ nhẹ tênh trở lại thôi!"
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/sunny_junior/burnout_healing.m4a",
+        "durationMs": 32800,
+        "voiceName": "Quang Sơn",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5761,
+            "text": "Tiền bối ơi, dừng tay lại nghỉ một chút đi ạ, em thấy tiền bối gồng quá lâu rồi đó."
+          },
+          {
+            "startMs": 6181,
+            "endMs": 11577,
+            "text": "Cạn sạch năng lượng không phải vì tiền bối yếu đâu, mà vì tiền bối đã cố gắng giỏi quá chừng rồi."
+          },
+          {
+            "startMs": 11997,
+            "endMs": 16851,
+            "text": "Cơ thể chỉ đang nhẹ nhàng nhắc là tiền bối cần giữ lại chút sức ấm cho chính mình thôi."
+          },
+          {
+            "startMs": 17271,
+            "endMs": 22711,
+            "text": "Hôm nay mình hạ bớt mọi kỳ vọng nặng nề xuống và cho phép bản thân được nghỉ ngơi thật sự nhé."
+          },
+          {
+            "startMs": 23131,
+            "endMs": 27409,
+            "text": "Dời vài việc nhẹ sang mai chẳng hề làm tiền bối kém đi chút nào đâu ạ."
+          },
+          {
+            "startMs": 27829,
+            "endMs": 32286,
+            "text": "Nghỉ ngoan thật sâu đi tiền bối, nạp đầy pin rồi mình lại đi tiếp sau nha!"
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/sunny_junior/self_worth.m4a",
+        "durationMs": 33900,
+        "voiceName": "Quang Sơn",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4905,
+            "text": "Tiền bối ơi, sao tiền bối luôn tốt bụng với mọi người mà lại hay khắt khe với mình thế ạ?"
+          },
+          {
+            "startMs": 5325,
+            "endMs": 10642,
+            "text": "Đừng chỉ vì một ngày làm việc chậm lại mà quên mất cả chặng đường kiên trì tiền bối đã đi qua."
+          },
+          {
+            "startMs": 11062,
+            "endMs": 16675,
+            "text": "Giá trị của tiền bối chưa bao giờ nằm ở đống việc làm xong hay ánh nhìn soi xét từ bên ngoài."
+          },
+          {
+            "startMs": 17095,
+            "endMs": 23031,
+            "text": "Ngay cả trong những ngày mỏi mệt hay chưa tìm ra câu trả lời, tiền bối vẫn rất đáng được trân trọng."
+          },
+          {
+            "startMs": 23451,
+            "endMs": 28863,
+            "text": "Đặt tay lên vai tự khen mình một câu đi nha, vì tiền bối đã đi tới tận hôm nay giỏi lắm rồi."
+          },
+          {
+            "startMs": 29283,
+            "endMs": 33364,
+            "text": "Trong mắt em, tiền bối lúc nào cũng thật tỏa sáng và đủ đầy luôn đó!"
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/sunny_junior/lonely_evening.m4a",
+        "durationMs": 34000,
+        "voiceName": "Quang Sơn",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5901,
+            "text": "Chiều xuống ánh nắng tắt dần rồi tiền bối ơi, giờ này đúng là dễ làm lòng thấy trống vắng ha."
+          },
+          {
+            "startMs": 6321,
+            "endMs": 11372,
+            "text": "Phố xá đông vui sáng đèn mà đôi lúc mình vẫn thấy lạc lõng chẳng biết tâm sự cùng ai."
+          },
+          {
+            "startMs": 11792,
+            "endMs": 17205,
+            "text": "Nhưng cảm giác cô đơn chẳng chứng tỏ tiền bối khó gần đâu ạ, ai cũng có lúc chùng lòng như thế mà."
+          },
+          {
+            "startMs": 17625,
+            "endMs": 22668,
+            "text": "Đôi khi mình chỉ cần một người ngồi cạnh lặng yên, nghe mình thở mà không phán xét gì hết."
+          },
+          {
+            "startMs": 23088,
+            "endMs": 28187,
+            "text": "Ngay ở góc nhỏ này, em vẫn đang ngồi ngay đây sẵn sàng lắng nghe tiền bối mọi lúc nè!"
+          },
+          {
+            "startMs": 28607,
+            "endMs": 33445,
+            "text": "Chiều nay tiền bối không còn một mình nữa đâu, chúc tiền bối buổi tối thật ấm áp nha!"
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/sunny_junior/let_go_past.m4a",
+        "durationMs": 32800,
+        "voiceName": "Quang Sơn",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5639,
+            "text": "Đêm khuya rồi tiền bối ơi, còn chuyện cũ nào vẫn làm tiền bối buồn lòng mỗi khi yên tĩnh không ạ?"
+          },
+          {
+            "startMs": 6059,
+            "endMs": 10616,
+            "text": "Mình hay vô tình nhớ lại mấy kỷ niệm buồn rồi tự trách giá như hồi đó làm khác đi."
+          },
+          {
+            "startMs": 11036,
+            "endMs": 15861,
+            "text": "Nhưng tiền bối của ngày hôm ấy đã cố gắng hết sức bằng tất cả hiểu biết lúc đó rồi mà."
+          },
+          {
+            "startMs": 16281,
+            "endMs": 21549,
+            "text": "Ôm mãi tiếc nuối chỉ khiến đôi vai nặng thêm chứ chẳng làm sáng mai dịu hơn đâu tiền bối."
+          },
+          {
+            "startMs": 21969,
+            "endMs": 26945,
+            "text": "Tối nay tụi mình khẽ gấp trang chuyện cũ lại nhé, bao dung với mình cho nhẹ lòng hẳn đi."
+          },
+          {
+            "startMs": 27365,
+            "endMs": 32316,
+            "text": "Chúc tiền bối ngủ thật sâu, buông nhẹ điều qua để mai đón bình minh thật đẹp nha!"
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/sunny_junior/small_happiness.m4a",
+        "durationMs": 33000,
+        "voiceName": "Quang Sơn",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5479,
+            "text": "Hôm nay tiền bối có kịp nhận ra niềm vui nhỏ xíu nào ghé qua giữa ngày bận rộn chưa ạ?"
+          },
+          {
+            "startMs": 5899,
+            "endMs": 11571,
+            "text": "Đôi khi chỉ là ngụm nước mát vừa ý, một cơn gió chiều dễ chịu hay vài phút nghỉ ngơi êm ái."
+          },
+          {
+            "startMs": 11991,
+            "endMs": 17251,
+            "text": "Mình hay chờ những dấu mốc thật lớn mới cười mà quên mất bao nhiêu điều lành ngay cạnh mình."
+          },
+          {
+            "startMs": 17671,
+            "endMs": 22568,
+            "text": "Hạnh phúc bền nhất thực ra lặng lẽ nằm ngay trong những khoảnh khắc đời thường bình dị ấy thôi."
+          },
+          {
+            "startMs": 22988,
+            "endMs": 27711,
+            "text": "Khi biết giữ lại từng tia sáng nhỏ, lòng mình sẽ luôn đủ ấm đi qua cả ngày âm u đó."
+          },
+          {
+            "startMs": 28131,
+            "endMs": 32461,
+            "text": "Em chúc mỗi ngày của tiền bối đều nhặt được thật nhiều niềm vui bé xinh nha!"
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/sunny_junior/midnight_overthink.m4a",
+        "durationMs": 31800,
+        "voiceName": "Quang Sơn",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4303,
+            "text": "Nửa đêm rồi mà tâm trí tiền bối vẫn chưa chịu tắt đèn nghỉ ngơi hả?"
+          },
+          {
+            "startMs": 4723,
+            "endMs": 10315,
+            "text": "Lúc đêm yên ắng, suy nghĩ nhỏ xíu cũng dễ trở nên to đùng và nặng nề hơn sự thật lắm."
+          },
+          {
+            "startMs": 10735,
+            "endMs": 15875,
+            "text": "Em tin chắc là sáng mai nắng lên, mấy nỗi lo lúc này sẽ nhẹ đi một nửa liền thôi ạ."
+          },
+          {
+            "startMs": 16295,
+            "endMs": 20981,
+            "text": "Tiền bối không cần giải hết bài toán tương lai ngay trên gối ngủ giữa đêm khuya đâu."
+          },
+          {
+            "startMs": 21401,
+            "endMs": 26081,
+            "text": "Thở chậm thật đều rồi gửi hết câu hỏi đó cho em giữ tới sáng mai nha tiền bối."
+          },
+          {
+            "startMs": 26501,
+            "endMs": 31232,
+            "text": "Ngủ thật ngon đi ạ, em luôn ở đây cổ vũ tiền bối đón một ngày mới bình an!"
+          }
+        ]
       }
     },
     "book_girl": {
@@ -2192,6 +4488,334 @@
             "text": "Chúc bạn một cuối tuần thật an yên và trọn vẹn."
           }
         ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/book_girl/morning_courage.m4a",
+        "durationMs": 29800,
+        "voiceName": "Ngọc Trân",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5083,
+            "text": "Chào buổi sáng cậu, trang giấy đầu ngày vừa thấm một vệt nắng mai rất khẽ rồi."
+          },
+          {
+            "startMs": 5503,
+            "endMs": 10799,
+            "text": "Mình hiểu có những sáng chỉ riêng việc mở mắt bước vào chương mới thôi cũng cần nhiều dũng khí."
+          },
+          {
+            "startMs": 11219,
+            "endMs": 14402,
+            "text": "Cậu không cần phải viết kín cả chương ngay trong buổi sáng này đâu."
+          },
+          {
+            "startMs": 14822,
+            "endMs": 19522,
+            "text": "Chỉ cần nhấp một ngụm nước ấm, hít sâu và đặt nét bút đầu tiên thật dịu dàng thôi."
+          },
+          {
+            "startMs": 19942,
+            "endMs": 24612,
+            "text": "Câu chuyện đẹp nhất thường được viết chậm rãi bằng nhịp thở bình yên của riêng người viết."
+          },
+          {
+            "startMs": 25032,
+            "endMs": 29243,
+            "text": "Hôm nay cậu cứ nhẹ nhàng với chính mình nhé, mình luôn ngồi lặng lẽ cạnh cậu."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/book_girl/rainy_window.m4a",
+        "durationMs": 34700,
+        "voiceName": "Ngọc Trân",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5580,
+            "text": "Ngoài khung cửa sổ mưa đang rơi thành từng sợi mảnh, cậu có nghe lòng mình dịu xuống một chút không?"
+          },
+          {
+            "startMs": 6000,
+            "endMs": 11484,
+            "text": "Có những ngày ta chẳng cần vội tìm lời giải, chỉ cần ngồi yên nhìn từng giọt mưa trượt dài trên kính."
+          },
+          {
+            "startMs": 11904,
+            "endMs": 17969,
+            "text": "Mưa làm ướt trang lá ngoài hiên, và cũng lặng lẽ rửa sạch những nặng nề đọng lại suốt cả tuần qua."
+          },
+          {
+            "startMs": 18389,
+            "endMs": 22994,
+            "text": "Nếu tâm trạng cậu hôm nay hơi chùng xuống, cứ cuộn tròn nghỉ ngơi trong khoảng lặng ấy nhé."
+          },
+          {
+            "startMs": 23414,
+            "endMs": 28104,
+            "text": "Mình không hối cậu phải vui ngay đâu, cứ ở yên nghe tiếng mưa này một lát thôi."
+          },
+          {
+            "startMs": 28524,
+            "endMs": 34126,
+            "text": "Rồi trời sẽ lại trong, và tâm trí cậu cũng sẽ sáng rõ bình an như vừa qua một giấc nghỉ."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/book_girl/burnout_healing.m4a",
+        "durationMs": 32500,
+        "voiceName": "Ngọc Trân",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5379,
+            "text": "Cậu ơi, đặt bút xuống nghỉ tay một chút đi, cậu đã viết quá nhiều trang dày không nghỉ rồi."
+          },
+          {
+            "startMs": 5799,
+            "endMs": 11240,
+            "text": "Một cuốn sách dù hay đến đâu cũng cần có trang trắng để người đọc kịp dừng lại thở."
+          },
+          {
+            "startMs": 11660,
+            "endMs": 17208,
+            "text": "Kiệt sức không phải dấu hiệu cậu yếu đuối, mà chỉ nhắc rằng tâm hồn đang xin một khoảng lặng thật sâu."
+          },
+          {
+            "startMs": 17628,
+            "endMs": 22752,
+            "text": "Hôm nay cậu hãy tạm gấp lại những kỳ vọng nặng nề và cho phép mình sống chậm lại nhé."
+          },
+          {
+            "startMs": 23172,
+            "endMs": 27068,
+            "text": "Chậm lại một ngày chẳng làm câu chuyện của cậu kém đi giá trị nào đâu."
+          },
+          {
+            "startMs": 27488,
+            "endMs": 31962,
+            "text": "Nghỉ ngơi thật êm đi cậu, thế giới vẫn chờ được khi cậu hồi phục năng lượng."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/book_girl/self_worth.m4a",
+        "durationMs": 33600,
+        "voiceName": "Ngọc Trân",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6298,
+            "text": "Cậu đã bao giờ tự hỏi vì sao mình luôn dịu dàng với trang đời người khác, nhưng lại khắt khe với mình chưa?"
+          },
+          {
+            "startMs": 6718,
+            "endMs": 11871,
+            "text": "Đôi khi chỉ vì một dòng viết chưa tròn mà cậu quên mất cả chặng dài kiên nhẫn mình đã đi qua."
+          },
+          {
+            "startMs": 12291,
+            "endMs": 17611,
+            "text": "Giá trị của cậu chưa bao giờ nằm ở số việc làm xong hay ánh nhìn chấm điểm của ai khác."
+          },
+          {
+            "startMs": 18031,
+            "endMs": 23830,
+            "text": "Ngay cả trong những ngày vụng về, mệt mỏi và chưa chắc chắn, cậu vẫn luôn đáng được yêu thương."
+          },
+          {
+            "startMs": 24250,
+            "endMs": 29387,
+            "text": "Hãy khẽ đặt tay lên ngực mình và cảm ơn vì cậu vẫn luôn bền bỉ bước tới tận hôm nay."
+          },
+          {
+            "startMs": 29807,
+            "endMs": 33098,
+            "text": "Trong mắt mình, cậu vốn đã dịu dàng và đủ đầy lắm rồi."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/book_girl/lonely_evening.m4a",
+        "durationMs": 33800,
+        "voiceName": "Ngọc Trân",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5654,
+            "text": "Hoàng hôn buông xuống rồi cậu ơi, sắc nắng phai dần luôn khiến lòng người dễ thấy trống trải nhất."
+          },
+          {
+            "startMs": 6074,
+            "endMs": 11258,
+            "text": "Phố xá càng sáng đèn hối hả, đôi khi một tâm hồn sâu lắng lại càng thấy mình lạc lõng."
+          },
+          {
+            "startMs": 11678,
+            "endMs": 17388,
+            "text": "Cảm giác cô đơn chẳng hề nói rằng cậu kém đáng quý đâu, tìm người đồng điệu vốn luôn cần thời gian."
+          },
+          {
+            "startMs": 17808,
+            "endMs": 23360,
+            "text": "Đôi lúc ta chỉ mong có ai đó ngồi yên cạnh bên, không hỏi han dồn dập, không phán xét điều gì."
+          },
+          {
+            "startMs": 23780,
+            "endMs": 28246,
+            "text": "Ở góc bàn nhỏ này, vẫn luôn có một chiếc ghế yên tĩnh dành riêng cho cậu nghỉ chân."
+          },
+          {
+            "startMs": 28666,
+            "endMs": 33284,
+            "text": "Chiều nay cậu không còn một mình nữa đâu, mong lòng cậu ấm lại cùng ánh chiều dịu."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/book_girl/let_go_past.m4a",
+        "durationMs": 35000,
+        "voiceName": "Ngọc Trân",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5588,
+            "text": "Đêm đã khuya lắm rồi cậu ơi, còn trang ký ức cũ nào vẫn khiến lòng cậu khẽ nhói khi yên tĩnh không?"
+          },
+          {
+            "startMs": 6008,
+            "endMs": 11819,
+            "text": "Chúng ta hay lật đi lật lại những dòng chữ buồn như thể có thể viết lại quá khứ cho hoàn hảo hơn."
+          },
+          {
+            "startMs": 12239,
+            "endMs": 17488,
+            "text": "Nhưng cậu của ngày hôm đó đã viết hết sức mình bằng tất cả hiểu biết ở thời điểm ấy rồi."
+          },
+          {
+            "startMs": 17908,
+            "endMs": 23558,
+            "text": "Ôm mãi nỗi tiếc nuối chỉ làm vai cậu nặng thêm mà chẳng giúp trang tiếp theo đẹp hơn được."
+          },
+          {
+            "startMs": 23978,
+            "endMs": 29355,
+            "text": "Tối nay mình cùng kẹp chiếc dấu trang và khép chuyện cũ lại nhé, bao dung với mình cho nhẹ lòng."
+          },
+          {
+            "startMs": 29775,
+            "endMs": 34520,
+            "text": "Chúc cậu ngủ thật sâu, buông nhẹ điều đã qua để sáng mai mở ra trang mới bình an."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/book_girl/small_happiness.m4a",
+        "durationMs": 33900,
+        "voiceName": "Ngọc Trân",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5147,
+            "text": "Hôm nay cậu có kịp bắt gặp một niềm vui nhỏ bé nào nép mình giữa ngày dài không?"
+          },
+          {
+            "startMs": 5567,
+            "endMs": 11161,
+            "text": "Đôi khi chỉ là ngụm trà ấm vừa tay, làn gió mát chạm rèm hay một khung trời chiều màu dịu nhẹ."
+          },
+          {
+            "startMs": 11581,
+            "endMs": 17195,
+            "text": "Người ta hay đợi những chương truyện thật hoành tráng mới mỉm cười, rồi bỏ lỡ biết bao điều lành."
+          },
+          {
+            "startMs": 17615,
+            "endMs": 21962,
+            "text": "Hạnh phúc thật ra lặng lẽ nằm ngay trong những chi tiết đời thường bình dị nhất."
+          },
+          {
+            "startMs": 22382,
+            "endMs": 28385,
+            "text": "Cậu cứ gom góp từng tia sáng nhỏ ấy như ép lá khô trong trang sách để sưởi ấm những ngày âm u."
+          },
+          {
+            "startMs": 28805,
+            "endMs": 33337,
+            "text": "Mong mỗi ngày của cậu đều nhặt được thật nhiều niềm vui bé xinh như thế."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/book_girl/midnight_overthink.m4a",
+        "durationMs": 32300,
+        "voiceName": "Ngọc Trân",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5247,
+            "text": "Nửa đêm rồi mà tâm trí cậu vẫn còn lật trang suy nghĩ mãi không chịu nghỉ phải không?"
+          },
+          {
+            "startMs": 5667,
+            "endMs": 11027,
+            "text": "Khi căn phòng chìm vào im lặng, mọi âu lo dù bé nhỏ cũng trở nên vang vọng hơn sự thật."
+          },
+          {
+            "startMs": 11447,
+            "endMs": 16277,
+            "text": "Phần lớn những điều khiến cậu bồn chồn trong bóng tối đều dịu lại rất nhiều khi bình minh lên."
+          },
+          {
+            "startMs": 16697,
+            "endMs": 21522,
+            "text": "Cậu không cần phải giải hết những câu hỏi của cả tương lai ngay trên gối ngủ đêm nay đâu."
+          },
+          {
+            "startMs": 21942,
+            "endMs": 27263,
+            "text": "Hít vào thật chậm, thở ra thật khẽ rồi kẹp chiếc dấu trang lại để sáng mai đọc tiếp nhé."
+          },
+          {
+            "startMs": 27683,
+            "endMs": 31726,
+            "text": "Ngủ đi cậu ơi, mình lặng lẽ canh đêm bình yên cho cậu tới tận sáng."
+          }
+        ]
       }
     },
     "tea_maid": {
@@ -2464,6 +5088,334 @@
             "startMs": 22595,
             "endMs": 25258,
             "text": "Chúc bạn một cuối tuần thật an yên và trọn vẹn."
+          }
+        ]
+      },
+      "morning_courage": {
+        "asset": "assets/audio/voices/radio/tea_maid/morning_courage.m4a",
+        "durationMs": 29800,
+        "voiceName": "Thục Đoan",
+        "title": "Dũng Khí Buổi Sáng",
+        "subtitle": "Lấy lại niềm tin nhẹ nhàng đầu ngày",
+        "category": "morning",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4057,
+            "text": "Chào buổi sáng Chủ nhân nhé, tách trà ấm thơm dịu em vừa rót xong rồi nè."
+          },
+          {
+            "startMs": 4477,
+            "endMs": 9398,
+            "text": "Em hiểu đôi khi mở mắt đối diện một ngày mới cũng hơi mệt và cần nhiều dũng khí lắm."
+          },
+          {
+            "startMs": 9818,
+            "endMs": 13966,
+            "text": "Nhưng Chủ nhân không cần giải quyết trọn vẹn tất cả ngay trong buổi sáng đâu ạ."
+          },
+          {
+            "startMs": 14386,
+            "endMs": 18948,
+            "text": "Mình chỉ cần nhấp một ngụm nước ấm, thở sâu rồi đi đúng một bước nhỏ thật êm thôi."
+          },
+          {
+            "startMs": 19368,
+            "endMs": 24447,
+            "text": "Trà ngon cần lửa dịu từ tốn, nhịp đi riêng của Chủ nhân cũng luôn đáng được tôn trọng."
+          },
+          {
+            "startMs": 24867,
+            "endMs": 29254,
+            "text": "Hôm nay Chủ nhân cứ nhẹ nhàng với mình nhé, em luôn ở đây rót bình yên gửi Chủ nhân."
+          }
+        ]
+      },
+      "rainy_window": {
+        "asset": "assets/audio/voices/radio/tea_maid/rainy_window.m4a",
+        "durationMs": 34300,
+        "voiceName": "Thục Đoan",
+        "title": "Khung Cửa Ngày Mưa",
+        "subtitle": "Tiếng mưa dịu bên thềm và sự vỗ về",
+        "category": "comfort",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5208,
+            "text": "Ngoài cửa sổ trời đang đổ mưa lất phất rồi kìa Chủ nhân, nghe tiếng nước dịu lòng ghê ha."
+          },
+          {
+            "startMs": 5628,
+            "endMs": 10011,
+            "text": "Những ngày trời mưa như vầy, mình không cần vội vàng tìm câu trả lời làm gì đâu ạ."
+          },
+          {
+            "startMs": 10431,
+            "endMs": 15737,
+            "text": "Cơn mưa rửa sạch bụi trên tán lá ngoài hiên, cũng giúp gột bớt mỏi mệt cả tuần qua của Chủ nhân."
+          },
+          {
+            "startMs": 16157,
+            "endMs": 22091,
+            "text": "Nếu lòng Chủ nhân hôm nay hơi se lạnh thì cứ ngồi yên một chút nha, em giữ ấm căn phòng nhỏ rồi."
+          },
+          {
+            "startMs": 22511,
+            "endMs": 28056,
+            "text": "Em không hối Chủ nhân phải vui ngay đâu, cứ lắng nghe tiếng mưa thật khẽ rồi thả lỏng vai đi."
+          },
+          {
+            "startMs": 28476,
+            "endMs": 33769,
+            "text": "Rồi trời sẽ quang thôi, và lòng Chủ nhân cũng sẽ êm ả nhẹ tênh như tách trà ấm."
+          }
+        ]
+      },
+      "burnout_healing": {
+        "asset": "assets/audio/voices/radio/tea_maid/burnout_healing.m4a",
+        "durationMs": 33400,
+        "voiceName": "Thục Đoan",
+        "title": "Chữa Lành Cơn Kiệt Sức",
+        "subtitle": "Tạm đặt gánh nặng xuống để hồi sức",
+        "category": "stress",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5631,
+            "text": "Chủ nhân ơi, đặt tay nghỉ ngơi một chút đi nha, em thấy Chủ nhân đã gồng quá lâu rồi đó."
+          },
+          {
+            "startMs": 6051,
+            "endMs": 11270,
+            "text": "Khi cơ thể lẫn trái tim đều mỏi rã rời, điều đó không có nghĩa là Chủ nhân yếu đuối đâu ạ."
+          },
+          {
+            "startMs": 11690,
+            "endMs": 17248,
+            "text": "Nó chỉ nhắc khẽ rằng Chủ nhân đã cho đi nhiều lắm rồi mà quên chừa lại chút ấm áp cho chính mình."
+          },
+          {
+            "startMs": 17668,
+            "endMs": 23020,
+            "text": "Hôm nay xin Chủ nhân hạ bớt mọi đòi hỏi nặng nề xuống và cho phép mình nghỉ ngơi thật sự nhé."
+          },
+          {
+            "startMs": 23440,
+            "endMs": 27973,
+            "text": "Dời bớt vài việc nhẹ sang mai chẳng hề khiến Chủ nhân kém đi giá trị nào hết đâu."
+          },
+          {
+            "startMs": 28393,
+            "endMs": 32885,
+            "text": "Nghỉ ngoan thật sâu đi Chủ nhân, em giữ yên bình và chờ Chủ nhân hồi sức nha."
+          }
+        ]
+      },
+      "self_worth": {
+        "asset": "assets/audio/voices/radio/tea_maid/self_worth.m4a",
+        "durationMs": 33000,
+        "voiceName": "Thục Đoan",
+        "title": "Bạn Vốn Đã Đủ Đầy",
+        "subtitle": "Nhắc nhớ giá trị thầm lặng của chính mình",
+        "category": "comfort",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5370,
+            "text": "Chủ nhân ơi, sao Chủ nhân luôn dịu dàng với mọi người mà lại khắt khe với chính mình quá vậy?"
+          },
+          {
+            "startMs": 5790,
+            "endMs": 10894,
+            "text": "Đôi khi chỉ vì một ngày làm việc chậm lại mà Chủ nhân quên mất cả chặng đường kiên trì đã đi qua."
+          },
+          {
+            "startMs": 11314,
+            "endMs": 16459,
+            "text": "Giá trị của Chủ nhân chưa bao giờ nằm ở đống việc làm xong hay ánh nhìn phán xét của ai khác."
+          },
+          {
+            "startMs": 16879,
+            "endMs": 22769,
+            "text": "Ngay cả những lúc Chủ nhân mệt mỏi, vụng về hay chưa rõ hướng đi, Chủ nhân vẫn rất đáng được thương."
+          },
+          {
+            "startMs": 23189,
+            "endMs": 28457,
+            "text": "Hãy đặt tay lên ngực mình một giây và thầm cảm ơn vì đã luôn bền bỉ bước đến hôm nay nhé."
+          },
+          {
+            "startMs": 28877,
+            "endMs": 32459,
+            "text": "Trong mắt em, Chủ nhân vốn đã dịu dàng và đủ đầy lắm rồi ạ."
+          }
+        ]
+      },
+      "lonely_evening": {
+        "asset": "assets/audio/voices/radio/tea_maid/lonely_evening.m4a",
+        "durationMs": 34600,
+        "voiceName": "Thục Đoan",
+        "title": "Buổi Chiều Không Một Mình",
+        "subtitle": "Ấm lòng giữa những khoảnh khắc lặng lẽ",
+        "category": "afternoon",
+        "recommendedBgmId": "sunset_guitar",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5362,
+            "text": "Hoàng hôn buông xuống rồi Chủ nhân ơi, ánh chiều phai dần dễ làm lòng thấy trống trải lắm ha."
+          },
+          {
+            "startMs": 5782,
+            "endMs": 11078,
+            "text": "Phố xá sáng đèn đông đúc mà đôi khi ta vẫn thấy lặng lẽ chẳng biết sẻ chia cùng ai."
+          },
+          {
+            "startMs": 11498,
+            "endMs": 17281,
+            "text": "Cảm giác cô đơn chẳng hề nói rằng Chủ nhân khó gần đâu ạ, ai cũng có lúc chùng lòng như thế mà."
+          },
+          {
+            "startMs": 17701,
+            "endMs": 22984,
+            "text": "Đôi lúc mình chỉ cần một người ngồi cạnh lặng yên, rót chén trà ấm và nghe mình thở thôi."
+          },
+          {
+            "startMs": 23404,
+            "endMs": 28424,
+            "text": "Ngay ở góc trà nhỏ này, em vẫn luôn chờ đón và lặng lẽ ngồi cạnh Chủ nhân mà."
+          },
+          {
+            "startMs": 28844,
+            "endMs": 34066,
+            "text": "Chiều nay không còn một mình nữa đâu nhé, mong lòng Chủ nhân ấm lại theo ánh chiều dịu."
+          }
+        ]
+      },
+      "let_go_past": {
+        "asset": "assets/audio/voices/radio/tea_maid/let_go_past.m4a",
+        "durationMs": 33100,
+        "voiceName": "Thục Đoan",
+        "title": "Buông Nhẹ Điều Đã Qua",
+        "subtitle": "Gấp lại chuyện cũ cho giấc ngủ thanh thản",
+        "category": "night",
+        "recommendedBgmId": "rain_lofi",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 6027,
+            "text": "Đêm đã khuya lắm rồi Chủ nhân ơi, còn chuyện cũ nào vẫn khiến lòng nhói lên khi yên tĩnh không?"
+          },
+          {
+            "startMs": 6447,
+            "endMs": 11661,
+            "text": "Chúng ta hay vô tình lật lại ký ức buồn để tự trách giá như hồi đó làm khác đi một chút."
+          },
+          {
+            "startMs": 12081,
+            "endMs": 17309,
+            "text": "Nhưng Chủ nhân của ngày hôm ấy đã cố gắng hết sức bằng tất cả sự hiểu biết lúc bấy giờ rồi."
+          },
+          {
+            "startMs": 17729,
+            "endMs": 22147,
+            "text": "Giữ mãi tiếc nuối chỉ khiến đôi vai nặng thêm chứ chẳng làm ngày mai dịu hơn được đâu ạ."
+          },
+          {
+            "startMs": 22567,
+            "endMs": 27735,
+            "text": "Tối nay mình cùng khẽ khép trang chuyện cũ lại nhé, bao dung với bản thân cho lòng nhẹ tênh."
+          },
+          {
+            "startMs": 28155,
+            "endMs": 32573,
+            "text": "Chúc Chủ nhân ngủ thật sâu, buông nhẹ điều qua để mai mở mắt đón bình yên."
+          }
+        ]
+      },
+      "small_happiness": {
+        "asset": "assets/audio/voices/radio/tea_maid/small_happiness.m4a",
+        "durationMs": 33200,
+        "voiceName": "Thục Đoan",
+        "title": "Những Niềm Vui Bé Nhỏ",
+        "subtitle": "Giữ lại ánh sáng từ những điều bình dị",
+        "category": "celebrate",
+        "recommendedBgmId": "morning_piano",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 5582,
+            "text": "Hôm nay Chủ nhân có kịp nhận ra niềm vui nhỏ xíu nào ghé ngang ngày dài chưa ạ?"
+          },
+          {
+            "startMs": 6002,
+            "endMs": 11639,
+            "text": "Đôi khi chỉ là tách trà sen thơm dịu, cơn gió mát cuối chiều hay vài phút nghỉ chẳng bị làm phiền."
+          },
+          {
+            "startMs": 12059,
+            "endMs": 17026,
+            "text": "Người ta hay đợi những điều thật lớn mới mỉm cười, rồi vô tình bỏ lỡ biết bao khoảnh khắc lành."
+          },
+          {
+            "startMs": 17446,
+            "endMs": 22439,
+            "text": "Hạnh phúc thật ra lặng lẽ nằm ngay trong những giây phút đời thường bình dị nhất thôi Chủ nhân."
+          },
+          {
+            "startMs": 22859,
+            "endMs": 27921,
+            "text": "Khi biết nâng niu từng tia sáng nhỏ, lòng mình sẽ luôn đủ ấm đi qua cả những ngày âm u."
+          },
+          {
+            "startMs": 28341,
+            "endMs": 32709,
+            "text": "Em chúc mỗi ngày của Chủ nhân đều nhặt được thật nhiều niềm vui bé xinh như thế."
+          }
+        ]
+      },
+      "midnight_overthink": {
+        "asset": "assets/audio/voices/radio/tea_maid/midnight_overthink.m4a",
+        "durationMs": 32700,
+        "voiceName": "Thục Đoan",
+        "title": "Dịu Lại Giữa Nửa Đêm",
+        "subtitle": "Xoa dịu tâm trí khi suy nghĩ chưa chịu nghỉ",
+        "category": "night",
+        "recommendedBgmId": "night_musicbox",
+        "cues": [
+          {
+            "startMs": 220,
+            "endMs": 4725,
+            "text": "Nửa đêm rồi mà tâm trí Chủ nhân vẫn còn sôi như ấm nước nóng chưa chịu nghỉ hả?"
+          },
+          {
+            "startMs": 5145,
+            "endMs": 10484,
+            "text": "Khi đêm khuya tĩnh lặng, mọi nỗi lo dù bé xíu cũng trở nên vang vọng và nặng nề hơn sự thật."
+          },
+          {
+            "startMs": 10904,
+            "endMs": 16205,
+            "text": "Phần lớn những điều khiến Chủ nhân bồn chồn lúc này sẽ dịu lại rất nhiều khi bình minh lên."
+          },
+          {
+            "startMs": 16625,
+            "endMs": 21482,
+            "text": "Chủ nhân không cần giải hết bài toán của cả tương lai ngay trên gối ngủ đêm nay đâu ạ."
+          },
+          {
+            "startMs": 21902,
+            "endMs": 27483,
+            "text": "Hít vào thật chậm, thở ra thật dài rồi gửi hết câu hỏi đó sang sáng mai cho em giữ hộ nhé."
+          },
+          {
+            "startMs": 27903,
+            "endMs": 32211,
+            "text": "Ngủ đi Chủ nhân ơi, em canh đêm yên tĩnh cho Chủ nhân đến tận sáng nha."
           }
         ]
       }

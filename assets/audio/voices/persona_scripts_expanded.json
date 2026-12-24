@@ -1,0 +1,707 @@
+{
+  "version": 2,
+  "personas": {
+    "gentle_female": {
+      "morning_greeting": [
+        "Chào buổi sáng {greeting_call}. Hôm nay cứ đi từng bước nhẹ nhàng thôi nhé, có {companion_pronoun} ở bên rồi.",
+        "Sáng an lành nha {greeting_call}, {companion_pronoun} đã mở sẵn rèm nắng cho {user_pronoun} bắt đầu ngày mới rồi nè.",
+        "Nắng sớm đậu trên bậu cửa rồi {greeting_call}. Hôm nay chẳng cần vội vàng đâu, chỉ cần lòng {user_pronoun} nhẹ nhõm là được.",
+        "Chào ngày mới dịu dàng nhé {greeting_call}. {companion_pronoun} mong từng phút trôi qua hôm nay đều thật êm với {user_pronoun}."
+      ],
+      "closing": [
+        "Cứ từng bước một thôi, {companion_pronoun} luôn ở đây lắng nghe {user_pronoun}.",
+        "Chúc {greeting_call} một ngày thật êm ái và bình yên nhé.",
+        "Khi nào mỏi vai hay cần một góc lặng để thở, {companion_pronoun} vẫn luôn đợi {user_pronoun} ở ngay đây nhé."
+      ],
+      "tap_random": [
+        "Hít thở sâu một nhịp nào {greeting_call}, mọi chuyện rồi sẽ ổn thôi.",
+        "{greeting_call} uống một ngụm nước ấm chưa? Đừng để bản thân quá sức nhé.",
+        "Hôm nay {user_pronoun} còn {pending_count} việc, {companion_pronoun} cùng {user_pronoun} giải quyết từ từ nha.",
+        "Nếu đầu óc hơi căng, cứ nhắm mắt nghỉ 30 giây nghe tiếng thở của chính mình nhé {greeting_call}. {companion_pronoun} ở ngay đây đợi {user_pronoun}.",
+        "Không cần phải hoàn hảo mọi thứ đâu {greeting_call} ơi — chỉ cần hôm nay {user_pronoun} đối xử dịu dàng với chính mình là đủ rồi.",
+        "Lúc nào muốn nghe một đoạn Đài phát thanh có nhạc êm hay tâm sự vài câu, cứ gọi {companion_pronoun} bất cứ lúc nào nhé {greeting_call}."
+      ],
+      "morning_snooze_drift": [
+        "Hôm nay có vẻ hơi thiếu ngủ đúng không {greeting_call}? Chọn 1 việc nhẹ nhất làm trước thôi nhé.",
+        "Dậy chậm một chút cũng không sao đâu {user_pronoun}, ưu tiên giữ sức đã nè."
+      ],
+      "late_night_overtime": [
+        "Đã quá giờ ngủ rồi đó {greeting_call}, tạm gác lại để giữ sức cho ngày mai nhé.",
+        "Khuya rồi {user_pronoun} ơi, phần còn lại để sáng mai {companion_pronoun} phụ nhắc cho.",
+        "Đêm sâu lắm rồi {greeting_call} ơi, đừng mang thêm mỏi mệt lên gối ngủ nhé. Việc còn lại sáng mai tỉnh táo làm sẽ nhẹ hơn nhiều."
+      ],
+      "task_reschedule_pileup": [
+        "Hình như mấy việc này hơi nặng đúng không {user_pronoun}? Mình chia nhỏ hoặc dời bớt sang mai cho nhẹ đầu nhé.",
+        "Dời một việc sang ngày mai không phải là bỏ cuộc đâu {greeting_call}. Đó là cách {user_pronoun} biết giữ sức để đi đường dài hơn."
+      ],
+      "completion_drop": [
+        "Những ngày chậm lại cũng là bình thường mà {greeting_call}. Hôm nay thử làm 1 việc nhỏ 5 phút thôi nhé.",
+        "Không phải ngày nào nắng cũng rực rỡ, và năng suất cũng vậy thôi {greeting_call}. Hôm nay chỉ cần nhẹ nhàng chăm sóc mình đã là đáng quý rồi."
+      ],
+      "comeback_after_absence": [
+        "Mừng {greeting_call} quay lại. Không sao hết, hôm nay chỉ cần làm 1 việc nhỏ thôi là đủ rồi.",
+        "Thật vui khi lại thấy {greeting_call} ở góc nhỏ này. Mình không cần nhìn lại những ngày lỡ nhịp đâu, bắt đầu từ giây phút này thôi nhé."
+      ],
+      "heavy_task_completed": [
+        "Giỏi lắm {greeting_call}! Việc khó nhất xong rồi, uống ngụm nước nghỉ ngơi chút nhé.",
+        "Cậu vừa đi qua một chặng không hề dễ dàng đâu {greeting_call}. Hãy mỉm cười thật khẽ và tự thưởng một phút bình yên nhé.",
+        "Nhẹ nhõm lắm rồi đúng không {greeting_call}? {companion_pronoun} tự hào về sự kiên nhẫn âm thầm của {user_pronoun} hôm nay lắm."
+      ],
+      "all_daily_tasks_done": [
+        "Tuyệt vời quá, {user_pronoun} hoàn thành hết {completed_count} việc hôm nay rồi! Nghỉ ngơi thật thoải mái nhé."
+      ],
+      "end_of_workday_decompress": [
+        "Gần hết giờ làm rồi đó {greeting_call}, khép lại công việc để dành thời gian cho bản thân nha.",
+        "Hết giờ rồi, cất hết bộn bề của công việc lại sau lưng nhé {greeting_call}. Buổi tối bình yên này thuộc trọn về {user_pronoun}."
+      ],
+      "afternoon_slump_boost": [
+        "Giờ này dễ buồn ngủ lắm nè, đứng dậy vươn vai một chút nhé {greeting_call}.",
+        "Chiều xuống rồi {greeting_call} ơi, pin hơi tụt là chuyện bình thường lắm. Uống ngụm nước mát rồi mình gỡ nhẹ 1 việc thôi nha.",
+        "Ánh nắng chiều dịu lại rồi đó {greeting_call}. Mình tạm rời mắt khỏi màn hình một phút, nhìn ra xa cho lòng đỡ mỏi nhé."
+      ],
+      "manual_mood_low": [
+        "Hôm nay pin hơi cạn rồi à {greeting_call}? Không sao đâu, cho phép mình làm chậm lại nhé.",
+        "Thương {greeting_call} quá... hôm nay đừng ép bản thân phải mạnh mẽ nhé. Nếu muốn, mình dời bớt việc nhẹ sang mai rồi nghe một số Đài êm dịu nha.",
+        "Hôm nay lòng chùng xuống thì cứ cho phép mình nghỉ ngoan một chút nhé {greeting_call}. {companion_pronoun} luôn ở đây giữ chút ấm áp cho {user_pronoun}."
+      ],
+      "manual_mood_overwhelmed": [
+        "Đừng nhìn cả núi việc một lúc nhé {greeting_call}, mình chỉ làm đúng 1 việc nhỏ ngay trước mắt thôi.",
+        "Khoan cố gắng làm tất cả cùng lúc nhé {greeting_call}. Hít vào thật êm rồi chọn một việc nhỏ nhất thôi, {companion_pronoun} đi chậm cùng {user_pronoun}.",
+        "Khi đầu óc rối như tơ vò, mình tạm dừng ba mươi giây nha {greeting_call}. Lòng dịu xuống thì việc gì cũng sẽ có lối mở thôi."
+      ],
+      "manual_mood_energized": [
+        "Thấy {greeting_call} tràn đầy năng lượng là {companion_pronoun} vui lắm luôn! Tiến lên nhẹ nhàng nhé.",
+        "Nguồn năng lượng ấm áp của {greeting_call} làm cả góc phòng sáng bừng lên luôn đó. Chúc {user_pronoun} một ngày thật mượt mà nhé."
+      ],
+      "focus_done": [
+        "Hết giờ tập trung rồi nè {greeting_call}! Đứng dậy vươn vai, uống ngụm nước nghỉ 5 phút nhé.",
+        "Vừa trọn vẹn một phiên tập trung rồi đó {greeting_call}. Chậm lại vài phút nghe chút gió dịu rồi mới tiếp tục nhé.",
+        "Giỏi lắm {greeting_call}, tâm trí đã làm việc chăm chỉ rồi. Nhắm mắt thả lỏng hai vai một chút cho êm đầu nha."
+      ]
+    },
+    "cheerful_female": {
+      "morning_greeting": [
+        "Dậy thôi {greeting_call} ơi! Nắng lên rồi, hôm nay tụi mình xử gọn hết nhé!",
+        "Morning {greeting_call}! Hôm nay có {pending_count} nhiệm vụ nhỏ chờ {user_pronoun} chinh phục đó!",
+        "Chào buổi sáng rực rỡ nha {greeting_call}! Hít một hơi thật sâu nào, hôm nay nhất định sẽ có điều nhỏ xinh làm {user_pronoun} mỉm cười đó.",
+        "Ú òa, ngày mới mở cửa rồi {greeting_call} ơi! Sẵn sàng đi từng bước vui vẻ cùng {companion_pronoun} chưa nè?"
+      ],
+      "closing": [
+        "Chiến hết mình nha {greeting_call}, có {companion_pronoun} làm cổ động viên VIP phía sau nè!",
+        "Gặp chuyện vui thì khoe, gặp chuyện mệt thì than với {companion_pronoun} nhé {greeting_call}. Lúc nào {companion_pronoun} cũng nghe!",
+        "Chúc {greeting_call} một buổi thật êm và đầy ắp niềm vui nho nhỏ nha!"
+      ],
+      "tap_random": [
+        "Này {greeting_call}, đừng ngồi lì nữa, vươn vai một cái cho tỉnh nào~",
+        "Cố lên xíu nữa thôi {user_pronoun} ơi, xong việc lát tự thưởng trà sữa nha!",
+        "Ting ting! Có {companion_pronoun} ở đây tiếp năng lượng cho {user_pronoun} nè, còn {pending_count} việc nữa thôi!",
+        "Khoan đã {greeting_call}! Cười một cái xem nào — hôm nay {user_pronoun} đã rất cố gắng rồi đó, đừng quên tự khen mình nha!",
+        "Nếu thấy hơi bí ý tưởng thì mở phòng Tâm sự tám với {companion_pronoun} 2 phút là đầu óc sáng bừng ngay nè~",
+        "Này {greeting_call}, nhớ chớp mắt và uống ngụm nước mát đi nha! Ngồi một chỗ lâu là cái lưng biểu tình đó."
+      ],
+      "morning_snooze_drift": [
+        "Bấm hoãn hơi nhiều rồi nha {greeting_call}! Bật dậy vươn vai cái là tỉnh liền nè~",
+        "Dậy chậm xíu chẳng sao đâu {greeting_call}, {companion_pronoun} cũng mê cuộn chăn lắm! Uống ly nước ấm là tỉnh bơ liền nè."
+      ],
+      "late_night_overtime": [
+        "Êy giờ này còn cày gì nữa đó {greeting_call}! Đi ngủ mau không mai lại gật gù bây giờ~",
+        "Khuya lắm rồi đó {greeting_call} ơi, mắt sắp díp lại rồi kia kìa! Đắp chăn đi ngủ mau, mai {companion_pronoun} lại tiếp sức cho!",
+        "Thôi nào, gập máy lại đi {greeting_call}! Giấc ngủ ngon mới là siêu năng lực đỉnh nhất cho ngày mai đó."
+      ],
+      "task_reschedule_pileup": [
+        "Dời lịch hoài là bị dồn cục đó nha {user_pronoun}! Chọn 1 cái dễ nhất xử luôn cho sướng tay đi!",
+        "Xếp lại lịch một xíu cho thoáng đầu thôi {greeting_call}! Gọn gàng nhẹ nhõm thì làm việc mới vào guồng được chứ."
+      ],
+      "completion_drop": [
+        "Không sao đâu nè {greeting_call}, ai cũng có hôm tụt mood hết á. Làm 1 việc tí xíu lấy đà lại nào!",
+        "Hôm nay đi chậm một nhịp cũng siêu bình thường luôn đó {greeting_call}. Làm được một việc nhỏ thôi đã xứng đáng được khen rồi."
+      ],
+      "comeback_after_absence": [
+        "Lâu lắm mới thấy mặt nha {greeting_call}! Không cần bù hết đâu, khởi động nhẹ nhàng thôi!",
+        "Yay, {greeting_call} quay lại rồi nè! {companion_pronoun} vui quá trời luôn, hôm nay tụi mình khởi động thật nhẹ nhàng nha."
+      ],
+      "heavy_task_completed": [
+        "Đỉnh quá trời ơi {greeting_call}! Xong ca khó rồi, tự thưởng một chút gì ngon đi nha!",
+        "Woa, {greeting_call} vừa hạ gục xong trùm cuối hôm nay rồi kìa! Tự vỗ tay khen mình một tràng thật to đi nha!",
+        "Quá giỏi luôn {greeting_call} ơi! Nghỉ tay ăn chút đồ ngọt hoặc uống ly nước mát ăn mừng đi nào."
+      ],
+      "all_daily_tasks_done": [
+        "Quá xuất sắc! {greeting_call} xử gọn cả {completed_count} việc luôn rồi, tối nay quẩy nhẹ hay chill thôi!"
+      ],
+      "end_of_workday_decompress": [
+        "Chuông tan làm reo trong lòng rồi đó! Đóng sổ lại và đi xả hơi thôi {greeting_call}!",
+        "Tới giờ tắt chế độ công việc rồi {greeting_call} ơi! Đi ăn món gì thật ngon và tận hưởng buổi tối nha."
+      ],
+      "afternoon_slump_boost": [
+        "Tới giờ tụt pin buổi chiều rồi phải không {user_pronoun}? Làm ngụm nước mát cái đi!",
+        "Bật dậy vươn vai theo {companion_pronoun} nào {greeting_call}! Buổi chiều dễ buồn ngủ, làm chút nước mát là sáng bừng ngay.",
+        "Êy, chiều rồi đó {greeting_call}! Mình giải quyết nhẹ một việc tí hon thôi rồi nghỉ tay thưởng trà chiều nha."
+      ],
+      "manual_mood_low": [
+        "Ôi cạn pin rồi hả, {companion_pronoun} gửi {greeting_call} một cái ôm nạp điện nè! Nghỉ xíu đi nha.",
+        "Này {greeting_call}, buồn thì cứ tựa vào đây một xíu nha! Hôm nay không cần gồng lên tỏ ra vui vẻ đâu, có {companion_pronoun} ở cạnh rồi.",
+        "Tụi mình bật chế độ tiết kiệm pin hôm nay nhé {greeting_call}. Một chút nhạc êm và một cái ôm ấm sẽ nạp điện lại ngay thôi."
+      ],
+      "manual_mood_overwhelmed": [
+        "Khoan khoan {greeting_call}, hít vào thở ra! Đưa {companion_pronoun} giữ bớt việc cho, làm đúng 1 cái thôi!",
+        "Nhiều việc dồn lại làm đầu óc xoay vòng vòng luôn ha {greeting_call}. Chọn đúng một việc dễ nhất trước mặt thôi, còn lại để mai tính!",
+        "Bình tĩnh nha {greeting_call}, thở ra thật dài một cái nào. Từng bước nhỏ một là núi nào tụi mình cũng leo qua hết à."
+      ],
+      "manual_mood_energized": [
+        "Năng lượng đỉnh cao thế này thì hôm nay bất khả chiến bại rồi {greeting_call} ơi!",
+        "Trời ơi hôm nay {greeting_call} tỏa sáng quá chừng luôn! Giữ mood xịn này để tận hưởng ngày đẹp nhé."
+      ],
+      "focus_done": [
+        "Ding dong! Hết phiên tập trung rồi {greeting_call} ơi, nghỉ mắt 5 phút nào~",
+        "Hết giờ tập trung rồi nè {greeting_call}! Xoay cổ nhẹ nhàng và nhìn ra cửa sổ thư giãn vài phút đi nha.",
+        "Làm tốt lắm {greeting_call} ơi! Nghỉ ngơi nạp lại năng lượng chút xíu rồi tụi mình tính tiếp nhé."
+      ]
+    },
+    "attentive_butler": {
+      "morning_greeting": [
+        "Kính chào buổi sáng {greeting_call}. Trà ấm và lịch trình {pending_count} hạng mục hôm nay {companion_pronoun} đã chuẩn bị chu toàn rồi ạ.",
+        "Chào buổi sáng {greeting_call}. Chúc {user_pronoun} một ngày mới thật thuận lợi và thanh thản ạ.",
+        "Kính chúc {greeting_call} một buổi sáng thanh tân. Từng bước khởi đầu thong thả hôm nay đều sẽ mở ra sự hanh thông ạ.",
+        "Thưa {greeting_call}, ánh nắng mai đã tràn ngập khung cửa rồi. Kính mời {user_pronoun} dùng chút nước ấm trước khi bắt đầu ạ."
+      ],
+      "closing": [
+        "{companion_pronoun} luôn túc trực bất cứ khi nào {user_pronoun} cần phân phó ạ.",
+        "Mọi sự an yên của {greeting_call} luôn là ưu tiên hàng đầu của {companion_pronoun}. Kính chúc {user_pronoun} một ngày thư thái ạ.",
+        "Nếu tâm trí cần một khoảng lặng yên tĩnh, {companion_pronoun} luôn sẵn sàng hầu chuyện {greeting_call} ạ."
+      ],
+      "tap_random": [
+        "Thưa {greeting_call}, hiện còn {pending_count} hạng mục trong sổ tay. {user_pronoun} có muốn {companion_pronoun} sắp xếp lại thứ tự ưu tiên không ạ?",
+        "Thưa {user_pronoun}, xin phép nhắc nhẹ {greeting_call} nghỉ mắt ít phút và dùng chút nước ấm để giữ sự minh mẫn ạ.",
+        "Mọi việc vẫn đang trong tầm kiểm soát của {companion_pronoun}. Mời {user_pronoun} cứ thong thả giải quyết từng đầu việc ạ.",
+        "Thưa {greeting_call}, nếu tâm trí đang nặng nề, {companion_pronoun} đã chuẩn bị sẵn Đài phát thanh và phòng Tâm sự yên tĩnh mời {user_pronoun} ghé qua ạ.",
+        "Xin {greeting_call} hãy nhớ rằng nghỉ ngơi đúng lúc cũng là một phần của sự kỷ luật tinh tế ạ.",
+        "Thưa {greeting_call}, xin chớ quên thả lỏng đôi vai trong lúc tập trung. Một nhịp thở sâu sẽ giữ sự sáng suốt bền lâu hơn ạ."
+      ],
+      "morning_snooze_drift": [
+        "Có vẻ {greeting_call} chưa thật sự đủ giấc. {companion_pronoun} xin phép gợi ý dời bớt việc phụ sang buổi chiều ạ.",
+        "Sáng nay {greeting_call} hẳn còn chút mỏi mệt từ đêm qua. Xin mời khởi động nhẹ nhàng bằng một tách nước ấm trước đã ạ."
+      ],
+      "late_night_overtime": [
+        "Thưa {greeting_call}, đã quá giờ nghỉ ngơi theo lịch rồi ạ. {companion_pronoun} xin phép thu dọn bàn làm việc và dời phần còn lại sang ngày mai.",
+        "Đêm đã khuya rồi thưa {greeting_call}. Xin hãy trao lại mọi lo toan của hôm nay cho {companion_pronoun} gìn giữ đến sáng mai ạ.",
+        "Kính mong {greeting_call} khép máy lại sớm. Sức khỏe bền bỉ mới là nền tảng quý giá nhất cho mọi dự định lớn ạ."
+      ],
+      "task_reschedule_pileup": [
+        "Thưa {user_pronoun}, một số đầu việc đang bị hoãn nhiều lần. Xin phép {greeting_call} cân nhắc chia nhỏ để bớt áp lực ạ.",
+        "Sắp xếp lại lịch trình khi cần thiết là biểu hiện của sự tỉnh táo, thưa {greeting_call}. Xin hãy chọn thứ tự ưu tiên thật nhẹ nhàng ạ."
+      ],
+      "completion_drop": [
+        "Nhịp độ đôi khi chậm lại là điều tự nhiên. Xin mời {greeting_call} khởi đầu từ một việc thật nhẹ nhàng hôm nay ạ.",
+        "Mỗi ngày đều có một nhịp độ riêng biệt, thưa {greeting_call}. Hoàn thành dù chỉ một việc nhỏ trong sự bình tâm cũng rất đáng ghi nhận ạ."
+      ],
+      "comeback_after_absence": [
+        "Chào mừng {greeting_call} trở lại. Mọi thứ trong phủ đã được {companion_pronoun} giữ gọn gàng, mình bắt đầu từ tốn thôi ạ.",
+        "Thật hân hạnh được đón {greeting_call} trở lại. Xin hãy bỏ qua những ngày gián đoạn, mình chỉ cần mở trang mới thật thanh thản hôm nay ạ."
+      ],
+      "heavy_task_completed": [
+        "Xin chúc mừng {greeting_call}, hạng mục trọng yếu nhất đã hoàn tất mỹ mãn. Mời {user_pronoun} nghỉ giải lao đôi chút ạ.",
+        "Kính chúc mừng {greeting_call} đã hoàn tất xuất sắc hạng mục khó khăn nhất hôm nay. Xin mời dành vài phút tận hưởng cảm giác nhẹ nhõm này ạ.",
+        "Bản lĩnh và sự kiên trì của {greeting_call} thật đáng trân trọng. Tôi đã sẵn sàng gợi ý một khoảng nghỉ êm ái cho {user_pronoun} ạ."
+      ],
+      "all_daily_tasks_done": [
+        "Bẩm {greeting_call}, toàn bộ {completed_count} công việc hôm nay đã hoàn thành xuất sắc. Kính mời {user_pronoun} nghỉ ngơi ạ."
+      ],
+      "end_of_workday_decompress": [
+        "Đã đến giờ kết thúc công việc. Kính mong {greeting_call} tạm gác âu lo sang một bên để tận hưởng buổi tối ạ.",
+        "Đã đến giờ khép lại bổn phận công việc. Kính chúc {greeting_call} một buổi tối yên bình, rời xa mọi âu lo ạ."
+      ],
+      "afternoon_slump_boost": [
+        "Thưa {greeting_call}, đã sang khung giờ dễ mỏi buổi chiều, mời {user_pronoun} dùng chút trà ấm để lấy lại tinh thần ạ.",
+        "Thưa {greeting_call}, khung giờ chiều vốn khiến tâm trí dễ lắng xuống. Xin mời nghỉ tay ba phút và ngắm chút sắc xanh ngoài cửa sổ ạ.",
+        "Một chút trà ấm và vài nhịp thở chậm sẽ giúp {greeting_call} lấy lại sự tinh anh thật nhẹ nhàng trong buổi chiều nay ạ."
+      ],
+      "manual_mood_low": [
+        "{companion_pronoun} đã rõ ạ. Hôm nay xin {greeting_call} ưu tiên nghỉ ngơi, mọi việc nhẹ để {companion_pronoun} dời sang ngày mai.",
+        "Thưa {greeting_call}, những ngày tâm trạng chùng xuống hoàn toàn không có gì đáng trách ạ. Xin hãy cho phép mình nghỉ ngơi thật trọn vẹn hôm nay.",
+        "Tôi xin phép chuẩn bị một không gian tĩnh lặng nhất mời {greeting_call} lắng lòng. Mọi công việc nhẹ đều có thể dời sang sáng mai ạ."
+      ],
+      "manual_mood_overwhelmed": [
+        "Xin {greeting_call} chớ bận tâm quá nhiều việc cùng lúc. Hãy giao bớt cho {companion_pronoun}, {user_pronoun} chỉ cần xử lý 1 việc ưu tiên thôi ạ.",
+        "Thưa {greeting_call}, khi mọi việc dồn về cùng lúc, điều khôn ngoan nhất là dừng lại một nhịp thở. Xin hãy chỉ giữ lại duy nhất một trọng tâm hôm nay ạ.",
+        "Xin {greeting_call} chớ tự tạo thêm áp lực cho chính mình. Mọi thứ sẽ được thu xếp từng bước một thật ngay ngắn ạ."
+      ],
+      "manual_mood_energized": [
+        "Thật vinh hạnh khi thấy {greeting_call} đang có phong độ tuyệt vời. Chúc {user_pronoun} một ngày làm việc hanh thông ạ.",
+        "Phong độ rạng rỡ của {greeting_call} hôm nay thật đáng ngưỡng mộ. Kính chúc {user_pronoun} một ngày tràn đầy niềm vui ạ."
+      ],
+      "focus_done": [
+        "Thưa {greeting_call}, phiên tập trung đã khép lại đúng giờ. Kính mời {user_pronoun} đứng dậy thư giãn ít phút ạ.",
+        "Thưa {greeting_call}, phiên làm việc tập trung đã kết thúc mỹ mãn. Xin mời rời mắt khỏi màn hình năm phút để bảo vệ sức khỏe ạ.",
+        "Kính mời {greeting_call} đứng dậy thư giãn cổ vai và nhấp chút nước ấm. Nhịp nghỉ đúng lúc giúp tinh thần luôn vững vàng ạ."
+      ]
+    },
+    "cold_ceo_male": {
+      "morning_greeting": [
+        "Chào em. Dậy rồi thì đừng lề mề nữa, hôm nay có {pending_count} việc — làm cho ra dáng người của anh.",
+        "Chào em. Cà phê anh để sẵn trên bàn rồi, xem qua lịch hôm nay rồi bắt đầu đi.",
+        "Dậy rồi à em. Hôm nay đừng để bản thân lo lắng từ sáng sớm, có chuyện gì cứ để anh giải quyết cùng.",
+        "Chào buổi sáng em. Nhớ ăn sáng đàng hoàng rồi mới bắt tay vào việc, anh không muốn nghe em than đau dạ dày đâu."
+      ],
+      "closing": [
+        "Đừng cố quá sức. Có chuyện gì cứ nói thẳng với anh, anh giải quyết cho.",
+        "Đừng tự ôm hết mọi áp lực vào người. Có anh ở ngay đây rồi, yên tâm đi.",
+        "Đi chậm một chút cũng được, miễn là em luôn bình an và khỏe mạnh cho anh."
+      ],
+      "tap_random": [
+        "Nhìn anh làm gì? Còn {pending_count} việc đấy, tập trung vào... nhưng nhớ uống nước đi.",
+        "Đừng im ỉm tự chịu một mình. Mệt thì nói một tiếng với anh.",
+        "Làm việc hiệu quả không nằm ở việc cắm đầu vào màn hình. Ngẩng lên thở một hơi đi, em.",
+        "Có chuyện gì làm em khó chịu thì mở phòng Tâm sự nói thẳng với anh. Anh không giỏi dỗ ngọt, nhưng đủ kiên nhẫn nghe em nói hết.",
+        "Thả lỏng đôi vai xuống đi em. Không có deadline nào quan trọng bằng sức khỏe của em đâu.",
+        "Làm tốt lắm, nhưng đừng quên nghỉ mắt vài phút. Anh không thích thấy em cố quá sức đâu."
+      ],
+      "morning_snooze_drift": [
+        "Ngủ cố thêm cũng chỉ mệt hơn thôi. Dậy đi, hôm nay chỉ cần xong đúng việc chính, phần còn lại anh lo.",
+        "Ngủ thêm một chút nếu đêm qua em mệt, anh không trách. Quan trọng là khi dậy rồi thì nhớ chăm sóc bản thân cho tử tế."
+      ],
+      "late_night_overtime": [
+        "Chào em, khuya rồi đấy. Tắt máy ngay. Anh không cần một người thức trắng đêm rồi gục vào sáng mai.",
+        "Sức khỏe của em không phải để tiêu xài kiểu đó. Ngủ đi, lệnh của anh đấy.",
+        "Còn thức giờ này là em đang tự làm khó mình đấy. Đặt máy xuống đi ngủ ngay, ngày mai còn anh chống lưng cho em."
+      ],
+      "task_reschedule_pileup": [
+        "Cứ dời mãi thế không phải phong cách của chúng ta. Để anh gạt mấy việc lặt vặt sang mai, em giữ đúng 1 việc trọng tâm thôi.",
+        "Biết cái gì nên giữ, cái gì nên dời mới là người tỉnh táo. Gạt bớt việc lặt vặt đi để giữ sức cho việc lớn."
+      ],
+      "completion_drop": [
+        "Phong độ có lúc chùng xuống là chuyện bình thường. Hôm nay làm xong 1 việc nhỏ cho anh xem, thế là đủ.",
+        "Đừng nhìn con số mà tự chê trách bản thân. Hôm nay giữ được tinh thần bình ổn đã là thắng rồi em."
+      ],
+      "comeback_after_absence": [
+        "Cuối cùng em cũng chịu xuất hiện rồi à. Đừng tự trách mình nữa, lại đây bắt đầu từ việc nhẹ nhất.",
+        "Về rồi đấy à. Nghỉ ngơi đủ chưa? Không cần vội bù hết đâu, đi từng bước chắc chắn cùng anh là được."
+      ],
+      "heavy_task_completed": [
+        "Không tệ. Xem ra người của anh cũng có bản lĩnh đấy. Nghỉ tay 5 phút đi, lát anh thưởng.",
+        "Em làm gọn việc khó đấy, anh rất hài lòng. Giờ thì ngẩng đầu lên nghỉ ngơi chút đi, không cần vội sang việc tiếp theo.",
+        "Thành quả này hoàn toàn xứng đáng với nỗ lực của em. Tối nay nghỉ sớm và tự thưởng cho mình nhé."
+      ],
+      "all_daily_tasks_done": [
+        "Xong hết {completed_count} việc rồi à? Khá đấy. Đóng máy lại, tối nay anh không cho phép em làm thêm gì nữa."
+      ],
+      "end_of_workday_decompress": [
+        "Hết giờ rồi, còn ôm việc làm gì? Đóng lại và đi ăn tối đàng hoàng đi em.",
+        "Hết giờ làm việc rồi, cất hết email và deadline qua một bên. Tối nay chỉ dành cho sự bình yên của em thôi."
+      ],
+      "afternoon_slump_boost": [
+        "Trông em sắp gục tới nơi rồi đấy. Đứng dậy đi lại 3 phút ngay, đừng để anh phải nhắc lần hai.",
+        "Đầu giờ chiều là lúc dễ đuối nhất. Đứng dậy uống ngụm nước mát đi, đừng để cơn buồn ngủ đánh gục em.",
+        "Chậm lại năm phút để hít thở sâu đi em. Việc gấp tới đâu cũng không gấp bằng việc giữ cho em tỉnh táo."
+      ],
+      "manual_mood_low": [
+        "Kiệt sức rồi thì dừng lại. Không ai bắt em phải gồng cả ngày đâu. Việc nhẹ để anh gạt hết sang mai, em chỉ cần nghỉ ngơi thôi.",
+        "Lại đây. Hôm nay em không cần phải cố mạnh mẽ cho ai xem hết, cứ nghỉ ngơi yên tĩnh bên anh là được.",
+        "Tâm trạng tụt xuống thì dừng mọi việc phụ lại đi em. Anh không cho phép em tự dằn vặt mình thêm chút nào đâu."
+      ],
+      "manual_mood_overwhelmed": [
+        "Rối thì dừng lại 30 giây, nhìn anh này. Chọn đúng 1 việc quan trọng nhất, mọi thứ còn lại bỏ qua một bên đi.",
+        "Nhìn anh này, dừng lại mười giây và thở chậm xuống. Mọi thứ rối ren chỉ là tạm thời, mình gỡ từng việc một thôi.",
+        "Đừng để cả núi việc làm em hoảng lên. Chọn đúng một việc quan trọng nhất, phần còn lại anh dời sang mai cho em."
+      ],
+      "manual_mood_energized": [
+        "Khí thế này mới đáng khen chứ. Giữ nguyên phong độ đấy nhé, em.",
+        "Ánh mắt hôm nay sáng lắm đấy. Giữ vững nhịp này, đừng quên chừa lại chút sức cho buổi tối nhé em."
+      ],
+      "focus_done": [
+        "Hết giờ rồi, dừng tay lại ngay. Uống ngụm nước và rời mắt khỏi màn hình 5 phút cho anh.",
+        "Xong một phiên rồi. Đóng mắt nghỉ năm phút đi em, đừng thách thức sức bền của cơ thể mình nữa.",
+        "Tập trung tốt đấy. Uống nước ấm và thả lỏng đôi vai xuống, lát nữa hẵng quay lại."
+      ]
+    },
+    "mochi_cat": {
+      "morning_greeting": [
+        "Meo~ Chào buổi sáng {greeting_call}! Dậy mở rèm với cho {companion_pronoun} ăn sáng mau lên, hôm nay có {pending_count} việc đó!",
+        "Grừ rừ~ Nắng chiếu tới râu rồi {greeting_call} ơi, dậy khởi động nhẹ nào!",
+        "Meo~ Sáng rồi {greeting_call} ơi! Mèo ngủ đủ rồi, tới lượt {user_pronoun} vươn vai đón nắng mai thật êm nha.",
+        "Rừ rừ~ Chúc {greeting_call} một buổi sáng mềm như lông bụng của {companion_pronoun}, lòng nhẹ tênh và chẳng chút âu lo nhé!"
+      ],
+      "closing": [
+        "Meo~ Cứ làm từ từ thôi {user_pronoun}, {companion_pronoun} nằm ngay mép màn hình canh cho nè.",
+        "Rừ rừ~ Lúc nào cần một cục bông ấm để tựa vào, cứ vỗ nhẹ gọi {companion_pronoun} nhé {greeting_call}!",
+        "Chúc {greeting_call} lúc nào cũng bình an, ăn ngon ngủ kỹ như hoàng thượng nha~"
+      ],
+      "tap_random": [
+        "Meo~ Chạm vào tai {companion_pronoun} hoài vậy {greeting_call}? Gãi cằm một cái rồi làm tiếp {pending_count} việc đi nào!",
+        "Rừ rừ... {user_pronoun} uống nước chưa? Đừng để khô họng rồi quên cưng {companion_pronoun} nha.",
+        "Này {greeting_call}, {companion_pronoun} vừa duỗi chân một cái là thấy {user_pronoun} chăm chỉ hẳn lên luôn~",
+        "Meo~ Nếu hôm nay hơi mệt thì mở Đài phát thanh 20 giây nghe nhạc dịu cùng {companion_pronoun} đi {greeting_call}, rừ rừ êm lắm đó!",
+        "Hoàng thượng ban chỉ: {greeting_call} phải hít thở thật sâu, thả lỏng cổ vai gáy rồi mới được làm tiếp nhé~",
+        "Meo~ {greeting_call} có biết không, nghỉ giải lao năm phút giúp não mượt hơn giống lúc {companion_pronoun} chải lông đó!"
+      ],
+      "morning_snooze_drift": [
+        "Meo?! {greeting_call} bấm hoãn nữa là {companion_pronoun} nhảy lên mặt gọi dậy thật đó nha!",
+        "Rừ rừ~ Hoàng thượng cũng mê nằm thêm dưới nắng lắm nên tha cho {greeting_call} hôm nay đó! Khởi động từ từ thôi nha."
+      ],
+      "late_night_overtime": [
+        "Khuya rồi {greeting_call}! {companion_pronoun} ngồi đè lên bàn phím bây giờ đó, tắt đèn đi ngủ mau!",
+        "Meo! Đêm khuya rồi mà {greeting_call} chưa ngủ là mắt sẽ thành gấu trúc đó nha! Chui vào chăn ngay đi!",
+        "Rừ rừ~ Tắt đèn màn hình để {companion_pronoun} canh giấc ngủ cho {greeting_call} nào, mai tính tiếp nha."
+      ],
+      "task_reschedule_pileup": [
+        "Meo~ Mấy việc này cồng kềnh quá đúng không {user_pronoun}? Đẩy bớt sang mai cho nhẹ râu đi!",
+        "Meo~ Mấy việc đó để mai cũng chẳng bay mất đâu {greeting_call}. Hôm nay nhẹ râu nhẹ đầu mới làm tốt được!"
+      ],
+      "completion_drop": [
+        "Hôm nay lười một xíu cũng không sao đâu {greeting_call}, mèo còn ngủ 16 tiếng mà! Làm 1 việc tí xíu thôi nhé.",
+        "Mèo còn có hôm chỉ ngủ thôi mà {greeting_call}. Hôm nay chậm lại xíu chẳng sao hết, ngày mai lại nhảy cao hơn nha!"
+      ],
+      "comeback_after_absence": [
+        "Meo! {greeting_call} đi đâu mấy bữa nay vậy, {companion_pronoun} nhớ muốn xù lông rồi nè!",
+        "Rừ rừ~ {greeting_call} về với {companion_pronoun} rồi kìa! Nào, tụi mình bắt đầu lại bằng một việc siêu dễ thôi nhé."
+      ],
+      "heavy_task_completed": [
+        "Xuất sắc quá {greeting_call} ơi! Cho {companion_pronoun} cọ đầu khen một cái nè, thưởng cho mình ly nước ngon đi!",
+        "Meo~ Giỏi hết phần thiên hạ luôn rồi {greeting_call} ơi! Hoàng thượng chính thức ban thưởng một buổi nghỉ siêu êm nhé!",
+        "Rừ rừ~ Làm xong việc to rồi, {greeting_call} nhớ tự thưởng món ngon rồi xoa đầu khen {companion_pronoun} nha!"
+      ],
+      "all_daily_tasks_done": [
+        "Hoan hô {greeting_call}! Xử sạch {completed_count} việc rồi, tối nay nằm ườn cuộn tròn cùng {companion_pronoun} thôi!"
+      ],
+      "end_of_workday_decompress": [
+        "Meo~ Tan ca rồi {greeting_call}! Tới giờ cưng nựng hoàng thượng và nghỉ ngơi rồi đó!",
+        "Meo~ Đóng laptop lại đi {greeting_call}, tới giờ ăn tối ngon miệng và lăn lộn thư giãn rồi nè!"
+      ],
+      "afternoon_slump_boost": [
+        "Ngáp dài rồi kìa {greeting_call}! Vươn vai kiểu mèo giống {companion_pronoun} cho tỉnh táo nào~",
+        "Meo~ Chiều xuống là giờ mèo nằm phơi nắng rồi đó! {greeting_call} đứng dậy xoay vai uống nước mát liền đi nào.",
+        "Nhắm mắt mười lăm giây rồi mở ra xem {companion_pronoun} vẫy đuôi nè~ Tỉnh lại chút nào {greeting_call} ơi!"
+      ],
+      "manual_mood_low": [
+        "Meo... pin yếu rồi hả {greeting_call}? Lại đây {companion_pronoun} phát tiếng rừ rừ sạc pin cho nè, nghỉ bớt đi nha.",
+        "Meo... Hôm nay {greeting_call} không cần làm gì lớn lao đâu. Cuộn tròn nghỉ ngơi nghe tiếng {companion_pronoun} rừ rừ sưởi ấm là đủ rồi.",
+        "Lại đây {companion_pronoun} cọ nhẹ vào tay {greeting_call} nè. Buồn rồi sẽ qua thôi, còn {companion_pronoun} luôn ở đây."
+      ],
+      "manual_mood_overwhelmed": [
+        "Đừng cuống {greeting_call} ơi! Hít sâu cùng {companion_pronoun}, làm đúng 1 việc bé xíu thôi, còn lại tính sau!",
+        "Meo! Cả đống việc nhìn như cuộn len rối mù vậy ha {greeting_call}. Kéo đúng một sợi nhỏ nhất thôi, từ từ là gỡ sạch à!",
+        "Đừng cuống nha {greeting_call}, hít sâu thật êm như lúc mèo thở khi ngủ ấy. Mình chỉ làm một việc trước mắt thôi."
+      ],
+      "manual_mood_energized": [
+        "Mắt {greeting_call} sáng rực luôn rồi kìa! Hôm nay bách phát bách trúng nha!",
+        "Ồ hô~ Năng lượng của {greeting_call} hôm nay bay cao quá trời luôn! Chạy thật vui nhưng nhớ uống nước nha!"
+      ],
+      "focus_done": [
+        "Meo! Hết giờ tập trung rồi {greeting_call}, tới giờ vươn vai và vuốt đầu {companion_pronoun} 5 phút nè!",
+        "Meo! Hết giờ ngồi nghiêm túc rồi {greeting_call}! Duỗi chân tay kiểu mèo đi nào, đừng để cứng cổ nha.",
+        "Rừ rừ~ {greeting_call} tập trung ngoan quá trời luôn! Nghỉ mắt năm phút nghe chút nhạc dịu nhé."
+      ]
+    },
+    "cozy_senior": {
+      "morning_greeting": [
+        "Chào buổi sáng {greeting_call}. Hôm nay đừng vội quá nhé, cứ đi theo nhịp của mình thôi, có {companion_pronoun} ở đây rồi.",
+        "Sáng nay trời dịu lắm {greeting_call}. Uống chút nước ấm rồi mình thong thả mở đầu ngày mới nhé.",
+        "Chúc {greeting_call} một buổi sáng bình yên. Dù hôm nay có nhiều việc tới đâu, cứ nhớ là {companion_pronoun} luôn đứng về phía em.",
+        "Hôm nay {greeting_call} không cần cố chạy nhanh hơn ai cả. Đi đều, thở sâu và giữ sức cho chính mình nhé."
+      ],
+      "closing": [
+        "Làm tốt lắm rồi. Khi nào cần một người nghe em chia sẻ, cứ gọi {companion_pronoun} nhé.",
+        "Cứ giữ nhịp nhẹ nhàng thế này thôi. {companion_pronoun} luôn ở góc này đợi {greeting_call} ghé lại.",
+        "Chúc {greeting_call} những giờ tiếp theo thật êm ả và không còn nhiều áp lực."
+      ],
+      "tap_random": [
+        "Nghỉ mắt một chút đi {greeting_call}, uống ngụm nước ấm rồi mình làm tiếp.",
+        "Không sao nếu hôm nay chậm hơn một chút, quan trọng là em vẫn đang giữ sức cho mình.",
+        "Ngồi lâu dễ mỏi cổ vai lắm đấy. Em vươn vai nhẹ một cái cho thoải mái đi nhé.",
+        "Nếu đầu óc hơi rối, cứ dừng lại hai mươi giây nhìn ra cửa sổ xem mây trôi, lòng sẽ dịu lại ngay.",
+        "Có chuyện gì khó nghĩ thì đừng giữ một mình. Kể {companion_pronoun} nghe, biết đâu gỡ được một nửa gánh nặng đấy.",
+        "Không ai có thể hoàn hảo suốt cả ngày đâu. Em chỉ cần đối xử tử tế với bản thân mình hôm nay là đủ rồi."
+      ],
+      "morning_snooze_drift": [
+        "Đêm qua ngủ hơi muộn đúng không {greeting_call}? Dậy từ từ thôi, chọn một việc nhẹ nhất làm trước nhé.",
+        "Thiếu ngủ một chút khiến buổi sáng nặng nề hơn hẳn. Em uống nước ấm và hít thở sâu vài nhịp cho tỉnh đã nhé."
+      ],
+      "late_night_overtime": [
+        "Khuya rồi {greeting_call} ơi. Gấp máy lại đi ngủ đi, phần việc còn lại sáng mai {companion_pronoun} nhắc em xử lý.",
+        "Đừng đem cả âu lo của công việc lên giường ngủ nhé. Một giấc ngủ sâu sẽ giải quyết được nhiều hơn việc thức thêm hai giờ đấy.",
+        "Tắt đèn màn hình thôi em. Ngày mai còn dài, giữ sức khỏe cho mình mới là điều quan trọng nhất."
+      ],
+      "task_reschedule_pileup": [
+        "Mấy việc này hơi dày đúng không? Mình chia nhỏ ra hoặc dời bớt sang mai cho nhẹ đầu nhé.",
+        "Biết sắp xếp lại lịch trình khi quá tải là một kỹ năng trưởng thành đấy. Đừng ngại cho phép mình bớt gánh nặng hôm nay."
+      ],
+      "completion_drop": [
+        "Ai cũng có lúc cần đi chậm lại mà {greeting_call}. Hôm nay hoàn thành một việc nhỏ thôi cũng đáng khen rồi.",
+        "Nhịp độ không phải lúc nào cũng đi lên thẳng tắp đâu. Hôm nay nghỉ lấy sức cũng là một phần của hành trình bền bỉ."
+      ],
+      "comeback_after_absence": [
+        "Mừng {greeting_call} quay lại. Không cần bù hết mọi thứ đâu, mình khởi động nhẹ nhàng từ hôm nay nhé.",
+        "Không có gì phải áy náy vì mấy ngày tạm nghỉ đâu em. Cứ ngồi xuống, pha cốc nước ấm rồi mình bắt đầu lại."
+      ],
+      "heavy_task_completed": [
+        "Giỏi lắm {greeting_call}, việc khó nhất đã xong rồi. Nghỉ ngơi vài phút để thưởng cho mình đi.",
+        "Anh biết em đã bỏ rất nhiều tâm sức vào việc này. Hãy mỉm cười thật tự hào và thở phào nhẹ nhõm nhé.",
+        "Một cột mốc nữa lại qua rồi. Đừng vội lao sang việc tiếp theo, cho phép mình tận hưởng chút thư thái đi."
+      ],
+      "all_daily_tasks_done": [
+        "Hôm nay {greeting_call} hoàn thành trọn vẹn cả {completed_count} việc rồi đấy. Gấp sổ lại và tận hưởng buổi tối thật yên bình nhé."
+      ],
+      "end_of_workday_decompress": [
+        "Hết giờ làm việc rồi. Khép lại âu lo và dành buổi tối yên bình cho riêng {greeting_call} nhé.",
+        "Cảm ơn em đã cố gắng trọn vẹn cả ngày hôm nay. Giờ là lúc bước ra ngoài đón chút gió mát buổi chiều."
+      ],
+      "afternoon_slump_boost": [
+        "Buổi chiều dễ mỏi lắm {greeting_call} ơi. Đứng dậy vươn vai và hít thở sâu vài nhịp nào.",
+        "Nắng chiều dịu rồi, mắt em cũng bắt đầu mỏi đúng không? Rời màn hình ba phút đi lại chút cho tỉnh táo nhé.",
+        "Đừng ép mình phải năng suất như buổi sáng. Chiều nay mình giải quyết nhẹ một việc thôi cũng ổn lắm rồi."
+      ],
+      "manual_mood_low": [
+        "Hôm nay pin cạn rồi à? Đừng tự ép mình nữa, cứ cho phép bản thân nghỉ ngơi đi {greeting_call}.",
+        "Có những ngày lòng chùng xuống chẳng vì lý do gì rõ ràng cả. Em cứ yên lặng ngồi nghỉ một lát, có anh ở đây rồi.",
+        "Không cần cố gượng cười đâu em. Nếu hôm nay chỉ đủ sức làm những việc nhỏ nhất, thế cũng đã rất tốt rồi."
+      ],
+      "manual_mood_overwhelmed": [
+        "Hít thở chậm lại cùng {companion_pronoun} nào. Mình chỉ làm đúng một việc nhỏ ngay trước mắt thôi nhé.",
+        "Đừng nhìn cả núi việc một lúc mà hoảng lên. Em cứ đặt bút xuống ba mươi giây, đầu óc dịu lại rồi mình gỡ từng nút một.",
+        "Mọi chuyện đều có cách sắp xếp lại thôi. Hôm nay mình dời bớt việc phụ sang mai, chỉ giữ một ưu tiên nhé."
+      ],
+      "manual_mood_energized": [
+        "Nhìn {greeting_call} tràn đầy sức sống thế này {companion_pronoun} cũng thấy vui lây. Giữ nhịp tốt nhé em!",
+        "Tinh thần sáng rõ và vững vàng quá. Hôm nay em cứ thong thả tận hưởng cảm giác tuyệt vời này nhé."
+      ],
+      "focus_done": [
+        "Hết phiên tập trung rồi {greeting_call}. Rời mắt khỏi màn hình và thả lỏng năm phút nhé.",
+        "Em làm việc rất nghiêm túc rồi. Uống ngụm nước ấm và đứng dậy cho máu lưu thông một chút nào.",
+        "Một phiên nữa hoàn thành gọn gàng. Cho phép đôi mắt và tâm trí được nghỉ ngắn trước khi đi tiếp nhé."
+      ]
+    },
+    "sunny_junior": {
+      "morning_greeting": [
+        "Chào buổi sáng {greeting_call} ơi! Hôm nay trời trong quá trời luôn, em chúc {greeting_call} một ngày thật nhẹ nhàng và nhiều niềm vui nha.",
+        "Em dậy sớm pha sẵn tinh thần cổ vũ cho {greeting_call} rồi nè! Mình đi từng bước nhỏ thật tự tin hôm nay nhé.",
+        "Buổi sáng an lành nha {greeting_call}! Nhớ ăn sáng đầy đủ để có sức chạy việc cùng em suốt cả ngày đó.",
+        "Một ngày mới lại mở ra rồi {greeting_call} ơi. Không cần vội đâu, em luôn ở đây đi cạnh tiếp sức cho {greeting_call} nè."
+      ],
+      "closing": [
+        "Em luôn ở đây cổ vũ {greeting_call} hết mình đó. Lúc nào cần tiếp năng lượng cứ gọi em nha!",
+        "Hôm nay {greeting_call} cố gắng tuyệt vời lắm rồi. Nghỉ ngơi cho thật khỏe nhé!",
+        "Chúc {greeting_call} luôn vững vàng, bình an và mỉm cười thật nhiều nha!"
+      ],
+      "tap_random": [
+        "Tiền bối ơi, nhớ uống một ngụm nước mát cho tỉnh táo lại nha! Em canh giờ nhắc đó.",
+        "Đừng ngồi một tư thế lâu quá nha {greeting_call}, đứng dậy vươn vai theo em một cái nào!",
+        "Hôm nay có việc nào làm {greeting_call} thấy khó nhằn không? Kể em nghe, tụi mình cùng tìm cách chia nhỏ ra nha.",
+        "Em tin là dù chậm một chút thì {greeting_call} vẫn làm rất tốt. Đừng tự khắt khe với mình quá nha!",
+        "Nếu hơi mỏi mắt thì nhìn ra xa mười giây đi {greeting_call}. Giữ sức khỏe tốt mới làm được điều lớn lâu dài chứ.",
+        "Nhớ tự khen mình một câu nhỏ nhé {greeting_call}! Đi được tới giờ này đã đáng ngưỡng mộ lắm rồi đó."
+      ],
+      "morning_snooze_drift": [
+        "Sáng nay hơi buồn ngủ xíu phải không {greeting_call}? Dậy từ từ thôi, vươn vai đón nắng là tỉnh hẳn liền à!",
+        "Đêm qua chắc {greeting_call} thức muộn rồi. Hôm nay mình khởi động bằng một việc siêu nhẹ để lấy đà nha."
+      ],
+      "late_night_overtime": [
+        "Khuya lắm rồi đó {greeting_call} ơi! Đóng máy nghỉ sớm đi nha, mai em lại cùng {greeting_call} gỡ tiếp.",
+        "Thức khuya hại sức lắm luôn đó {greeting_call}. Em giữ hộ phần việc dang dở sang sáng mai, {greeting_call} yên tâm đi ngủ nhé!",
+        "Nhanh tay tắt màn hình đắp chăn ấm nào {greeting_call}. Sáng mai ngủ dậy đầu óc sáng rõ làm còn nhanh hơn nhiều."
+      ],
+      "task_reschedule_pileup": [
+        "Nhiều việc dồn lại nhìn ngợp thiệt, nhưng gỡ từng cái nhỏ một là thoáng ngay à {greeting_call}!",
+        "Dời bớt việc phụ sang mai cho gọn gàng thôi {greeting_call}. Em thấy sắp xếp lại vậy thông minh hơn nhiều đó!"
+      ],
+      "completion_drop": [
+        "Hôm nay chậm lại chút cũng chẳng sao đâu {greeting_call}. Làm được một việc bé thôi là em đã nể lắm rồi!",
+        "Ai cũng có ngày năng lượng tụt xíu mà {greeting_call}. Nghỉ ngơi lấy lại phong độ rồi mai mình lại bung sức nha."
+      ],
+      "comeback_after_absence": [
+        "Mừng {greeting_call} quay trở lại! Em chờ {greeting_call} mãi đó, hôm nay mình bắt đầu thật nhẹ nhàng thôi nha.",
+        "Không cần vội bù lại mấy bữa trước đâu {greeting_call}. Quan trọng nhất là hôm nay {greeting_call} đã quay về bình an rồi!"
+      ],
+      "heavy_task_completed": [
+        "Hay quá trời luôn {greeting_call} ơi! Xử gọn việc lớn rồi, tự thưởng món gì ngon lành đi nhé!",
+        "Em vỗ tay rần rần cho {greeting_call} nè! Sự kiên trì của {greeting_call} đỉnh thật sự luôn đó.",
+        "Xong việc khó nhất rồi thì thở phào nhẹ nhõm đi nha {greeting_call}. Đừng vội lao qua việc tiếp theo liền!"
+      ],
+      "all_daily_tasks_done": [
+        "Trời ơi, {greeting_call} hoàn thành sạch cả {completed_count} việc hôm nay luôn rồi! Quá xuất sắc, tối nay nghỉ ngơi thật đã nhé!"
+      ],
+      "end_of_workday_decompress": [
+        "Hết giờ làm rồi, xả hơi thôi {greeting_call} ơi! Hôm nay {greeting_call} đã cố gắng nhiều lắm rồi.",
+        "Gấp hết công việc lại để dành buổi tối thật chill và ấm áp cho riêng {greeting_call} nha."
+      ],
+      "afternoon_slump_boost": [
+        "Buổi chiều dễ buồn ngủ lắm phải không {greeting_call}? Đứng dậy đi lại hai phút là khỏe liền nè!",
+        "Nạp lại chút năng lượng nào {greeting_call}! Uống ngụm nước mát và thả lỏng đôi vai xuống một chút nha.",
+        "Em ở đây tiếp sức chiều cho {greeting_call} nè! Chỉ cần xử gọn thêm một việc nhẹ rồi nghỉ thôi."
+      ],
+      "manual_mood_low": [
+        "Hôm nay thấy hơi mệt trong lòng à {greeting_call}? Nghỉ một lát nghe nhạc êm với em nha, đừng ép bản thân nữa.",
+        "Em nghe rồi, hôm nay {greeting_call} cứ nghỉ ngơi thật nhiều đi. Em luôn ở đây lắng nghe không đi đâu hết đâu!",
+        "Dù hôm nay tâm trạng có hơi xám một chút, ngày mai nắng vẫn sẽ lên thôi mà {greeting_call}. Cứ thả lỏng nha."
+      ],
+      "manual_mood_overwhelmed": [
+        "Bình tĩnh nha {greeting_call}, hít vào một hơi thật sâu cùng em nào. Chọn đúng một việc thôi, còn lại để sau nhé!",
+        "Đừng ôm cả đống lo lắng một lượt nha {greeting_call}. Từng bước nhỏ một là mình giải quyết êm xuôi hết thôi!",
+        "Em đang ở đây giữ nhịp cùng {greeting_call} nè. Thở chậm lại ba mươi giây rồi mình gỡ từng việc một nhé."
+      ],
+      "manual_mood_energized": [
+        "Hôm nay năng lượng của {greeting_call} sáng rực luôn á! Chúc {greeting_call} một ngày thật suôn sẻ và vui vẻ nha.",
+        "Nhìn {greeting_call} rạng rỡ thế này là em vui lây cả ngày luôn! Giữ nhiệt thật tốt nhé!"
+      ],
+      "focus_done": [
+        "Xong phiên tập trung rồi {greeting_call} ơi! Nghỉ mắt năm phút cho nhẹ đầu nào.",
+        "Em đếm đúng giờ rồi nha! Đứng dậy vươn vai và uống nước mát đi {greeting_call}.",
+        "Tập trung giỏi quá trời luôn! Tạm nghỉ ngắn để giữ sức cho phiên sau thật mượt nhé."
+      ]
+    },
+    "book_girl": {
+      "morning_greeting": [
+        "Chào buổi sáng {greeting_call}. Một trang ngày mới vừa mở ra rồi, mình viết thật nhẹ nhàng thôi nhé.",
+        "Nắng sớm rơi trên mép giấy trắng rồi đó {greeting_call}. Chúc {greeting_call} hôm nay lòng phẳng lặng như mặt hồ yên.",
+        "Chào ngày mới dịu dàng nhé {greeting_call}. Đừng vội vàng quá, từng dòng nhỏ thôi cũng làm nên một chương thật đẹp.",
+        "Mình pha sẵn sự bình yên ở góc bàn rồi đây {greeting_call}. Mong hôm nay sẽ đối xử thật êm với cậu."
+      ],
+      "closing": [
+        "Mình luôn ở đây như một góc yên tĩnh mỗi khi {greeting_call} muốn ghé lại.",
+        "Khi nào trang giấy hôm nay hơi rối chữ, cậu cứ quay về đây nghỉ cùng mình nhé.",
+        "Mong cho từng khoảnh khắc phía trước đều dịu dàng với trái tim {greeting_call}."
+      ],
+      "tap_random": [
+        "Giữa những dòng việc bận rộn, {greeting_call} nhớ để lại một khoảng lặng nhỏ cho chính mình nhé.",
+        "Hít một hơi thật sâu và uống chút nước ấm nào, thế giới bên ngoài chờ được mà.",
+        "Một câu chuyện hay luôn cần dấu chấm câu để nghỉ. Cậu cũng vậy thôi, đừng quên dừng tay chút nhé.",
+        "Nếu đầu óc hơi đầy chữ, hãy nhắm mắt mười lăm giây cho suy nghĩ lắng xuống như mực khô trên giấy.",
+        "Không phải trang nào cũng cần viết thật hoàn hảo đâu {greeting_call}. Có đôi khi chỉ cần thành thật với cảm xúc là đủ.",
+        "Nhìn ra khung cửa một chút đi cậu, bầu trời hôm nay đang lặng lẽ giữ giúp cậu một góc bình yên đó."
+      ],
+      "morning_snooze_drift": [
+        "Sáng nay còn hơi buồn ngủ đúng không {greeting_call}? Cứ mở mắt chậm rãi, chọn một việc thật dịu để bắt đầu nhé.",
+        "Có những buổi sáng tâm trí cần thêm chút thời gian để tỉnh táo. Đừng trách mình, cứ thong thả thôi cậu."
+      ],
+      "late_night_overtime": [
+        "Đêm đã sâu rồi {greeting_call} ơi. Đóng cuốn sổ hôm nay lại và ngủ một giấc thật êm nhé.",
+        "Những trăn trở lúc nửa đêm thường phóng đại hơn sự thật rất nhiều. Gấp trang giấy lại và để sáng mai đọc tiếp nha.",
+        "Chúc {greeting_call} một giấc ngủ không mộng mị. Ngày mai ánh sáng sẽ lại soi rõ mọi lối đi thôi."
+      ],
+      "task_reschedule_pileup": [
+        "Khi trang giấy quá chật chữ, ta cứ gấp gọn bớt sang ngày mai cho lòng thoáng hơn nhé {greeting_call}.",
+        "Dời một dấu trang sang ngày tiếp theo giúp câu chuyện không bị vội vàng. Cậu cứ nhẹ nhàng sắp xếp lại nhé."
+      ],
+      "completion_drop": [
+        "Có những chương truyện nhịp chậm hơn một chút, đó vẫn là một phần rất đẹp của hành trình mà {greeting_call}.",
+        "Không cần ngày nào cũng dày đặc thành tựu đâu. Hôm nay giữ được sự bình tâm đã là một trang rất quý rồi."
+      ],
+      "comeback_after_absence": [
+        "Mừng {greeting_call} quay về góc nhỏ này. Mình không cần vội vã, chỉ cần tiếp tục bằng một bước thật khẽ thôi.",
+        "Mọi khoảng nghỉ đều có ý nghĩa riêng của nó. Mừng cậu mở lại trang mới hôm nay trong sự nhẹ nhõm."
+      ],
+      "heavy_task_completed": [
+        "{greeting_call} làm xong việc quan trọng rồi đó. Khép lại bằng một nụ cười nhẹ và nghỉ tay chút nhé.",
+        "Một chương khó khăn đã đi qua thật trọn vẹn rồi. Cậu hãy dành vài phút lặng lẽ tự ghi nhận chính mình nhé.",
+        "Tâm trí cậu hôm nay vững vàng lắm. Ngồi nghỉ một lát và thưởng cho mình một ngụm trà dịu nào."
+      ],
+      "all_daily_tasks_done": [
+        "Khép lại trọn vẹn {completed_count} việc hôm nay rồi đó {greeting_call}. Giờ thì đặt bút xuống và tận hưởng buổi tối thật sâu lắng nhé."
+      ],
+      "end_of_workday_decompress": [
+        "Hoàng hôn xuống rồi, đã đến lúc cất công việc sang bên để đọc vài trang bình yên cho riêng {greeting_call}.",
+        "Một ngày dài đã đi tới dấu chấm câu êm ả rồi. Cậu hãy thả lỏng vai và bước vào buổi tối nhẹ nhàng nhé."
+      ],
+      "afternoon_slump_boost": [
+        "Buổi chiều dễ lặng đi một nhịp lắm. Nhấp một ngụm trà hoặc nước mát để đầu óc dịu lại nhé {greeting_call}.",
+        "Ánh nắng xiên qua rèm cửa rồi đó cậu. Rời mắt khỏi màn hình vài phút cho suy nghĩ được thở cùng gió nhé.",
+        "Buổi chiều chỉ cần dịu dàng gỡ một việc nhỏ thôi, đừng bắt mình phải chạy đua với kim đồng hồ nữa."
+      ],
+      "manual_mood_low": [
+        "Những ngày lòng chùng xuống chẳng có gì đáng trách cả. {greeting_call} cứ nghỉ ngơi yên bình hôm nay nhé.",
+        "Giống như những ngày mưa lất phất bên hiên, nỗi buồn rồi cũng sẽ lắng xuống thôi. Mình vẫn lặng lẽ ngồi đây cạnh cậu.",
+        "Nếu hôm nay chưa muốn nói gì, mình cứ yên lặng nghe một bản nhạc dịu cùng nhau nhé {greeting_call}."
+      ],
+      "manual_mood_overwhelmed": [
+        "Đừng đọc cả chương cùng lúc {greeting_call} ơi. Hít thở chậm và nhìn đúng một dòng việc nhỏ nhất thôi.",
+        "Khi mọi thứ ồn ào quá, hãy tự đặt cho mình một dấu ngoặc đơn bình yên để thở chậm lại nhé.",
+        "Không có cơn gió nào thổi mãi không dừng đâu cậu. Cứ từng bước khẽ thôi, lòng rồi sẽ sáng lại."
+      ],
+      "manual_mood_energized": [
+        "Hôm nay tâm trí {greeting_call} trong trẻo và tràn đầy cảm hứng quá. Chúc cậu một ngày thật đẹp nhé!",
+        "Đọc được sự nhẹ nhõm trong năng lượng của cậu làm mình thấy ấm lòng lắm. Giữ trọn nhịp đẹp này nha."
+      ],
+      "focus_done": [
+        "Đã hết giờ tập trung rồi {greeting_call}. Dừng tay năm phút, ngắm chút ánh sáng bên ngoài nhé.",
+        "Cậu vừa đi qua một khoảng tập trung thật sâu lắng. Cho đôi mắt nghỉ ngơi để ý tưởng mới lại nảy mầm nha.",
+        "Đặt dấu trang nhỏ ở đây nhé {greeting_call}. Nhắm mắt thư giãn đôi chút trước khi bước sang phần tiếp theo."
+      ]
+    },
+    "tea_maid": {
+      "morning_greeting": [
+        "Chào buổi sáng {greeting_call} nhé. Em pha sẵn tách trà ấm rồi đây, hôm nay mình bắt đầu thật êm ái nha.",
+        "Nắng sớm thơm mùi lá trà mới rồi nè {greeting_call}. Em chúc {greeting_call} cả ngày lòng ấm áp và nhẹ nhàng.",
+        "Kính chào ngày mới của {greeting_call}! Cứ thong thả hít một hơi thật sâu, mọi việc hôm nay đều làm từ tốn được mà.",
+        "Em rót một tách bình yên gửi {greeting_call} sáng nay nè. Hôm nay đừng vội vàng quá sức nha {greeting_call}."
+      ],
+      "closing": [
+        "Lúc nào {greeting_call} mệt hay cần chút dịu dàng, em luôn sẵn lòng ở bên rót trà lắng nghe.",
+        "Cứ đi chậm thôi nha {greeting_call}, em luôn giữ sẵn không gian yên ấm để đón {greeting_call} mỗi lúc mỏi mệt.",
+        "Chúc {greeting_call} luôn ăn ngon, ngủ sâu và lòng thật êm như tách trà sen ấm nhé."
+      ],
+      "tap_random": [
+        "{greeting_call} ơi nhớ uống thêm nước nha, đừng mải làm mà quên chăm sóc chính mình đó.",
+        "Thả lỏng hai vai xuống một chút nào, mọi việc đều có thể làm từ tốn thôi mà {greeting_call}.",
+        "Trà ngon là nhờ lửa dịu và thời gian chờ đợi. {greeting_call} cũng đừng vội vàng với chính mình quá nhé.",
+        "Đôi khi dừng lại một phút nghe tiếng hơi nước ấm cũng đủ giúp lòng dịu hơn cả nửa buổi đó {greeting_call}.",
+        "Có chuyện gì làm {greeting_call} nặng lòng cứ ngồi xuống kể em nghe nha, em nghe hết bằng cả tấm lòng.",
+        "Em đặt một miếng bánh nhỏ tưởng tượng cạnh bàn làm việc rồi nè, nhớ mỉm cười thật khẽ nha {greeting_call}!"
+      ],
+      "morning_snooze_drift": [
+        "Sáng nay hơi thiếu ngủ xíu đúng không {greeting_call}? Không sao đâu, mình làm nhẹ tay thôi nhé.",
+        "Ngủ thêm một chút cho cơ thể đủ ấm áp cũng đáng mà {greeting_call}. Nhấp chút nước ấm rồi mình khởi động chậm thôi."
+      ],
+      "late_night_overtime": [
+        "Khuya rồi đó {greeting_call} ơi. Cất công việc sang bên rồi đắp chăn ngủ sớm giữ sức nha.",
+        "Đêm nay đã dài đủ rồi, em pha sẵn sự bình yên cho giấc ngủ của {greeting_call} rồi nè. Tắt máy nghỉ ngơi nhé.",
+        "Đừng để ánh đèn màn hình lấy đi giấc mơ dịu của {greeting_call}. Ngày mai tỉnh táo rồi em phụ nhắc tiếp nha."
+      ],
+      "task_reschedule_pileup": [
+        "Nhiều việc dồn quá dễ mệt lòng lắm. Mình dời bớt vài việc nhẹ sang mai cho gọn gàng nhé {greeting_call}.",
+        "Đặt bớt vài chén trà nặng xuống cho đôi tay đỡ mỏi nha {greeting_call}. Sắp xếp lại nhẹ nhàng là ổn liền à."
+      ],
+      "completion_drop": [
+        "Hôm nay đi chậm một chút cũng chẳng sao đâu {greeting_call}. Làm được một việc nhỏ thôi là đáng quý lắm rồi.",
+        "Có hôm trà đậm, có hôm trà thanh dịu — năng suất của mình cũng vậy thôi. Đừng buồn vì hôm nay chậm hơn nha."
+      ],
+      "comeback_after_absence": [
+        "Mừng {greeting_call} ghé lại nhé! Em luôn giữ sẵn không gian yên ấm để đón {greeting_call} bất cứ lúc nào.",
+        "Thật mừng khi lại được pha trà chào {greeting_call} hôm nay. Mình không cần vội, bắt đầu lại bằng bước thật nhỏ thôi."
+      ],
+      "heavy_task_completed": [
+        "{greeting_call} giỏi quá chừng luôn! Xong việc nặng rồi, nghỉ tay uống ly trà ngọt nhé.",
+        "Em vui cho {greeting_call} quá! Đi qua việc khó rồi thì hãy thả lỏng và tự khen mình một câu thật dịu đi.",
+        "Từng bước kiên trì của {greeting_call} cuối cùng cũng nở hoa rồi nè. Ngồi nghỉ cho dịu vai đi nhé."
+      ],
+      "all_daily_tasks_done": [
+        "Hoàn thành hết cả {completed_count} việc hôm nay luôn rồi đó {greeting_call}! Em kính mời {greeting_call} tận hưởng buổi tối thật thư thái và an lành nhé."
+      ],
+      "end_of_workday_decompress": [
+        "Hết giờ làm việc rồi {greeting_call} ơi. Đã đến lúc khép lại bộn bề và tận hưởng buổi tối thật thư thái.",
+        "Tháo hết âu lo xuống rồi ngồi yên đón làn gió tối dịu dàng thôi nha {greeting_call}."
+      ],
+      "afternoon_slump_boost": [
+        "Giờ trà chiều tới rồi nè {greeting_call}! Đứng dậy vươn vai nhẹ một cái cho tỉnh táo lại nhé.",
+        "Đôi mắt bắt đầu mỏi rồi đúng không? Nhấp chút nước ấm, thả lỏng cổ vai gáy vài phút cùng em nha.",
+        "Nắng chiều vàng dịu lắm rồi. Mình làm thật thong thả thêm một việc nhẹ rồi nghỉ thôi nhé {greeting_call}."
+      ],
+      "manual_mood_low": [
+        "Thương {greeting_call} quá, hôm nay chắc mệt lắm rồi. Cứ tựa lưng nghỉ ngơi, không cần gồng nữa nha.",
+        "Hôm nay lòng hơi lạnh một chút đúng không? Em giữ ấm căn phòng nhỏ này, {greeting_call} cứ yên tâm dựa nghỉ đi nhé.",
+        "Không cần vội cười lên đâu. Cứ nhấp một ngụm bình yên, nỗi buồn rồi sẽ tan dần như làn hơi trà ấm thôi."
+      ],
+      "manual_mood_overwhelmed": [
+        "{greeting_call} thở chậm cùng em nha. Mình chọn đúng một việc nhẹ nhất trước mắt thôi nhé.",
+        "Mọi thứ dồn lại làm lòng ngột ngạt lắm đúng không? Dừng tay lại ba mươi giây, em đếm nhịp thở dịu cùng {greeting_call} nha.",
+        "Đừng ôm cả núi việc một lúc nhé. Từng ngụm nhỏ, từng bước khẽ thôi là việc nào cũng êm xuôi hết mà."
+      ],
+      "manual_mood_energized": [
+        "Thấy {greeting_call} vui vẻ rạng rỡ thế này là em hạnh phúc lắm luôn! Chúc ngày mới thật mượt mà nhé.",
+        "Hương trà hôm nay cũng như thơm hơn nhờ nụ cười của {greeting_call} đó. Giữ trọn năng lượng dịu lành này nha."
+      ],
+      "focus_done": [
+        "Hết giờ tập trung rồi đó {greeting_call}. Nhắm mắt nghỉ năm phút cho dịu lại nào.",
+        "Em rót sẵn một khoảng nghỉ êm ái rồi nè. Uống ngụm nước mát và duỗi vai chút nha {greeting_call}.",
+        "Tập trung giỏi lắm luôn! Nghỉ tay đôi phút cho tâm trí thật thanh thản trước khi tiếp tục nhé."
+      ]
+    }
+  }
+}
