@@ -362,7 +362,38 @@ void _ttsWorkerEntry(_WorkerInitArgs args) {
 Future<void> _extractArchiveInIsolate(List<String> paths) async {
   final archivePath = paths[0];
   final outputDir = paths[1];
-  await extractFileToDisk(archivePath, outputDir, throwOnError: true);
+  final fileBytes = await File(archivePath).readAsBytes();
+  final lower = archivePath.toLowerCase();
+
+  Archive archive;
+  if (lower.endsWith('.tar.bz2') || lower.endsWith('.tbz2')) {
+    final tarBytes = BZip2Decoder().decodeBytes(fileBytes);
+    archive = TarDecoder().decodeBytes(tarBytes);
+  } else if (lower.endsWith('.tar.gz') || lower.endsWith('.tgz')) {
+    final tarBytes = GZipDecoder().decodeBytes(fileBytes);
+    archive = TarDecoder().decodeBytes(tarBytes);
+  } else if (lower.endsWith('.zip')) {
+    archive = ZipDecoder().decodeBytes(fileBytes);
+  } else {
+    await extractFileToDisk(archivePath, outputDir, throwOnError: true);
+    return;
+  }
+
+  for (final entry in archive) {
+    final safeParts = entry.name
+        .split(RegExp(r'[\\/]'))
+        .where((s) => s.isNotEmpty && s != '.' && s != '..')
+        .toList();
+    if (safeParts.isEmpty) continue;
+    final destPath = p.joinAll([outputDir, ...safeParts]);
+    if (entry.isFile) {
+      final outFile = File(destPath);
+      await outFile.parent.create(recursive: true);
+      await outFile.writeAsBytes(entry.content, flush: true);
+    } else {
+      await Directory(destPath).create(recursive: true);
+    }
+  }
 }
 
 /// Top-level wrapper so `Isolate.run` never captures an instance `this`
@@ -457,7 +488,10 @@ class OfflineAiVoiceService {
   bool get isSupported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux);
 
   Isolate? _workerIsolate;
   ReceivePort? _workerReplyPort;
