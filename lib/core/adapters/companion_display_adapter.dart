@@ -80,6 +80,7 @@ class CompanionBubblePayload {
     this.talkImagePath,
     this.blinkImagePath,
     this.waveImagePath,
+    this.winkImagePath,
     this.lipSyncEnvelope = '',
     this.lipSyncFrameMs = 33,
     this.lipSyncStartedAtMs = 0,
@@ -128,6 +129,7 @@ class CompanionBubblePayload {
   final String? talkImagePath;
   final String? blinkImagePath;
   final String? waveImagePath;
+  final String? winkImagePath;
   final String lipSyncEnvelope;
   final int lipSyncFrameMs;
   final int lipSyncStartedAtMs;
@@ -177,6 +179,7 @@ class CompanionBubblePayload {
         'talkImagePath': talkImagePath,
         'blinkImagePath': blinkImagePath,
         'waveImagePath': waveImagePath,
+        'winkImagePath': winkImagePath,
         'lipSyncEnvelope': lipSyncEnvelope,
         'lipSyncFrameMs': lipSyncFrameMs,
         'lipSyncStartedAtMs': lipSyncStartedAtMs,
@@ -231,6 +234,7 @@ class CompanionBubblePayload {
       talkImagePath: json['talkImagePath'] as String?,
       blinkImagePath: json['blinkImagePath'] as String?,
       waveImagePath: json['waveImagePath'] as String?,
+      winkImagePath: json['winkImagePath'] as String?,
       lipSyncEnvelope: (json['lipSyncEnvelope'] as String?) ?? '',
       lipSyncFrameMs: (json['lipSyncFrameMs'] as num?)?.toInt() ?? 33,
       lipSyncStartedAtMs: (json['lipSyncStartedAtMs'] as num?)?.toInt() ?? 0,

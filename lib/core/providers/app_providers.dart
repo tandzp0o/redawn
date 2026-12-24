@@ -550,6 +550,7 @@ class CompanionOrchestrator {
       talkImagePath: isCustom ? null : sprites['talk'],
       blinkImagePath: isCustom ? null : sprites['blink'],
       waveImagePath: isCustom ? null : sprites['wave'],
+      winkImagePath: isCustom ? null : sprites['wink'],
       lipSyncEnvelope: _ref.read(audioAgentProvider).lipSync.envelope,
       lipSyncFrameMs: _ref.read(audioAgentProvider).lipSync.frameMs,
       lipSyncStartedAtMs: _ref.read(audioAgentProvider).lipSync.startedAtEpochMs,

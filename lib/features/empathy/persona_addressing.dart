@@ -146,6 +146,38 @@ PersonaAddressing resolvePersonaAddressing({
         shortTag: 'Mochi – sen',
       );
 
+    case 'cozy_senior':
+      return PersonaAddressing(
+        userPronoun: 'em',
+        companionPronoun: 'anh',
+        greetingCall: hasRealName ? trimmed : 'em',
+        shortTag: 'anh – em',
+      );
+
+    case 'shiba_pup':
+      return PersonaAddressing(
+        userPronoun: 'cậu',
+        companionPronoun: 'Bơ',
+        greetingCall: hasRealName ? trimmed : 'cậu',
+        shortTag: 'Bơ – cậu',
+      );
+
+    case 'cream_bunny':
+      return PersonaAddressing(
+        userPronoun: 'cậu',
+        companionPronoun: 'Bông',
+        greetingCall: hasRealName ? trimmed : 'cậu',
+        shortTag: 'Bông – cậu',
+      );
+
+    case 'snow_fox':
+      return PersonaAddressing(
+        userPronoun: 'người thương',
+        companionPronoun: 'Bạch',
+        greetingCall: hasRealName ? trimmed : 'bạn',
+        shortTag: 'Bạch – bạn',
+      );
+
     default:
       return PersonaAddressing(
         userPronoun: 'bạn',
@@ -164,6 +196,10 @@ String? linkedPersonaIdForPet(String petId) {
     'attentive_butler' => 'attentive_butler',
     'cold_ceo' => 'cold_ceo_male',
     'mochi_cat' => 'mochi_cat',
+    'cozy_senior' => 'attentive_butler',
+    'shiba_pup' => 'cheerful_female',
+    'cream_bunny' => 'gentle_female',
+    'snow_fox' => 'mochi_cat',
     _ => null,
   };
 }
@@ -198,7 +234,11 @@ String? builtinAvatarAssetForPet(String petId) {
     'cheerful_female' ||
     'attentive_butler' ||
     'cold_ceo' ||
-    'mochi_cat' =>
+    'mochi_cat' ||
+    'shiba_pup' ||
+    'cream_bunny' ||
+    'snow_fox' ||
+    'cozy_senior' =>
       'assets/pets/$petId/avatar.png',
     _ => null,
   };

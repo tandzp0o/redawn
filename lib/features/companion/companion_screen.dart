@@ -178,6 +178,8 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                               activePet.isCustom ? null : activeSprites['blink'],
                           waveImagePath:
                               activePet.isCustom ? null : activeSprites['wave'],
+                          winkImagePath:
+                              activePet.isCustom ? null : activeSprites['wink'],
                           lipSyncEnvelope: lipSync.envelope,
                           lipSyncFrameMs: lipSync.frameMs,
                           lipSyncStartedAtMs: lipSync.startedAtEpochMs,
@@ -417,6 +419,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                         talkImagePath: pet.isCustom ? null : sprites['talk'],
                         blinkImagePath: pet.isCustom ? null : sprites['blink'],
                         waveImagePath: pet.isCustom ? null : sprites['wave'],
+                        winkImagePath: pet.isCustom ? null : sprites['wink'],
                         isCustomFile: pet.isCustom,
                         size: 66,
                         animationStyle: custom.animationStyle ??

@@ -203,6 +203,8 @@ class _PetCustomizerSheetState extends ConsumerState<PetCustomizerSheet> {
                                   widget.pet.isCustom ? null : sprites['blink'],
                               waveImagePath:
                                   widget.pet.isCustom ? null : sprites['wave'],
+                              winkImagePath:
+                                  widget.pet.isCustom ? null : sprites['wink'],
                               lipSyncEnvelope: lipSync.envelope,
                               lipSyncFrameMs: lipSync.frameMs,
                               lipSyncStartedAtMs: lipSync.startedAtEpochMs,

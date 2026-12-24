@@ -176,6 +176,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen> {
                         talkImagePath: isCustom ? null : sprites['talk'],
                         blinkImagePath: isCustom ? null : sprites['blink'],
                         waveImagePath: isCustom ? null : sprites['wave'],
+                        winkImagePath: isCustom ? null : sprites['wink'],
                         isCustomFile: isCustom,
                         size: 168,
                         isSpeaking: false,

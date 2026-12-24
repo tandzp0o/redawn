@@ -357,8 +357,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   children: [
                     PetCharacterView(
                       imagePath: pet.sprites['idle']!,
+                      talkSmallImagePath: pet.sprites['talk_small'],
+                      talkMidImagePath: pet.sprites['talk_mid'],
                       talkImagePath: pet.sprites['talk'],
                       blinkImagePath: pet.sprites['blink'],
+                      waveImagePath: pet.sprites['wave'],
+                      winkImagePath: pet.sprites['wink'],
                       size: 68,
                     ),
                     const SizedBox(width: 12),

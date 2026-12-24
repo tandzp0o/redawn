@@ -47,6 +47,7 @@ void main() {
                 talkImagePath: 'assets/pets/gentle_female/talk.png',
                 blinkImagePath: 'assets/pets/gentle_female/blink.png',
                 waveImagePath: 'assets/pets/gentle_female/wave.png',
+                winkImagePath: 'assets/pets/gentle_female/wink.png',
                 lipSyncEnvelope: '01232101230',
                 lipSyncFrameMs: 33,
                 lipSyncStartedAtMs: 1,

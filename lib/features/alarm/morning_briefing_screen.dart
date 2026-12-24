@@ -180,6 +180,7 @@ class _MorningBriefingScreenState extends ConsumerState<MorningBriefingScreen> {
                           talkImagePath: isCustom ? null : sprites['talk'],
                           blinkImagePath: isCustom ? null : sprites['blink'],
                           waveImagePath: isCustom ? null : sprites['wave'],
+                          winkImagePath: isCustom ? null : sprites['wink'],
                           lipSyncEnvelope: lipSync.envelope,
                           lipSyncFrameMs: lipSync.frameMs,
                           lipSyncStartedAtMs: lipSync.startedAtEpochMs,

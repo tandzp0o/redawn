@@ -13,8 +13,8 @@ import 'package:material_ui/material_ui.dart';
 ///   `'o/u'`, `3` wide open `'a'`) driven by a true 60fps [Ticker] synced directly
 ///   to real audio RMS envelopes ([lipSyncEnvelope] + [lipSyncStartedAtMs]).
 /// - **Natural anime eye blinking** (`blinkImagePath`) at rest and during pauses.
-/// - **Anchored hand/head gesture** ([waveImagePath]) played gently while torso
-///   stays completely fixed.
+/// - **Anchored hand/head gestures** ([waveImagePath], [winkImagePath]) played
+///   gently while torso stays completely fixed.
 /// - **Native animated `.gif` / `.webp`** playback for user-uploaded custom pets.
 class PetCharacterView extends StatefulWidget {
   const PetCharacterView({
@@ -25,6 +25,7 @@ class PetCharacterView extends StatefulWidget {
     this.talkImagePath,
     this.blinkImagePath,
     this.waveImagePath,
+    this.winkImagePath,
     this.lipSyncEnvelope = '',
     this.lipSyncFrameMs = 33,
     this.lipSyncStartedAtMs = 0,
@@ -42,6 +43,7 @@ class PetCharacterView extends StatefulWidget {
   final String? talkImagePath;
   final String? blinkImagePath;
   final String? waveImagePath;
+  final String? winkImagePath;
   final String lipSyncEnvelope;
   final int lipSyncFrameMs;
   final int lipSyncStartedAtMs;
@@ -70,13 +72,16 @@ class _PetCharacterViewState extends State<PetCharacterView>
   Timer? _waveResetTimer;
 
   // Frame slot indices inside the GPU-cached IndexedStack:
-  // 0 = idle (closed), 1 = talk_small, 2 = talk_mid, 3 = talk_open, 4 = blink, 5 = wave
+  // 0 = idle (closed), 1 = talk_small, 2 = talk_mid, 3 = talk_open,
+  // 4 = blink, 5 = wave, 6 = wink
   int _activeSlot = 0;
   int _currentViseme = 0;
   int _lastVisemeSwitchMs = 0;
   int _speakFallbackStartMs = 0;
   bool _isBlinking = false;
   bool _isWaving = false;
+  bool _isWinking = false;
+  bool _preferWinkNext = false;
   String? _lastPrecachedKey;
 
   @override
@@ -106,7 +111,8 @@ class _PetCharacterViewState extends State<PetCharacterView>
         oldWidget.talkMidImagePath != widget.talkMidImagePath ||
         oldWidget.talkImagePath != widget.talkImagePath ||
         oldWidget.blinkImagePath != widget.blinkImagePath ||
-        oldWidget.waveImagePath != widget.waveImagePath) {
+        oldWidget.waveImagePath != widget.waveImagePath ||
+        oldWidget.winkImagePath != widget.winkImagePath) {
       _precacheAllLayers();
     }
 
@@ -121,6 +127,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
         _waveResetTimer?.cancel();
         _isBlinking = false;
         _isWaving = false;
+        _isWinking = false;
         _stopSpeaking();
       }
     }
@@ -147,6 +154,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
       widget.talkImagePath ?? '',
       widget.blinkImagePath ?? '',
       widget.waveImagePath ?? '',
+      widget.winkImagePath ?? '',
     ].join('|');
     if (key == _lastPrecachedKey) return;
     _lastPrecachedKey = key;
@@ -163,6 +171,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
       widget.talkImagePath,
       widget.blinkImagePath,
       widget.waveImagePath,
+      widget.winkImagePath,
     ]) {
       if (opt != null && opt.isNotEmpty) set.add(opt);
     }
@@ -273,6 +282,11 @@ class _PetCharacterViewState extends State<PetCharacterView>
       widget.waveImagePath != null &&
       widget.waveImagePath!.isNotEmpty;
 
+  bool get _hasValidWink =>
+      !widget.isCustomFile &&
+      widget.winkImagePath != null &&
+      widget.winkImagePath!.isNotEmpty;
+
   void _scheduleNextBlink() {
     _blinkTimer?.cancel();
     if (!widget.enableLifeMotion || !_hasValidBlink) return;
@@ -280,7 +294,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
     final delayMs = 2600 + _rng.nextInt(2800);
     _blinkTimer = Timer(Duration(milliseconds: delayMs), () {
       if (!mounted) return;
-      if (widget.isSpeaking || _isWaving) {
+      if (widget.isSpeaking || _isWaving || _isWinking) {
         _scheduleNextBlink();
         return;
       }
@@ -301,13 +315,19 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
   void _scheduleNextWave() {
     _waveTimer?.cancel();
-    if (!widget.enableLifeMotion || !_hasValidWave) return;
+    if (!widget.enableLifeMotion || (!_hasValidWave && !_hasValidWink)) return;
 
-    final delayMs = 6800 + _rng.nextInt(4500);
+    final delayMs = 6400 + _rng.nextInt(4200);
     _waveTimer = Timer(Duration(milliseconds: delayMs), () {
       if (!mounted) return;
       if (!widget.isSpeaking && !_isBlinking) {
-        _triggerBriefWave(durationMs: 720);
+        if (_hasValidWink && (!_hasValidWave || _preferWinkNext)) {
+          _triggerBriefWink(durationMs: 680);
+          _preferWinkNext = false;
+        } else if (_hasValidWave) {
+          _triggerBriefWave(durationMs: 780);
+          _preferWinkNext = true;
+        }
       }
       _scheduleNextWave();
     });
@@ -315,12 +335,26 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
   void _triggerBriefWave({required int durationMs}) {
     if (!_hasValidWave) return;
+    _isWinking = false;
     _isWaving = true;
     _recomputeSlot(updateState: true);
     _waveResetTimer?.cancel();
     _waveResetTimer = Timer(Duration(milliseconds: durationMs), () {
       if (!mounted) return;
       _isWaving = false;
+      _recomputeSlot(updateState: true);
+    });
+  }
+
+  void _triggerBriefWink({required int durationMs}) {
+    if (!_hasValidWink) return;
+    _isWaving = false;
+    _isWinking = true;
+    _recomputeSlot(updateState: true);
+    _waveResetTimer?.cancel();
+    _waveResetTimer = Timer(Duration(milliseconds: durationMs), () {
+      if (!mounted) return;
+      _isWinking = false;
       _recomputeSlot(updateState: true);
     });
   }
@@ -333,6 +367,8 @@ class _PetCharacterViewState extends State<PetCharacterView>
       next = 4;
     } else if (_isWaving && _hasValidWave && !widget.isSpeaking) {
       next = 5;
+    } else if (_isWinking && _hasValidWink && !widget.isSpeaking) {
+      next = 6;
     } else {
       next = 0;
     }
@@ -413,6 +449,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
             _buildAssetSlot(widget.talkImagePath), // 3: wide open 'a'
             _buildAssetSlot(widget.blinkImagePath), // 4: blink eyes
             _buildAssetSlot(widget.waveImagePath), // 5: anchored hand wave
+            _buildAssetSlot(widget.winkImagePath), // 6: playful wink / bow
           ],
         ),
       );

@@ -467,6 +467,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       talkImagePath: isCustomPet ? null : sprites['talk'],
                       blinkImagePath: isCustomPet ? null : sprites['blink'],
                       waveImagePath: isCustomPet ? null : sprites['wave'],
+                      winkImagePath: isCustomPet ? null : sprites['wink'],
                       lipSyncEnvelope: lipSync.envelope,
                       lipSyncFrameMs: lipSync.frameMs,
                       lipSyncStartedAtMs: lipSync.startedAtEpochMs,
