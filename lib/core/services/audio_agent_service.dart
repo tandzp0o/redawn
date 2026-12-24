@@ -10,6 +10,7 @@ import 'package:redawn/core/database/app_database.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
+import 'package:redawn/features/radio/radio_catalog.dart';
 
 /// Real-time audio-driven anime lip-sync payload broadcast to UI & Overlay Isolate.
 class LipSyncSnapshot {
@@ -135,12 +136,14 @@ class AudioAgentService {
   bool _ttsSpeaking = false;
   bool _ttsReady = false;
   bool _isBriefingPlaying = false;
+  bool _isRadioPlaying = false;
   String _activeEngine = '';
   String _activeLocale = 'vi-VN';
   String? _lastTtsError;
   List<Map<String, String>> _viVoices = const [];
 
   bool get isBriefingPlaying => _isBriefingPlaying;
+  bool get isRadioPlaying => _isRadioPlaying;
   bool get isSpeaking => isSpeakingNotifier.value;
   LipSyncSnapshot get lipSync => lipSyncNotifier.value;
   Stream<bool> get speakingStream => _speakingController.stream;
@@ -1221,6 +1224,173 @@ class AudioAgentService {
     }
   }
 
+  /// Starts a soft looping stereo BGM track (bundled `.m4a` or user's local file).
+  Future<bool> startRadioBgm({
+    required String assetPath,
+    String? customFilePath,
+    double volume = 0.24,
+  }) async {
+    await _configureAudioSession();
+    try {
+      await _bgmPlayer.stop();
+      if (customFilePath != null &&
+          customFilePath.trim().isNotEmpty &&
+          await File(customFilePath).exists()) {
+        await _bgmPlayer.setFilePath(customFilePath);
+      } else {
+        await _bgmPlayer.setAsset(assetPath);
+      }
+      await _bgmPlayer.setLoopMode(LoopMode.one);
+      await _bgmPlayer.setVolume(volume.clamp(0.0, 0.7));
+      unawaited(_bgmPlayer.play());
+      return true;
+    } catch (e) {
+      _lastTtsError = e.toString();
+      return false;
+    }
+  }
+
+  Future<void> setRadioBgmVolume(double volume) async {
+    try {
+      await _bgmPlayer.setVolume(volume.clamp(0.0, 0.7));
+    } catch (_) {}
+  }
+
+  Future<void> stopRadioBgm() async {
+    try {
+      await _bgmPlayer.stop();
+    } catch (_) {}
+  }
+
+  /// Plays a full 15-30s Motivational Mini-Radio episode with cozy looping BGM,
+  /// animated line-by-line subtitles, and strictly locked character voice.
+  Future<void> playRadioEpisode({
+    required RadioEpisode episode,
+    required String personaId,
+    required VoiceProfile voiceProfile,
+    required bool strictVoiceLock,
+    required bool soundEnabled,
+    required String bgmAssetPath,
+    String? customBgmPath,
+    double bgmVolume = 0.24,
+    String? preferredVariant,
+    required void Function(int lineIndex, double progress) onProgress,
+    required VoidCallback onCompleted,
+  }) async {
+    await stopAll();
+    _isRadioPlaying = true;
+    await _configureAudioSession();
+    await clipRegistry.ensureLoaded();
+
+    final lines = episode.lines;
+    final total = lines.isEmpty ? 1 : lines.length;
+    final isLockedStudio =
+        strictVoiceLock &&
+        (voiceProfile.studioPersonaId != null ||
+            voiceProfile.isAuditionSampleOnly);
+
+    try {
+      if (soundEnabled) {
+        await startRadioBgm(
+          assetPath: bgmAssetPath,
+          customFilePath: customBgmPath,
+          volume: bgmVolume,
+        );
+        // Warm 0.9s musical intro before voice enters (radio feel).
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+      }
+
+      for (var i = 0; i < lines.length; i++) {
+        if (!_isRadioPlaying) return;
+        final line = lines[i];
+        onProgress(i, (i + 0.12) / total);
+
+        final isFirst = i == 0;
+        final isLast = i == lines.length - 1;
+        final lineTrigger = isFirst
+            ? episode.triggerKey
+            : (isLast ? 'closing' : 'tap_random');
+
+        bool spoke = false;
+        if (soundEnabled) {
+          if (!isLockedStudio) {
+            spoke = await speakWithVoice(
+              text: line,
+              voice: voiceProfile,
+              personaId: personaId,
+              triggerReason: lineTrigger,
+              preferredVariant: preferredVariant,
+              strictVoiceLock: strictVoiceLock,
+              allowTriggerFallback: true,
+              waitForCompletion: true,
+            );
+          } else {
+            // For locked Studio voices: check exact match first (supports future
+            // full Colab radio packs!). Otherwise voice the opening + closing
+            // beats in the exact same Studio timbre and pace middle heartfelt
+            // beats softly over the warm piano/guitar BGM so the speaker NEVER
+            // shifts to a different engine.
+            final exactClip = clipRegistry.findClipForVoice(
+              voiceProfile,
+              text: line,
+              triggerReason: lineTrigger,
+              preferredVariant: preferredVariant,
+              allowTriggerFallback: false,
+            );
+            if (exactClip != null) {
+              spoke = await _playVoiceAsset(
+                exactClip,
+                waitForCompletion: true,
+              );
+            } else if (isFirst || isLast) {
+              spoke = await speakWithVoice(
+                text: line,
+                voice: voiceProfile,
+                personaId: personaId,
+                triggerReason: lineTrigger,
+                preferredVariant: preferredVariant,
+                strictVoiceLock: true,
+                allowTriggerFallback: true,
+                waitForCompletion: true,
+              );
+            }
+          }
+        }
+
+        if (!_isRadioPlaying) return;
+
+        // Calculate gentle reading pace if silent or poetic middle beat.
+        final wordCount = line.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+        final holdMs = spoke
+            ? 850
+            : (2800 + wordCount * 155).clamp(3600, 6800);
+        const stepMs = 120;
+        var elapsed = 0;
+        while (elapsed < holdMs && _isRadioPlaying) {
+          await Future<void>.delayed(const Duration(milliseconds: stepMs));
+          elapsed += stepMs;
+          final lineFrac = (elapsed / holdMs).clamp(0.0, 1.0);
+          final overall = ((i + 0.15 + 0.85 * lineFrac) / total).clamp(0.0, 0.98);
+          onProgress(i, overall);
+        }
+      }
+
+      if (_isRadioPlaying) {
+        onProgress(lines.isEmpty ? 0 : lines.length - 1, 1.0);
+        // Gentle 1.8s BGM outro fade.
+        if (soundEnabled) {
+          for (var step = 5; step >= 1 && _isRadioPlaying; step--) {
+            await setRadioBgmVolume(bgmVolume * (step / 6));
+            await Future<void>.delayed(const Duration(milliseconds: 320));
+          }
+        }
+      }
+    } finally {
+      await stopAll();
+      onCompleted();
+    }
+  }
+
   static String buildTodayTodoSpeech(
     List<Todo> topTodos, {
     String userPronoun = 'bạn',
@@ -1247,6 +1417,7 @@ class AudioAgentService {
 
   Future<void> stopAll() async {
     _isBriefingPlaying = false;
+    _isRadioPlaying = false;
     _playerSpeaking = false;
     _ttsSpeaking = false;
     activePreviewVoiceIdNotifier.value = null;
