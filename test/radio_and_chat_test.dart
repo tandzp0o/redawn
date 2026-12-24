@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/features/chat/chat_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
+import 'package:redawn/features/radio/radio_audio_registry.dart';
 import 'package:redawn/features/radio/radio_catalog.dart';
 
 void main() {
@@ -91,6 +93,44 @@ void main() {
         recentCompanionReplies: [first.text],
       );
       expect(second.text, isNot(equals(first.text)));
+      expect(first.triggerReason, 'chat_stress');
+    });
+  });
+
+  group('v0.9.0 Smooth 24fps WebP Loops & Continuous Radio Broadcasts', () {
+    test('all 15 pets have idle_loop.webp and talk_loop.webp on disk', () {
+      for (final pet in builtinPets) {
+        final idle = File('assets/pets/${pet.id}/idle_loop.webp');
+        final talk = File('assets/pets/${pet.id}/talk_loop.webp');
+        expect(idle.existsSync(), isTrue, reason: 'Missing ${idle.path}');
+        expect(talk.existsSync(), isTrue, reason: 'Missing ${talk.path}');
+        expect(idle.lengthSync(), greaterThan(50 * 1024));
+        expect(talk.lengthSync(), greaterThan(50 * 1024));
+      }
+    });
+
+    test('radio_manifest.json covers all 9 Studio voices x 8 continuous episodes with monotonic cues', () {
+      final f = File('assets/audio/voices/radio/radio_manifest.json');
+      expect(f.existsSync(), isTrue);
+      final reg = RadioAudioRegistry();
+      reg.loadFromJsonString(f.readAsStringSync());
+      expect(reg.availablePersonaIds.length, 9);
+      expect(reg.totalEpisodes, 72);
+      for (final pid in reg.availablePersonaIds) {
+        for (final spec in kRadioEpisodeSpecs) {
+          final entry = reg.findEpisode(studioPersonaId: pid, episodeId: spec.id);
+          expect(entry, isNotNull, reason: 'Missing radio $pid/${spec.id}');
+          expect(File(entry!.asset).existsSync(), isTrue);
+          expect(entry.durationMs, greaterThan(15000));
+          expect(entry.cues.length, greaterThanOrEqualTo(4));
+          var prevEnd = 0;
+          for (final cue in entry.cues) {
+            expect(cue.endMs, greaterThan(cue.startMs));
+            expect(cue.startMs, greaterThanOrEqualTo(prevEnd - 10));
+            prevEnd = cue.endMs;
+          }
+        }
+      }
     });
   });
 }

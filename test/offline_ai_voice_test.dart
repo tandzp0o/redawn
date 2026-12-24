@@ -345,12 +345,26 @@ void main() {
       final registry = VoiceClipRegistry();
       registry.loadLipSyncFromDecoded(lipDecoded);
       expect(registry.lipSyncFrameMs, 33);
-      expect(registry.lipSyncCount, 108);
+      expect(registry.lipSyncCount, greaterThanOrEqualTo(300));
       final env = registry.envelopeForAsset(
         'assets/audio/voices/gentle_female/morning_greeting_default_0.m4a',
       );
       expect(env.length, greaterThan(40));
       expect(RegExp(r'^[0-3]+$').hasMatch(env), isTrue);
+    });
+
+    test('OfflineAiVoiceService supports Desktop Windows downloads and all 4 new Studio voices exist', () {
+      expect(OfflineAiVoiceService().isSupported, isTrue);
+      for (final vid in const ['vn_hai_dang', 'vn_quang_son', 'vn_ngoc_tran', 'vn_thuc_doan']) {
+        final vp = voiceProfileById(vid);
+        expect(vp.id, vid);
+        expect(vp.supportsFullOfflineClips, isTrue);
+        expect(vp.studioPersonaId, isNotNull);
+      }
+      expect(defaultVoiceIdForPet('cozy_senior'), 'vn_hai_dang');
+      expect(defaultVoiceIdForPet('sunny_junior'), 'vn_quang_son');
+      expect(defaultVoiceIdForPet('book_girl'), 'vn_ngoc_tran');
+      expect(defaultVoiceIdForPet('tea_maid'), 'vn_thuc_doan');
     });
 
     test('findClipForVoice locks strictly to one Studio speaker and respects variant', () async {
