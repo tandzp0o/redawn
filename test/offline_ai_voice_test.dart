@@ -345,12 +345,52 @@ void main() {
       final registry = VoiceClipRegistry();
       registry.loadLipSyncFromDecoded(lipDecoded);
       expect(registry.lipSyncFrameMs, 33);
-      expect(registry.lipSyncCount, greaterThanOrEqualTo(300));
+      expect(registry.lipSyncCount, greaterThanOrEqualTo(1200));
+
+      // Verify 100% coverage across every .m4a file under assets/audio/voices/
+      final allM4a = Directory('assets/audio/voices')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.toLowerCase().endsWith('.m4a'))
+          .toList();
+      final missing = <String>[];
+      for (final f in allM4a) {
+        final norm = f.path.replaceAll('\\', '/');
+        if (registry.envelopeForAsset(norm).isEmpty) {
+          missing.add(norm);
+        }
+      }
+      expect(
+        missing,
+        isEmpty,
+        reason: 'Missing lip_sync.json envelopes for: ${missing.take(5).toList()}',
+      );
       final env = registry.envelopeForAsset(
         'assets/audio/voices/gentle_female/morning_greeting_default_0.m4a',
       );
       expect(env.length, greaterThan(40));
       expect(RegExp(r'^[0-3]+$').hasMatch(env), isTrue);
+    });
+
+    test('all 9 builtinPersonas have rich expanded everyday scripts', () {
+      expect(builtinPersonas.length, 9);
+      for (final p in builtinPersonas) {
+        expect(
+          p.scripts['tap_random']?.length ?? 0,
+          greaterThanOrEqualTo(6),
+          reason: '${p.id} needs >= 6 tap_random lines',
+        );
+        expect(
+          p.scripts['morning_greeting']?.length ?? 0,
+          greaterThanOrEqualTo(4),
+          reason: '${p.id} needs >= 4 morning_greeting lines',
+        );
+        expect(
+          p.scripts['closing']?.length ?? 0,
+          greaterThanOrEqualTo(3),
+          reason: '${p.id} needs >= 3 closing lines',
+        );
+      }
     });
 
     test('OfflineAiVoiceService supports Desktop Windows downloads and all 4 new Studio voices exist', () {
