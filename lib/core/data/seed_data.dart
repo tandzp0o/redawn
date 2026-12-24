@@ -394,6 +394,9 @@ const List<SeedPersona> builtinPersonas = [
         'Hít thở sâu một nhịp nào {greeting_call}, mọi chuyện rồi sẽ ổn thôi.',
         '{greeting_call} uống một ngụm nước ấm chưa? Đừng để bản thân quá sức nhé.',
         'Hôm nay {user_pronoun} còn {pending_count} việc, {companion_pronoun} cùng {user_pronoun} giải quyết từ từ nha.',
+        'Nếu đầu óc hơi căng, cứ nhắm mắt nghỉ 30 giây nghe tiếng thở của chính mình nhé {greeting_call}. {companion_pronoun} ở ngay đây đợi {user_pronoun}.',
+        'Không cần phải hoàn hảo mọi thứ đâu {greeting_call} ơi — chỉ cần hôm nay {user_pronoun} đối xử dịu dàng với chính mình là đủ rồi.',
+        'Lúc nào muốn nghe một đoạn Đài phát thanh có nhạc êm hay tâm sự vài câu, cứ gọi {companion_pronoun} bất cứ lúc nào nhé {greeting_call}.',
       ],
       'morning_snooze_drift': [
         'Hôm nay có vẻ hơi thiếu ngủ đúng không {greeting_call}? Chọn 1 việc nhẹ nhất làm trước thôi nhé.',
@@ -423,9 +426,11 @@ const List<SeedPersona> builtinPersonas = [
       ],
       'afternoon_slump_boost': [
         'Giờ này dễ buồn ngủ lắm nè, đứng dậy vươn vai một chút nhé {greeting_call}.',
+        'Chiều xuống rồi {greeting_call} ơi, pin hơi tụt là chuyện bình thường lắm. Uống ngụm nước mát rồi mình gỡ nhẹ 1 việc thôi nha.',
       ],
       'manual_mood_low': [
         'Hôm nay pin hơi cạn rồi à {greeting_call}? Không sao đâu, cho phép mình làm chậm lại nhé.',
+        'Thương {greeting_call} quá... hôm nay đừng ép bản thân phải mạnh mẽ nhé. Nếu muốn, mình dời bớt việc nhẹ sang mai rồi nghe một số Đài êm dịu nha.',
       ],
       'manual_mood_overwhelmed': [
         'Đừng nhìn cả núi việc một lúc nhé {greeting_call}, mình chỉ làm đúng 1 việc nhỏ ngay trước mắt thôi.',
@@ -461,6 +466,8 @@ const List<SeedPersona> builtinPersonas = [
         'Này {greeting_call}, đừng ngồi lì nữa, vươn vai một cái cho tỉnh nào~',
         'Cố lên xíu nữa thôi {user_pronoun} ơi, xong việc lát tự thưởng trà sữa nha!',
         'Ting ting! Có {companion_pronoun} ở đây tiếp năng lượng cho {user_pronoun} nè, còn {pending_count} việc nữa thôi!',
+        'Khoan đã {greeting_call}! Cười một cái xem nào — hôm nay {user_pronoun} đã rất cố gắng rồi đó, đừng quên tự khen mình nha!',
+        'Nếu thấy hơi bí ý tưởng thì mở phòng Tâm sự tám với {companion_pronoun} 2 phút là đầu óc sáng bừng ngay nè~',
       ],
       'morning_snooze_drift': [
         'Bấm hoãn hơi nhiều rồi nha {greeting_call}! Bật dậy vươn vai cái là tỉnh liền nè~',
@@ -526,6 +533,8 @@ const List<SeedPersona> builtinPersonas = [
         'Thưa {greeting_call}, hiện còn {pending_count} hạng mục trong sổ tay. {user_pronoun} có muốn {companion_pronoun} sắp xếp lại thứ tự ưu tiên không ạ?',
         'Thưa {user_pronoun}, xin phép nhắc nhẹ {greeting_call} nghỉ mắt ít phút và dùng chút nước ấm để giữ sự minh mẫn ạ.',
         'Mọi việc vẫn đang trong tầm kiểm soát của {companion_pronoun}. Mời {user_pronoun} cứ thong thả giải quyết từng đầu việc ạ.',
+        'Thưa {greeting_call}, nếu tâm trí đang nặng nề, {companion_pronoun} đã chuẩn bị sẵn Đài phát thanh và phòng Tâm sự yên tĩnh mời {user_pronoun} ghé qua ạ.',
+        'Xin {greeting_call} hãy nhớ rằng nghỉ ngơi đúng lúc cũng là một phần của sự kỷ luật tinh tế ạ.',
       ],
       'morning_snooze_drift': [
         'Có vẻ {greeting_call} chưa thật sự đủ giấc. {companion_pronoun} xin phép gợi ý dời bớt việc phụ sang buổi chiều ạ.',
@@ -591,6 +600,8 @@ const List<SeedPersona> builtinPersonas = [
         'Nhìn anh làm gì? Còn {pending_count} việc đấy, tập trung vào... nhưng nhớ uống nước đi.',
         'Đừng im ỉm tự chịu một mình. Mệt thì nói một tiếng với anh.',
         'Làm việc hiệu quả không nằm ở việc cắm đầu vào màn hình. Ngẩng lên thở một hơi đi, em.',
+        'Có chuyện gì làm em khó chịu thì mở phòng Tâm sự nói thẳng với anh. Anh không giỏi dỗ ngọt, nhưng đủ kiên nhẫn nghe em nói hết.',
+        'Thả lỏng đôi vai xuống đi em. Không có deadline nào quan trọng bằng sức khỏe của em đâu.',
       ],
       'morning_snooze_drift': [
         'Ngủ cố thêm cũng chỉ mệt hơn thôi. Dậy đi, hôm nay chỉ cần xong đúng việc chính, phần còn lại anh lo.',
@@ -657,6 +668,8 @@ const List<SeedPersona> builtinPersonas = [
         'Meo~ Chạm vào tai {companion_pronoun} hoài vậy {greeting_call}? Gãi cằm một cái rồi làm tiếp {pending_count} việc đi nào!',
         'Rừ rừ... {user_pronoun} uống nước chưa? Đừng để khô họng rồi quên cưng {companion_pronoun} nha.',
         'Này {greeting_call}, {companion_pronoun} vừa duỗi chân một cái là thấy {user_pronoun} chăm chỉ hẳn lên luôn~',
+        'Meo~ Nếu hôm nay hơi mệt thì mở Đài phát thanh 20 giây nghe nhạc dịu cùng {companion_pronoun} đi {greeting_call}, rừ rừ êm lắm đó!',
+        'Hoàng thượng ban chỉ: {greeting_call} phải hít thở thật sâu, thả lỏng cổ vai gáy rồi mới được làm tiếp nhé~',
       ],
       'morning_snooze_drift': [
         'Meo?! {greeting_call} bấm hoãn nữa là {companion_pronoun} nhảy lên mặt gọi dậy thật đó nha!',

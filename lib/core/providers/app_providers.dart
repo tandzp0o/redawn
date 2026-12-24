@@ -13,6 +13,7 @@ import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/services/voice_clip_registry.dart';
 import 'package:redawn/core/theme/builtin_themes.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/chat/chat_engine_service.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 
@@ -81,6 +82,11 @@ final petsProvider = StreamProvider<List<InstalledPet>>((ref) {
 final recentInteractionsProvider =
     StreamProvider<List<CompanionInteraction>>((ref) {
   return ref.watch(appDatabaseProvider).watchRecentInteractions();
+});
+
+final chatMessagesProvider =
+    StreamProvider.family<List<ChatMessage>, String>((ref, petId) {
+  return ref.watch(appDatabaseProvider).watchChatMessages(petId: petId);
 });
 
 final activeThemeConfigProvider = Provider<RedawnThemeConfig>((ref) {
@@ -312,6 +318,132 @@ class CompanionOrchestrator {
         }
         break;
     }
+  }
+
+  Future<int> rescheduleLightTasks() async {
+    final db = _ref.read(appDatabaseProvider);
+    final moved = await _rescheduleLightTasksToTomorrow(db);
+    await syncIdleOverlay();
+    return moved;
+  }
+
+  Future<void> saveRadioBgmSettings({
+    String? bgmId,
+    String? customBgmPath,
+    bool clearCustomBgm = false,
+    double? volume,
+  }) async {
+    final db = _ref.read(appDatabaseProvider);
+    await db.updateProfile(
+      UserProfilesCompanion(
+        radioBgmId: bgmId != null ? Value(bgmId) : const Value.absent(),
+        customBgmPath: clearCustomBgm
+            ? const Value(null)
+            : (customBgmPath != null
+                ? Value(customBgmPath)
+                : const Value.absent()),
+        radioBgmVolume: volume != null
+            ? Value(volume.clamp(0.0, 0.7))
+            : const Value.absent(),
+      ),
+    );
+  }
+
+  Future<void> clearChatForActivePet() async {
+    final db = _ref.read(appDatabaseProvider);
+    final profile = await db.getProfile();
+    await db.clearChatHistory(petId: profile.activePetId);
+  }
+
+  Future<ChatReply?> sendHeartToHeartMessage(String rawText) async {
+    final trimmed = rawText.trim();
+    if (trimmed.isEmpty) return null;
+
+    final db = _ref.read(appDatabaseProvider);
+    final audio = _ref.read(audioAgentProvider);
+    final profile = await db.getProfile();
+    final petId = profile.activePetId;
+    final personaId = profile.activePersonaId;
+
+    await db.insertChatMessage(
+      ChatMessagesCompanion.insert(
+        petId: petId,
+        personaId: personaId,
+        sender: 'user',
+        content: trimmed,
+      ),
+    );
+
+    final history = await db.watchChatMessages(petId: petId).first;
+    final recentCompanionTexts = history
+        .where((m) => m.sender == 'companion')
+        .map((m) => m.content)
+        .toList()
+        .reversed
+        .toList();
+
+    final allTodos = await db.getAllTodos();
+    final pendingCount = allTodos.where((t) => !t.isCompleted).length;
+
+    final addr = profile.useCustomPronouns
+        ? PersonaAddressing(
+            userPronoun: profile.userPronoun,
+            companionPronoun: profile.companionPronoun,
+            greetingCall: profile.nickname,
+            shortTag: '${profile.companionPronoun} – ${profile.userPronoun}',
+          )
+        : resolvePersonaAddressing(
+            personaId: personaId,
+            userGender: profile.userGender,
+            userAge: profile.userAge,
+            nickname: profile.nickname,
+          );
+
+    final reply = LocalChatEngineService.generateReply(
+      userText: trimmed,
+      personaId: personaId,
+      addr: addr,
+      pendingCount: pendingCount,
+      recentCompanionReplies: recentCompanionTexts,
+    );
+
+    await db.insertChatMessage(
+      ChatMessagesCompanion.insert(
+        petId: petId,
+        personaId: personaId,
+        sender: 'companion',
+        content: reply.text,
+        moodTag: Value(reply.moodTag),
+        suggestedActionType: Value(reply.suggestedActionType),
+        suggestedActionLabel: Value(reply.suggestedActionLabel),
+      ),
+    );
+
+    // Speak reply using strictly locked active voice when sound is enabled.
+    final effectiveMode = await audio.resolveOutputMode(
+      configuredMode: profile.outputMode,
+      autoTextOnSilent: profile.autoTextOnSilent,
+    );
+    if (effectiveMode == EffectiveOutputMode.soundOnly ||
+        effectiveMode == EffectiveOutputMode.both) {
+      final binding = _resolveVoiceBinding(profile);
+      final variant = VoiceClipRegistry.preferredVariantFor(
+        studioPersonaId: binding.voice.studioPersonaId,
+        userGender: profile.userGender,
+      );
+      unawaited(
+        audio.speakWithVoice(
+          text: reply.text,
+          voice: binding.voice,
+          personaId: personaId,
+          triggerReason: reply.triggerReason,
+          preferredVariant: variant,
+          strictVoiceLock: binding.strictLock,
+        ),
+      );
+    }
+
+    return reply;
   }
 
   Future<int> _rescheduleLightTasksToTomorrow(AppDatabase db) async {
