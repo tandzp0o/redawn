@@ -14,6 +14,7 @@ import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/test_lab/test_lab_section.dart';
 import 'package:redawn/features/theme_studio/custom_theme_editor_screen.dart';
+import 'package:redawn/features/theme_studio/widgets/app_update_card.dart';
 import 'package:redawn/features/theme_studio/widgets/offline_voice_card.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -437,6 +438,8 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 14),
+            const AppUpdateCard(),
             const SizedBox(height: 14),
             const TestLabSection(),
             const SizedBox(height: 14),

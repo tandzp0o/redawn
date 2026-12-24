@@ -17,6 +17,7 @@ import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 import 'package:redawn/features/radio/radio_catalog.dart';
 import 'package:redawn/features/radio/radio_player_screen.dart';
+import 'package:redawn/features/theme_studio/widgets/app_update_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -114,6 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           children: [
             _buildHeader(t, profile, activeBlock),
+            const AppUpdateBanner(),
             if (_showVoiceBanner) ...[
               const SizedBox(height: 10),
               Card(

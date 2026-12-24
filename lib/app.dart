@@ -161,6 +161,14 @@ class _MainShellState extends ConsumerState<_MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(appDatabaseProvider).syncBuiltinPersonasAndPets();
       await ref.read(companionOrchestratorProvider).syncIdleOverlay();
+      // Silent online update check after startup settles (zero popup if offline).
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          unawaited(
+            ref.read(appUpdateServiceProvider).checkForUpdates(silent: true),
+          );
+        }
+      });
     });
   }
 

@@ -6,6 +6,7 @@ import 'package:redawn/core/adapters/alarm_engine_adapter.dart';
 import 'package:redawn/core/adapters/companion_display_adapter.dart';
 import 'package:redawn/core/data/seed_data.dart';
 import 'package:redawn/core/database/app_database.dart';
+import 'package:redawn/core/services/app_update_service.dart';
 import 'package:redawn/core/services/audio_agent_service.dart';
 import 'package:redawn/core/services/notification_service.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
@@ -39,6 +40,12 @@ final offlineAiVoiceProvider = Provider<OfflineAiVoiceService>((ref) {
 
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   return NotificationService();
+});
+
+final appUpdateServiceProvider = Provider<AppUpdateService>((ref) {
+  final service = AppUpdateService();
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 final companionDisplayProvider = Provider<HybridCompanionDisplayAdapter>((ref) {
