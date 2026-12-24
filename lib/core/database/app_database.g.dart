@@ -331,6 +331,41 @@ class $UserProfilesTable extends UserProfiles
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _radioBgmIdMeta = const VerificationMeta(
+    'radioBgmId',
+  );
+  @override
+  late final GeneratedColumn<String> radioBgmId = GeneratedColumn<String>(
+    'radio_bgm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('morning_piano'),
+  );
+  static const VerificationMeta _customBgmPathMeta = const VerificationMeta(
+    'customBgmPath',
+  );
+  @override
+  late final GeneratedColumn<String> customBgmPath = GeneratedColumn<String>(
+    'custom_bgm_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _radioBgmVolumeMeta = const VerificationMeta(
+    'radioBgmVolume',
+  );
+  @override
+  late final GeneratedColumn<double> radioBgmVolume = GeneratedColumn<double>(
+    'radio_bgm_volume',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.28),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -370,6 +405,9 @@ class $UserProfilesTable extends UserProfiles
     signalTodoEnabled,
     signalLateNightEnabled,
     signalMoodEnabled,
+    radioBgmId,
+    customBgmPath,
+    radioBgmVolume,
     updatedAt,
   ];
   @override
@@ -588,6 +626,33 @@ class $UserProfilesTable extends UserProfiles
         ),
       );
     }
+    if (data.containsKey('radio_bgm_id')) {
+      context.handle(
+        _radioBgmIdMeta,
+        radioBgmId.isAcceptableOrUnknown(
+          data['radio_bgm_id']!,
+          _radioBgmIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('custom_bgm_path')) {
+      context.handle(
+        _customBgmPathMeta,
+        customBgmPath.isAcceptableOrUnknown(
+          data['custom_bgm_path']!,
+          _customBgmPathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('radio_bgm_volume')) {
+      context.handle(
+        _radioBgmVolumeMeta,
+        radioBgmVolume.isAcceptableOrUnknown(
+          data['radio_bgm_volume']!,
+          _radioBgmVolumeMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -703,6 +768,18 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.bool,
         data['${effectivePrefix}signal_mood_enabled'],
       )!,
+      radioBgmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}radio_bgm_id'],
+      )!,
+      customBgmPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_bgm_path'],
+      ),
+      radioBgmVolume: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}radio_bgm_volume'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -742,6 +819,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final bool signalTodoEnabled;
   final bool signalLateNightEnabled;
   final bool signalMoodEnabled;
+  final String radioBgmId;
+  final String? customBgmPath;
+  final double radioBgmVolume;
   final DateTime updatedAt;
   const UserProfile({
     required this.id,
@@ -769,6 +849,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.signalTodoEnabled,
     required this.signalLateNightEnabled,
     required this.signalMoodEnabled,
+    required this.radioBgmId,
+    this.customBgmPath,
+    required this.radioBgmVolume,
     required this.updatedAt,
   });
   @override
@@ -799,6 +882,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['signal_todo_enabled'] = Variable<bool>(signalTodoEnabled);
     map['signal_late_night_enabled'] = Variable<bool>(signalLateNightEnabled);
     map['signal_mood_enabled'] = Variable<bool>(signalMoodEnabled);
+    map['radio_bgm_id'] = Variable<String>(radioBgmId);
+    if (!nullToAbsent || customBgmPath != null) {
+      map['custom_bgm_path'] = Variable<String>(customBgmPath);
+    }
+    map['radio_bgm_volume'] = Variable<double>(radioBgmVolume);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -830,6 +918,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       signalTodoEnabled: Value(signalTodoEnabled),
       signalLateNightEnabled: Value(signalLateNightEnabled),
       signalMoodEnabled: Value(signalMoodEnabled),
+      radioBgmId: Value(radioBgmId),
+      customBgmPath: customBgmPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customBgmPath),
+      radioBgmVolume: Value(radioBgmVolume),
       updatedAt: Value(updatedAt),
     );
   }
@@ -871,6 +964,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
         json['signalLateNightEnabled'],
       ),
       signalMoodEnabled: serializer.fromJson<bool>(json['signalMoodEnabled']),
+      radioBgmId: serializer.fromJson<String>(json['radioBgmId']),
+      customBgmPath: serializer.fromJson<String?>(json['customBgmPath']),
+      radioBgmVolume: serializer.fromJson<double>(json['radioBgmVolume']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -903,6 +999,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'signalTodoEnabled': serializer.toJson<bool>(signalTodoEnabled),
       'signalLateNightEnabled': serializer.toJson<bool>(signalLateNightEnabled),
       'signalMoodEnabled': serializer.toJson<bool>(signalMoodEnabled),
+      'radioBgmId': serializer.toJson<String>(radioBgmId),
+      'customBgmPath': serializer.toJson<String?>(customBgmPath),
+      'radioBgmVolume': serializer.toJson<double>(radioBgmVolume),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -933,6 +1032,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     bool? signalTodoEnabled,
     bool? signalLateNightEnabled,
     bool? signalMoodEnabled,
+    String? radioBgmId,
+    Value<String?> customBgmPath = const Value.absent(),
+    double? radioBgmVolume,
     DateTime? updatedAt,
   }) => UserProfile(
     id: id ?? this.id,
@@ -961,6 +1063,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     signalLateNightEnabled:
         signalLateNightEnabled ?? this.signalLateNightEnabled,
     signalMoodEnabled: signalMoodEnabled ?? this.signalMoodEnabled,
+    radioBgmId: radioBgmId ?? this.radioBgmId,
+    customBgmPath: customBgmPath.present
+        ? customBgmPath.value
+        : this.customBgmPath,
+    radioBgmVolume: radioBgmVolume ?? this.radioBgmVolume,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   UserProfile copyWithCompanion(UserProfilesCompanion data) {
@@ -1034,6 +1141,15 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       signalMoodEnabled: data.signalMoodEnabled.present
           ? data.signalMoodEnabled.value
           : this.signalMoodEnabled,
+      radioBgmId: data.radioBgmId.present
+          ? data.radioBgmId.value
+          : this.radioBgmId,
+      customBgmPath: data.customBgmPath.present
+          ? data.customBgmPath.value
+          : this.customBgmPath,
+      radioBgmVolume: data.radioBgmVolume.present
+          ? data.radioBgmVolume.value
+          : this.radioBgmVolume,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1066,6 +1182,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('signalTodoEnabled: $signalTodoEnabled, ')
           ..write('signalLateNightEnabled: $signalLateNightEnabled, ')
           ..write('signalMoodEnabled: $signalMoodEnabled, ')
+          ..write('radioBgmId: $radioBgmId, ')
+          ..write('customBgmPath: $customBgmPath, ')
+          ..write('radioBgmVolume: $radioBgmVolume, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1098,6 +1217,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     signalTodoEnabled,
     signalLateNightEnabled,
     signalMoodEnabled,
+    radioBgmId,
+    customBgmPath,
+    radioBgmVolume,
     updatedAt,
   ]);
   @override
@@ -1129,6 +1251,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.signalTodoEnabled == this.signalTodoEnabled &&
           other.signalLateNightEnabled == this.signalLateNightEnabled &&
           other.signalMoodEnabled == this.signalMoodEnabled &&
+          other.radioBgmId == this.radioBgmId &&
+          other.customBgmPath == this.customBgmPath &&
+          other.radioBgmVolume == this.radioBgmVolume &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -1158,6 +1283,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<bool> signalTodoEnabled;
   final Value<bool> signalLateNightEnabled;
   final Value<bool> signalMoodEnabled;
+  final Value<String> radioBgmId;
+  final Value<String?> customBgmPath;
+  final Value<double> radioBgmVolume;
   final Value<DateTime> updatedAt;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -1185,6 +1313,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.signalTodoEnabled = const Value.absent(),
     this.signalLateNightEnabled = const Value.absent(),
     this.signalMoodEnabled = const Value.absent(),
+    this.radioBgmId = const Value.absent(),
+    this.customBgmPath = const Value.absent(),
+    this.radioBgmVolume = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -1213,6 +1344,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.signalTodoEnabled = const Value.absent(),
     this.signalLateNightEnabled = const Value.absent(),
     this.signalMoodEnabled = const Value.absent(),
+    this.radioBgmId = const Value.absent(),
+    this.customBgmPath = const Value.absent(),
+    this.radioBgmVolume = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   static Insertable<UserProfile> custom({
@@ -1241,6 +1375,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<bool>? signalTodoEnabled,
     Expression<bool>? signalLateNightEnabled,
     Expression<bool>? signalMoodEnabled,
+    Expression<String>? radioBgmId,
+    Expression<String>? customBgmPath,
+    Expression<double>? radioBgmVolume,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -1273,6 +1410,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (signalLateNightEnabled != null)
         'signal_late_night_enabled': signalLateNightEnabled,
       if (signalMoodEnabled != null) 'signal_mood_enabled': signalMoodEnabled,
+      if (radioBgmId != null) 'radio_bgm_id': radioBgmId,
+      if (customBgmPath != null) 'custom_bgm_path': customBgmPath,
+      if (radioBgmVolume != null) 'radio_bgm_volume': radioBgmVolume,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -1303,6 +1443,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<bool>? signalTodoEnabled,
     Value<bool>? signalLateNightEnabled,
     Value<bool>? signalMoodEnabled,
+    Value<String>? radioBgmId,
+    Value<String?>? customBgmPath,
+    Value<double>? radioBgmVolume,
     Value<DateTime>? updatedAt,
   }) {
     return UserProfilesCompanion(
@@ -1333,6 +1476,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       signalLateNightEnabled:
           signalLateNightEnabled ?? this.signalLateNightEnabled,
       signalMoodEnabled: signalMoodEnabled ?? this.signalMoodEnabled,
+      radioBgmId: radioBgmId ?? this.radioBgmId,
+      customBgmPath: customBgmPath ?? this.customBgmPath,
+      radioBgmVolume: radioBgmVolume ?? this.radioBgmVolume,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -1419,6 +1565,15 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     if (signalMoodEnabled.present) {
       map['signal_mood_enabled'] = Variable<bool>(signalMoodEnabled.value);
     }
+    if (radioBgmId.present) {
+      map['radio_bgm_id'] = Variable<String>(radioBgmId.value);
+    }
+    if (customBgmPath.present) {
+      map['custom_bgm_path'] = Variable<String>(customBgmPath.value);
+    }
+    if (radioBgmVolume.present) {
+      map['radio_bgm_volume'] = Variable<double>(radioBgmVolume.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1453,6 +1608,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('signalTodoEnabled: $signalTodoEnabled, ')
           ..write('signalLateNightEnabled: $signalLateNightEnabled, ')
           ..write('signalMoodEnabled: $signalMoodEnabled, ')
+          ..write('radioBgmId: $radioBgmId, ')
+          ..write('customBgmPath: $customBgmPath, ')
+          ..write('radioBgmVolume: $radioBgmVolume, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -7070,6 +7228,574 @@ class VoiceClipsCompanion extends UpdateCompanion<VoiceClip> {
   }
 }
 
+class $ChatMessagesTable extends ChatMessages
+    with TableInfo<$ChatMessagesTable, ChatMessage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _petIdMeta = const VerificationMeta('petId');
+  @override
+  late final GeneratedColumn<String> petId = GeneratedColumn<String>(
+    'pet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _personaIdMeta = const VerificationMeta(
+    'personaId',
+  );
+  @override
+  late final GeneratedColumn<String> personaId = GeneratedColumn<String>(
+    'persona_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _senderMeta = const VerificationMeta('sender');
+  @override
+  late final GeneratedColumn<String> sender = GeneratedColumn<String>(
+    'sender',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _moodTagMeta = const VerificationMeta(
+    'moodTag',
+  );
+  @override
+  late final GeneratedColumn<String> moodTag = GeneratedColumn<String>(
+    'mood_tag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('general'),
+  );
+  static const VerificationMeta _suggestedActionTypeMeta =
+      const VerificationMeta('suggestedActionType');
+  @override
+  late final GeneratedColumn<String> suggestedActionType =
+      GeneratedColumn<String>(
+        'suggested_action_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _suggestedActionLabelMeta =
+      const VerificationMeta('suggestedActionLabel');
+  @override
+  late final GeneratedColumn<String> suggestedActionLabel =
+      GeneratedColumn<String>(
+        'suggested_action_label',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    petId,
+    personaId,
+    sender,
+    content,
+    moodTag,
+    suggestedActionType,
+    suggestedActionLabel,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatMessage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('pet_id')) {
+      context.handle(
+        _petIdMeta,
+        petId.isAcceptableOrUnknown(data['pet_id']!, _petIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_petIdMeta);
+    }
+    if (data.containsKey('persona_id')) {
+      context.handle(
+        _personaIdMeta,
+        personaId.isAcceptableOrUnknown(data['persona_id']!, _personaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_personaIdMeta);
+    }
+    if (data.containsKey('sender')) {
+      context.handle(
+        _senderMeta,
+        sender.isAcceptableOrUnknown(data['sender']!, _senderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_senderMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('mood_tag')) {
+      context.handle(
+        _moodTagMeta,
+        moodTag.isAcceptableOrUnknown(data['mood_tag']!, _moodTagMeta),
+      );
+    }
+    if (data.containsKey('suggested_action_type')) {
+      context.handle(
+        _suggestedActionTypeMeta,
+        suggestedActionType.isAcceptableOrUnknown(
+          data['suggested_action_type']!,
+          _suggestedActionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suggested_action_label')) {
+      context.handle(
+        _suggestedActionLabelMeta,
+        suggestedActionLabel.isAcceptableOrUnknown(
+          data['suggested_action_label']!,
+          _suggestedActionLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChatMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatMessage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      petId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pet_id'],
+      )!,
+      personaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}persona_id'],
+      )!,
+      sender: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sender'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      moodTag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood_tag'],
+      )!,
+      suggestedActionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggested_action_type'],
+      ),
+      suggestedActionLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggested_action_label'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatMessagesTable createAlias(String alias) {
+    return $ChatMessagesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatMessage extends DataClass implements Insertable<ChatMessage> {
+  final int id;
+  final String petId;
+  final String personaId;
+  final String sender;
+  final String content;
+  final String moodTag;
+  final String? suggestedActionType;
+  final String? suggestedActionLabel;
+  final DateTime createdAt;
+  const ChatMessage({
+    required this.id,
+    required this.petId,
+    required this.personaId,
+    required this.sender,
+    required this.content,
+    required this.moodTag,
+    this.suggestedActionType,
+    this.suggestedActionLabel,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['pet_id'] = Variable<String>(petId);
+    map['persona_id'] = Variable<String>(personaId);
+    map['sender'] = Variable<String>(sender);
+    map['content'] = Variable<String>(content);
+    map['mood_tag'] = Variable<String>(moodTag);
+    if (!nullToAbsent || suggestedActionType != null) {
+      map['suggested_action_type'] = Variable<String>(suggestedActionType);
+    }
+    if (!nullToAbsent || suggestedActionLabel != null) {
+      map['suggested_action_label'] = Variable<String>(suggestedActionLabel);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ChatMessagesCompanion toCompanion(bool nullToAbsent) {
+    return ChatMessagesCompanion(
+      id: Value(id),
+      petId: Value(petId),
+      personaId: Value(personaId),
+      sender: Value(sender),
+      content: Value(content),
+      moodTag: Value(moodTag),
+      suggestedActionType: suggestedActionType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestedActionType),
+      suggestedActionLabel: suggestedActionLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(suggestedActionLabel),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ChatMessage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatMessage(
+      id: serializer.fromJson<int>(json['id']),
+      petId: serializer.fromJson<String>(json['petId']),
+      personaId: serializer.fromJson<String>(json['personaId']),
+      sender: serializer.fromJson<String>(json['sender']),
+      content: serializer.fromJson<String>(json['content']),
+      moodTag: serializer.fromJson<String>(json['moodTag']),
+      suggestedActionType: serializer.fromJson<String?>(
+        json['suggestedActionType'],
+      ),
+      suggestedActionLabel: serializer.fromJson<String?>(
+        json['suggestedActionLabel'],
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'petId': serializer.toJson<String>(petId),
+      'personaId': serializer.toJson<String>(personaId),
+      'sender': serializer.toJson<String>(sender),
+      'content': serializer.toJson<String>(content),
+      'moodTag': serializer.toJson<String>(moodTag),
+      'suggestedActionType': serializer.toJson<String?>(suggestedActionType),
+      'suggestedActionLabel': serializer.toJson<String?>(suggestedActionLabel),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ChatMessage copyWith({
+    int? id,
+    String? petId,
+    String? personaId,
+    String? sender,
+    String? content,
+    String? moodTag,
+    Value<String?> suggestedActionType = const Value.absent(),
+    Value<String?> suggestedActionLabel = const Value.absent(),
+    DateTime? createdAt,
+  }) => ChatMessage(
+    id: id ?? this.id,
+    petId: petId ?? this.petId,
+    personaId: personaId ?? this.personaId,
+    sender: sender ?? this.sender,
+    content: content ?? this.content,
+    moodTag: moodTag ?? this.moodTag,
+    suggestedActionType: suggestedActionType.present
+        ? suggestedActionType.value
+        : this.suggestedActionType,
+    suggestedActionLabel: suggestedActionLabel.present
+        ? suggestedActionLabel.value
+        : this.suggestedActionLabel,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ChatMessage copyWithCompanion(ChatMessagesCompanion data) {
+    return ChatMessage(
+      id: data.id.present ? data.id.value : this.id,
+      petId: data.petId.present ? data.petId.value : this.petId,
+      personaId: data.personaId.present ? data.personaId.value : this.personaId,
+      sender: data.sender.present ? data.sender.value : this.sender,
+      content: data.content.present ? data.content.value : this.content,
+      moodTag: data.moodTag.present ? data.moodTag.value : this.moodTag,
+      suggestedActionType: data.suggestedActionType.present
+          ? data.suggestedActionType.value
+          : this.suggestedActionType,
+      suggestedActionLabel: data.suggestedActionLabel.present
+          ? data.suggestedActionLabel.value
+          : this.suggestedActionLabel,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatMessage(')
+          ..write('id: $id, ')
+          ..write('petId: $petId, ')
+          ..write('personaId: $personaId, ')
+          ..write('sender: $sender, ')
+          ..write('content: $content, ')
+          ..write('moodTag: $moodTag, ')
+          ..write('suggestedActionType: $suggestedActionType, ')
+          ..write('suggestedActionLabel: $suggestedActionLabel, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    petId,
+    personaId,
+    sender,
+    content,
+    moodTag,
+    suggestedActionType,
+    suggestedActionLabel,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatMessage &&
+          other.id == this.id &&
+          other.petId == this.petId &&
+          other.personaId == this.personaId &&
+          other.sender == this.sender &&
+          other.content == this.content &&
+          other.moodTag == this.moodTag &&
+          other.suggestedActionType == this.suggestedActionType &&
+          other.suggestedActionLabel == this.suggestedActionLabel &&
+          other.createdAt == this.createdAt);
+}
+
+class ChatMessagesCompanion extends UpdateCompanion<ChatMessage> {
+  final Value<int> id;
+  final Value<String> petId;
+  final Value<String> personaId;
+  final Value<String> sender;
+  final Value<String> content;
+  final Value<String> moodTag;
+  final Value<String?> suggestedActionType;
+  final Value<String?> suggestedActionLabel;
+  final Value<DateTime> createdAt;
+  const ChatMessagesCompanion({
+    this.id = const Value.absent(),
+    this.petId = const Value.absent(),
+    this.personaId = const Value.absent(),
+    this.sender = const Value.absent(),
+    this.content = const Value.absent(),
+    this.moodTag = const Value.absent(),
+    this.suggestedActionType = const Value.absent(),
+    this.suggestedActionLabel = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ChatMessagesCompanion.insert({
+    this.id = const Value.absent(),
+    required String petId,
+    required String personaId,
+    required String sender,
+    required String content,
+    this.moodTag = const Value.absent(),
+    this.suggestedActionType = const Value.absent(),
+    this.suggestedActionLabel = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : petId = Value(petId),
+       personaId = Value(personaId),
+       sender = Value(sender),
+       content = Value(content);
+  static Insertable<ChatMessage> custom({
+    Expression<int>? id,
+    Expression<String>? petId,
+    Expression<String>? personaId,
+    Expression<String>? sender,
+    Expression<String>? content,
+    Expression<String>? moodTag,
+    Expression<String>? suggestedActionType,
+    Expression<String>? suggestedActionLabel,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (petId != null) 'pet_id': petId,
+      if (personaId != null) 'persona_id': personaId,
+      if (sender != null) 'sender': sender,
+      if (content != null) 'content': content,
+      if (moodTag != null) 'mood_tag': moodTag,
+      if (suggestedActionType != null)
+        'suggested_action_type': suggestedActionType,
+      if (suggestedActionLabel != null)
+        'suggested_action_label': suggestedActionLabel,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ChatMessagesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? petId,
+    Value<String>? personaId,
+    Value<String>? sender,
+    Value<String>? content,
+    Value<String>? moodTag,
+    Value<String?>? suggestedActionType,
+    Value<String?>? suggestedActionLabel,
+    Value<DateTime>? createdAt,
+  }) {
+    return ChatMessagesCompanion(
+      id: id ?? this.id,
+      petId: petId ?? this.petId,
+      personaId: personaId ?? this.personaId,
+      sender: sender ?? this.sender,
+      content: content ?? this.content,
+      moodTag: moodTag ?? this.moodTag,
+      suggestedActionType: suggestedActionType ?? this.suggestedActionType,
+      suggestedActionLabel: suggestedActionLabel ?? this.suggestedActionLabel,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (petId.present) {
+      map['pet_id'] = Variable<String>(petId.value);
+    }
+    if (personaId.present) {
+      map['persona_id'] = Variable<String>(personaId.value);
+    }
+    if (sender.present) {
+      map['sender'] = Variable<String>(sender.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (moodTag.present) {
+      map['mood_tag'] = Variable<String>(moodTag.value);
+    }
+    if (suggestedActionType.present) {
+      map['suggested_action_type'] = Variable<String>(
+        suggestedActionType.value,
+      );
+    }
+    if (suggestedActionLabel.present) {
+      map['suggested_action_label'] = Variable<String>(
+        suggestedActionLabel.value,
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('petId: $petId, ')
+          ..write('personaId: $personaId, ')
+          ..write('sender: $sender, ')
+          ..write('content: $content, ')
+          ..write('moodTag: $moodTag, ')
+          ..write('suggestedActionType: $suggestedActionType, ')
+          ..write('suggestedActionLabel: $suggestedActionLabel, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7093,6 +7819,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $InstalledPersonasTable(this);
   late final $InstalledPetsTable installedPets = $InstalledPetsTable(this);
   late final $VoiceClipsTable voiceClips = $VoiceClipsTable(this);
+  late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7110,6 +7837,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     installedPersonas,
     installedPets,
     voiceClips,
+    chatMessages,
   ];
 }
 
@@ -7140,6 +7868,9 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<bool> signalTodoEnabled,
       Value<bool> signalLateNightEnabled,
       Value<bool> signalMoodEnabled,
+      Value<String> radioBgmId,
+      Value<String?> customBgmPath,
+      Value<double> radioBgmVolume,
       Value<DateTime> updatedAt,
     });
 typedef $$UserProfilesTableUpdateCompanionBuilder =
@@ -7169,6 +7900,9 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<bool> signalTodoEnabled,
       Value<bool> signalLateNightEnabled,
       Value<bool> signalMoodEnabled,
+      Value<String> radioBgmId,
+      Value<String?> customBgmPath,
+      Value<double> radioBgmVolume,
       Value<DateTime> updatedAt,
     });
 
@@ -7303,6 +8037,21 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<bool> get signalMoodEnabled => $composableBuilder(
     column: $table.signalMoodEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get radioBgmId => $composableBuilder(
+    column: $table.radioBgmId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customBgmPath => $composableBuilder(
+    column: $table.customBgmPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get radioBgmVolume => $composableBuilder(
+    column: $table.radioBgmVolume,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7446,6 +8195,21 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get radioBgmId => $composableBuilder(
+    column: $table.radioBgmId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customBgmPath => $composableBuilder(
+    column: $table.customBgmPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get radioBgmVolume => $composableBuilder(
+    column: $table.radioBgmVolume,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -7580,6 +8344,21 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get radioBgmId => $composableBuilder(
+    column: $table.radioBgmId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customBgmPath => $composableBuilder(
+    column: $table.customBgmPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get radioBgmVolume => $composableBuilder(
+    column: $table.radioBgmVolume,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
@@ -7640,6 +8419,9 @@ class $$UserProfilesTableTableManager
                 Value<bool> signalTodoEnabled = const Value.absent(),
                 Value<bool> signalLateNightEnabled = const Value.absent(),
                 Value<bool> signalMoodEnabled = const Value.absent(),
+                Value<String> radioBgmId = const Value.absent(),
+                Value<String?> customBgmPath = const Value.absent(),
+                Value<double> radioBgmVolume = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion(
                 id: id,
@@ -7667,6 +8449,9 @@ class $$UserProfilesTableTableManager
                 signalTodoEnabled: signalTodoEnabled,
                 signalLateNightEnabled: signalLateNightEnabled,
                 signalMoodEnabled: signalMoodEnabled,
+                radioBgmId: radioBgmId,
+                customBgmPath: customBgmPath,
+                radioBgmVolume: radioBgmVolume,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -7696,6 +8481,9 @@ class $$UserProfilesTableTableManager
                 Value<bool> signalTodoEnabled = const Value.absent(),
                 Value<bool> signalLateNightEnabled = const Value.absent(),
                 Value<bool> signalMoodEnabled = const Value.absent(),
+                Value<String> radioBgmId = const Value.absent(),
+                Value<String?> customBgmPath = const Value.absent(),
+                Value<double> radioBgmVolume = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => UserProfilesCompanion.insert(
                 id: id,
@@ -7723,6 +8511,9 @@ class $$UserProfilesTableTableManager
                 signalTodoEnabled: signalTodoEnabled,
                 signalLateNightEnabled: signalLateNightEnabled,
                 signalMoodEnabled: signalMoodEnabled,
+                radioBgmId: radioBgmId,
+                customBgmPath: customBgmPath,
+                radioBgmVolume: radioBgmVolume,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -10757,6 +11548,289 @@ typedef $$VoiceClipsTableProcessedTableManager =
       VoiceClip,
       PrefetchHooks Function()
     >;
+typedef $$ChatMessagesTableCreateCompanionBuilder =
+    ChatMessagesCompanion Function({
+      Value<int> id,
+      required String petId,
+      required String personaId,
+      required String sender,
+      required String content,
+      Value<String> moodTag,
+      Value<String?> suggestedActionType,
+      Value<String?> suggestedActionLabel,
+      Value<DateTime> createdAt,
+    });
+typedef $$ChatMessagesTableUpdateCompanionBuilder =
+    ChatMessagesCompanion Function({
+      Value<int> id,
+      Value<String> petId,
+      Value<String> personaId,
+      Value<String> sender,
+      Value<String> content,
+      Value<String> moodTag,
+      Value<String?> suggestedActionType,
+      Value<String?> suggestedActionLabel,
+      Value<DateTime> createdAt,
+    });
+
+class $$ChatMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get petId => $composableBuilder(
+    column: $table.petId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get personaId => $composableBuilder(
+    column: $table.personaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get moodTag => $composableBuilder(
+    column: $table.moodTag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestedActionType => $composableBuilder(
+    column: $table.suggestedActionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get suggestedActionLabel => $composableBuilder(
+    column: $table.suggestedActionLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get petId => $composableBuilder(
+    column: $table.petId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get personaId => $composableBuilder(
+    column: $table.personaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sender => $composableBuilder(
+    column: $table.sender,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get moodTag => $composableBuilder(
+    column: $table.moodTag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestedActionType => $composableBuilder(
+    column: $table.suggestedActionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get suggestedActionLabel => $composableBuilder(
+    column: $table.suggestedActionLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChatMessagesTable> {
+  $$ChatMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get petId =>
+      $composableBuilder(column: $table.petId, builder: (column) => column);
+
+  GeneratedColumn<String> get personaId =>
+      $composableBuilder(column: $table.personaId, builder: (column) => column);
+
+  GeneratedColumn<String> get sender =>
+      $composableBuilder(column: $table.sender, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get moodTag =>
+      $composableBuilder(column: $table.moodTag, builder: (column) => column);
+
+  GeneratedColumn<String> get suggestedActionType => $composableBuilder(
+    column: $table.suggestedActionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get suggestedActionLabel => $composableBuilder(
+    column: $table.suggestedActionLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ChatMessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatMessagesTable,
+          ChatMessage,
+          $$ChatMessagesTableFilterComposer,
+          $$ChatMessagesTableOrderingComposer,
+          $$ChatMessagesTableAnnotationComposer,
+          $$ChatMessagesTableCreateCompanionBuilder,
+          $$ChatMessagesTableUpdateCompanionBuilder,
+          (
+            ChatMessage,
+            BaseReferences<_$AppDatabase, $ChatMessagesTable, ChatMessage>,
+          ),
+          ChatMessage,
+          PrefetchHooks Function()
+        > {
+  $$ChatMessagesTableTableManager(_$AppDatabase db, $ChatMessagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatMessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatMessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> petId = const Value.absent(),
+                Value<String> personaId = const Value.absent(),
+                Value<String> sender = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String> moodTag = const Value.absent(),
+                Value<String?> suggestedActionType = const Value.absent(),
+                Value<String?> suggestedActionLabel = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ChatMessagesCompanion(
+                id: id,
+                petId: petId,
+                personaId: personaId,
+                sender: sender,
+                content: content,
+                moodTag: moodTag,
+                suggestedActionType: suggestedActionType,
+                suggestedActionLabel: suggestedActionLabel,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String petId,
+                required String personaId,
+                required String sender,
+                required String content,
+                Value<String> moodTag = const Value.absent(),
+                Value<String?> suggestedActionType = const Value.absent(),
+                Value<String?> suggestedActionLabel = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ChatMessagesCompanion.insert(
+                id: id,
+                petId: petId,
+                personaId: personaId,
+                sender: sender,
+                content: content,
+                moodTag: moodTag,
+                suggestedActionType: suggestedActionType,
+                suggestedActionLabel: suggestedActionLabel,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatMessagesTable, ChatMessage>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ChatMessagesTable,
+                    ChatMessage
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatMessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChatMessagesTable,
+      ChatMessage,
+      $$ChatMessagesTableFilterComposer,
+      $$ChatMessagesTableOrderingComposer,
+      $$ChatMessagesTableAnnotationComposer,
+      $$ChatMessagesTableCreateCompanionBuilder,
+      $$ChatMessagesTableUpdateCompanionBuilder,
+      (
+        ChatMessage,
+        BaseReferences<_$AppDatabase, $ChatMessagesTable, ChatMessage>,
+      ),
+      ChatMessage,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10785,4 +11859,6 @@ class $AppDatabaseManager {
       $$InstalledPetsTableTableManager(_db, _db.installedPets);
   $$VoiceClipsTableTableManager get voiceClips =>
       $$VoiceClipsTableTableManager(_db, _db.voiceClips);
+  $$ChatMessagesTableTableManager get chatMessages =>
+      $$ChatMessagesTableTableManager(_db, _db.chatMessages);
 }

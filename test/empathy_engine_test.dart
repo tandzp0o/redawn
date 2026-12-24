@@ -25,6 +25,8 @@ void main() {
       activePersonaId: 'gentle_female',
       activePetId: 'gentle_female',
       petCustomizationsJson: '{}',
+      radioBgmId: 'morning_piano',
+      radioBgmVolume: 0.24,
       overlayEnabled: false,
       overlaySize: 1.0,
       overlayOpacity: 0.92,

@@ -43,6 +43,10 @@ class UserProfiles extends Table {
       boolean().withDefault(const Constant(true))();
   BoolColumn get signalMoodEnabled =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get radioBgmId =>
+      text().withDefault(const Constant('morning_piano'))();
+  TextColumn get customBgmPath => text().nullable()();
+  RealColumn get radioBgmVolume => real().withDefault(const Constant(0.28))();
   DateTimeColumn get updatedAt =>
       dateTime().withDefault(currentDateAndTime)();
 
@@ -195,4 +199,17 @@ class VoiceClips extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+class ChatMessages extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get petId => text()();
+  TextColumn get personaId => text()();
+  TextColumn get sender => text()(); // 'user' | 'companion'
+  TextColumn get content => text()();
+  TextColumn get moodTag => text().withDefault(const Constant('general'))();
+  TextColumn get suggestedActionType => text().nullable()();
+  TextColumn get suggestedActionLabel => text().nullable()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
 }

@@ -21,6 +21,7 @@ part 'app_database.g.dart';
     InstalledPersonas,
     InstalledPets,
     VoiceClips,
+    ChatMessages,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -28,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'redawn_local'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +50,13 @@ class AppDatabase extends _$AppDatabase {
               userProfiles.petCustomizationsJson,
             );
             await syncBuiltinThemesAndCatalog();
+          }
+          if (from < 4) {
+            await m.createTable(chatMessages);
+            await m.addColumn(userProfiles, userProfiles.radioBgmId);
+            await m.addColumn(userProfiles, userProfiles.customBgmPath);
+            await m.addColumn(userProfiles, userProfiles.radioBgmVolume);
+            await syncBuiltinPersonasAndPets();
           }
         },
       );
@@ -264,6 +272,32 @@ class AppDatabase extends _$AppDatabase {
         .watch();
   }
 
+  Stream<List<ChatMessage>> watchChatMessages({
+    required String petId,
+    int limit = 80,
+  }) {
+    return (select(chatMessages)
+          ..where((t) => t.petId.equals(petId))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.asc),
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc),
+          ])
+          ..limit(limit))
+        .watch();
+  }
+
+  Future<int> insertChatMessage(ChatMessagesCompanion row) {
+    return into(chatMessages).insert(row);
+  }
+
+  Future<void> clearChatHistory({String? petId}) async {
+    if (petId != null) {
+      await (delete(chatMessages)..where((t) => t.petId.equals(petId))).go();
+    } else {
+      await delete(chatMessages).go();
+    }
+  }
+
   Future<void> resetEmpathyLearning() async {
     await delete(behavioralEvents).go();
     await delete(companionInteractions).go();
@@ -278,6 +312,7 @@ class AppDatabase extends _$AppDatabase {
       await delete(moodCheckins).go();
       await delete(behavioralEvents).go();
       await delete(companionInteractions).go();
+      await delete(chatMessages).go();
       await delete(personalBaselines).go();
       await delete(dailyRoutineBlocks).go();
       await (delete(installedThemes)..where((t) => t.isBuiltin.equals(false)))
@@ -306,7 +341,7 @@ class AppDatabase extends _$AppDatabase {
     final personas = await select(installedPersonas).get();
 
     final map = {
-      'schemaVersion': 3,
+      'schemaVersion': 4,
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'nickname': profile.nickname,
@@ -326,6 +361,9 @@ class AppDatabase extends _$AppDatabase {
         'overlayOpacity': profile.overlayOpacity,
         'overlayEdgeSide': profile.overlayEdgeSide,
         'quietModeEnabled': profile.quietModeEnabled,
+        'radioBgmId': profile.radioBgmId,
+        'customBgmPath': profile.customBgmPath,
+        'radioBgmVolume': profile.radioBgmVolume,
       },
       'routine': routine
           .map(
@@ -438,6 +476,10 @@ class AppDatabase extends _$AppDatabase {
                 Value((p['overlayEdgeSide'] as String?) ?? 'right'),
             quietModeEnabled:
                 Value((p['quietModeEnabled'] as bool?) ?? false),
+            radioBgmId: Value((p['radioBgmId'] as String?) ?? 'morning_piano'),
+            customBgmPath: Value(p['customBgmPath'] as String?),
+            radioBgmVolume:
+                Value((p['radioBgmVolume'] as num?)?.toDouble() ?? 0.28),
             onboardingCompleted: const Value(true),
           ),
         );
