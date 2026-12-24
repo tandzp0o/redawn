@@ -10,10 +10,13 @@ import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
 import 'package:redawn/core/services/offline_ai_voice_service.dart';
+import 'package:redawn/features/chat/companion_chat_screen.dart';
 import 'package:redawn/features/empathy/empathy_engine_service.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/comic_speech_bubble.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
+import 'package:redawn/features/radio/radio_catalog.dart';
+import 'package:redawn/features/radio/radio_player_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -92,15 +95,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddTodoSheet(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm việc'),
+      floatingActionButton: Padding(
+        padding: GlassFloatingNavBar.fabMarginFor(context),
+        child: FloatingActionButton.extended(
+          onPressed: () => _showAddTodoSheet(context),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Thêm việc'),
+        ),
       ),
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            GlassFloatingNavBar.clearanceFor(context, withFab: true),
+          ),
           children: [
             _buildHeader(t, profile, activeBlock),
             if (_showVoiceBanner) ...[
@@ -241,6 +252,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               bubble,
               orchestrator,
             ),
+            const SizedBox(height: 12),
+            _buildRadioAndChatStrip(t),
             const SizedBox(height: 14),
             _buildMoodBar(t, orchestrator),
             const SizedBox(height: 18),
@@ -282,6 +295,131 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildRadioAndChatStrip(RedawnThemeTokens t) {
+    final dateTag = buildShortDateBadge(DateTime.now());
+    return Row(
+      children: [
+        Expanded(
+          child: GlassBubbleSurface(
+            enableBlur: true,
+            blurSigma: 14,
+            borderRadius: 22,
+            tintColor: t.primary.withValues(alpha: 0.14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const RadioPlayerScreen(),
+                ),
+              );
+            },
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: t.primary.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.radio_rounded, color: t.primary, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Đài phát thanh',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        '$dateTag · 20s + Nhạc êm',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: GlassBubbleSurface(
+            enableBlur: true,
+            blurSigma: 14,
+            borderRadius: 22,
+            tintColor: t.secondary.withValues(alpha: 0.14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const CompanionChatScreen(),
+                ),
+              );
+            },
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: t.secondary.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.forum_rounded,
+                    color: t.secondary,
+                    size: 19,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tâm sự cùng Pet',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Trò chuyện nhiều lượt',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

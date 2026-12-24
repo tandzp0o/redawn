@@ -22,15 +22,23 @@ class AlarmScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openAlarmEditor(context, ref),
-        icon: const Icon(Icons.alarm_add_rounded),
-        label: const Text('Thêm báo thức'),
+      floatingActionButton: Padding(
+        padding: GlassFloatingNavBar.fabMarginFor(context),
+        child: FloatingActionButton.extended(
+          onPressed: () => _openAlarmEditor(context, ref),
+          icon: const Icon(Icons.alarm_add_rounded),
+          label: const Text('Thêm báo thức'),
+        ),
       ),
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            GlassFloatingNavBar.clearanceFor(context, withFab: true),
+          ),
           children: [
             Text(
               'Báo thức buổi sáng',

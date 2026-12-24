@@ -11,9 +11,11 @@ import 'package:redawn/core/services/media_storage.dart';
 import 'package:redawn/core/services/voice_catalog.dart';
 import 'package:redawn/core/theme/liquid_glass.dart';
 import 'package:redawn/core/theme/redawn_theme_tokens.dart';
+import 'package:redawn/features/chat/companion_chat_screen.dart';
 import 'package:redawn/features/companion/widgets/pet_customizer_sheet.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
+import 'package:redawn/features/radio/radio_player_screen.dart';
 import 'package:redawn/features/routine/routine_editor_screen.dart';
 
 class CompanionScreen extends ConsumerStatefulWidget {
@@ -134,7 +136,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            GlassFloatingNavBar.clearanceFor(context),
+          ),
           children: [
             Text(
               'Bạn đồng hành & Giọng nói',
@@ -285,6 +292,42 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                                       size: 16,
                                     ),
                                     label: Text(speaking ? 'Dừng' : 'Nghe'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const CompanionChatScreen(),
+                                        ),
+                                      );
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.forum_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Tâm sự'),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const RadioPlayerScreen(),
+                                        ),
+                                      );
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.radio_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Đài 20s'),
                                   ),
                                 ],
                               ),

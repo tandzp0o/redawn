@@ -318,6 +318,36 @@ class GlassFloatingNavBar extends StatelessWidget {
     required this.onTap,
   });
 
+  static const double barHeight = 66.0;
+
+  /// True when the shell displays a left desktop navigation rail instead of the
+  /// floating bottom bar (Windows / wide tablet layouts).
+  static bool usesDesktopRail(BuildContext context) {
+    return MediaQuery.sizeOf(context).width >= 860;
+  }
+
+  /// Exact bottom offset so a screen's [FloatingActionButton] floats cleanly
+  /// ABOVE the 4-tab glass dock on both gesture & 3-button Android phones.
+  static EdgeInsets fabMarginFor(BuildContext context) {
+    if (usesDesktopRail(context)) {
+      return const EdgeInsets.only(bottom: 12);
+    }
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final dockBottom = bottomInset > 0 ? bottomInset : 12.0;
+    return EdgeInsets.only(bottom: barHeight + dockBottom + 10.0);
+  }
+
+  /// Dynamic scroll bottom padding so the final cards/buttons on every tab
+  /// scroll completely clear of the floating 4-tab bar (and optional FAB).
+  static double clearanceFor(BuildContext context, {bool withFab = false}) {
+    if (usesDesktopRail(context)) {
+      return withFab ? 96.0 : 36.0;
+    }
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final dockBottom = bottomInset > 0 ? bottomInset : 12.0;
+    return barHeight + dockBottom + (withFab ? 96.0 : 34.0);
+  }
+
   final int currentIndex;
   final List<GlassNavItem> items;
   final ValueChanged<int> onTap;
