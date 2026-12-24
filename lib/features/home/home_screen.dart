@@ -614,6 +614,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       isCustomFile: isCustomPet,
                       size: 108,
                       isSpeaking: isSpeaking,
+                      enableThreeKingdoms3dEffect: true,
+                      showAmbientAura: true,
                       animationStyle: activeCustom.animationStyle ??
                           defaultAnimationStyleForPet(
                             profile?.activePetId ?? 'gentle_female',
