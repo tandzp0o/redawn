@@ -138,7 +138,25 @@ class LocalChatEngineService {
         .where((r) => !recentCompanionReplies.take(3).contains(r.text))
         .toList();
     final pool = fresh.isNotEmpty ? fresh : candidates;
-    return pool[_rng.nextInt(pool.length)];
+    final chosen = pool[_rng.nextInt(pool.length)];
+    final chatTrigger = switch (intent) {
+      'stress' => 'chat_stress',
+      'sad' => 'chat_sad',
+      'tired' => 'chat_tired',
+      'procrastinate' => 'chat_procrastinate',
+      'proud' => 'chat_proud',
+      'insomnia' => 'chat_insomnia',
+      'greeting' => 'chat_greeting',
+      'gratitude' => 'chat_gratitude',
+      _ => 'chat_general',
+    };
+    return ChatReply(
+      text: chosen.text,
+      moodTag: chosen.moodTag,
+      suggestedActionType: chosen.suggestedActionType,
+      suggestedActionLabel: chosen.suggestedActionLabel,
+      triggerReason: chatTrigger,
+    );
   }
 
   static List<ChatReply> _buildCandidates({

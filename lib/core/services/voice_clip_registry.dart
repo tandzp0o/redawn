@@ -86,6 +86,34 @@ const Map<String, PersonaVoiceMeta> kPersonaVoiceMetadata = {
     onnxPackId: 'vais1000_int8',
     shortLabel: 'Mỹ Duyên + Meow SFX',
   ),
+  'cozy_senior': PersonaVoiceMeta(
+    personaId: 'cozy_senior',
+    studioVoiceName: 'Hải Đăng',
+    studioAccent: 'Nam · Bắc · Ôn nhu ấm áp',
+    onnxPackId: 'diemdam',
+    shortLabel: 'Hải Đăng (nam) + Điềm Đạm',
+  ),
+  'sunny_junior': PersonaVoiceMeta(
+    personaId: 'sunny_junior',
+    studioVoiceName: 'Quang Sơn',
+    studioAccent: 'Nam · Trung · Năng động gần gũi',
+    onnxPackId: 'diemdam',
+    shortLabel: 'Quang Sơn (trung) + Điềm Đạm',
+  ),
+  'book_girl': PersonaVoiceMeta(
+    personaId: 'book_girl',
+    studioVoiceName: 'Ngọc Trân',
+    studioAccent: 'Nữ · Trung · Dịu dàng sâu lắng',
+    onnxPackId: 'altotram',
+    shortLabel: 'Ngọc Trân (dịu) + Altotram',
+  ),
+  'tea_maid': PersonaVoiceMeta(
+    personaId: 'tea_maid',
+    studioVoiceName: 'Thục Đoan',
+    studioAccent: 'Nữ · Nam · Kể chuyện êm ái',
+    onnxPackId: 'vais1000_int8',
+    shortLabel: 'Thục Đoan (nam) + VAIS',
+  ),
 };
 
 class VoxCpmPreviewEntry {
