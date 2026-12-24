@@ -388,9 +388,20 @@ class CompanionOrchestrator {
         .toList()
         .reversed
         .toList();
+    final previousIntent = history
+        .where((m) => m.sender == 'companion' && m.moodTag.isNotEmpty)
+        .lastOrNull
+        ?.moodTag;
 
     final allTodos = await db.getAllTodos();
     final pendingCount = allTodos.where((t) => !t.isCompleted).length;
+
+    await LocalChatEngineService.ensureCatalogLoaded();
+    final binding = _resolveVoiceBinding(profile);
+    final preferredVariant = VoiceClipRegistry.preferredVariantFor(
+      studioPersonaId: binding.voice.studioPersonaId,
+      userGender: profile.userGender,
+    );
 
     final addr = profile.useCustomPronouns
         ? PersonaAddressing(
@@ -412,6 +423,10 @@ class CompanionOrchestrator {
       addr: addr,
       pendingCount: pendingCount,
       recentCompanionReplies: recentCompanionTexts,
+      studioPersonaId: binding.voice.studioPersonaId,
+      preferredVariant: preferredVariant,
+      useCustomPronouns: profile.useCustomPronouns,
+      previousIntent: previousIntent,
     );
 
     await db.insertChatMessage(
@@ -426,28 +441,35 @@ class CompanionOrchestrator {
       ),
     );
 
-    // Speak reply using strictly locked active voice when sound is enabled.
+    // Speak reply using strictly locked active voice with 100% EXACT text == audio!
     final effectiveMode = await audio.resolveOutputMode(
       configuredMode: profile.outputMode,
       autoTextOnSilent: profile.autoTextOnSilent,
     );
     if (effectiveMode == EffectiveOutputMode.soundOnly ||
         effectiveMode == EffectiveOutputMode.both) {
-      final binding = _resolveVoiceBinding(profile);
-      final variant = VoiceClipRegistry.preferredVariantFor(
-        studioPersonaId: binding.voice.studioPersonaId,
-        userGender: profile.userGender,
-      );
-      unawaited(
-        audio.speakWithVoice(
-          text: reply.text,
+      if (reply.audioAssetPath != null &&
+          binding.voice.studioPersonaId != null) {
+        final catCue = VoiceClipRegistry.catSfxCueForVoice(
           voice: binding.voice,
-          personaId: personaId,
-          triggerReason: reply.triggerReason,
-          preferredVariant: variant,
-          strictVoiceLock: binding.strictLock,
-        ),
-      );
+          text: reply.text,
+        );
+        if (catCue != null) {
+          unawaited(audio.playCozySfx(catCue));
+        }
+        unawaited(audio.playAssetFile(reply.audioAssetPath!));
+      } else {
+        unawaited(
+          audio.speakWithVoice(
+            text: reply.text,
+            voice: binding.voice,
+            personaId: personaId,
+            triggerReason: reply.triggerReason,
+            preferredVariant: preferredVariant,
+            strictVoiceLock: binding.strictLock,
+          ),
+        );
+      }
     }
 
     return reply;

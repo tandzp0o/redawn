@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,13 +16,11 @@ import 'package:redawn/features/empathy/persona_addressing.dart';
 import 'package:redawn/features/overlay/widgets/pet_character_view.dart';
 import 'package:redawn/features/radio/radio_catalog.dart';
 
-/// Đài phát thanh ReDawn — Cinema Editorial Experience inspired by Morning Radio:
-/// - Warm atmospheric mood gradients (`morning` sunrise / `afternoon` amber /
-///   `rain` misty dusk / `night` starry lantern).
-/// - Editorial calendar header (`December / 24 · MORNING RADIO`).
-/// - Continuous 20-28s Studio `.m4a` voiceover + upgraded stereo BGM ballad.
-/// - ZERO full-screen `setState` rebuilds during playback: ONLY the glowing
-///   subtitle cue and thin progress bar listen to ValueNotifiers!
+/// Đài phát thanh ReDawn — Continuous Cinema Editorial Radio (16 episodes × 9 voices = 144 broadcasts):
+/// - Warm atmospheric mood gradients (`morning` / `sunset` / `healing` / `midnight`).
+/// - Continuous Auto-Next station mode (`Đài liên tục`), Previous/Next controls,
+///   4 Channel Filter Chips, and Sleep Timer (`Tắt` / `10p` / `20p` / `3 số Đài`).
+/// - Live 30fps `lipSyncNotifier` + Three-Kingdoms 2.5D parallax & ambient motes.
 class RadioPlayerScreen extends ConsumerStatefulWidget {
   const RadioPlayerScreen({
     super.key,
@@ -39,6 +38,11 @@ class RadioPlayerScreen extends ConsumerStatefulWidget {
 class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
   late String _selectedEpisodeId;
   bool _isPlaying = false;
+  bool _autoAdvanceEnabled = true;
+  int _sleepMode = 0; // 0 = off, 1 = 10 min, 2 = 20 min, 3 = 3 episodes
+  int _episodesPlayedInSession = 0;
+  Timer? _sleepTimer;
+  Timer? _autoNextDelayTimer;
   late AudioAgentService _audio;
 
   @override
@@ -56,6 +60,8 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
+    _autoNextDelayTimer?.cancel();
     unawaited(_audio.stopAll());
     super.dispose();
   }
@@ -83,7 +89,9 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
     );
   }
 
-  Future<void> _startEpisode() async {
+  Future<void> _startEpisode({bool manual = false}) async {
+    _autoNextDelayTimer?.cancel();
+    if (manual) _episodesPlayedInSession = 0;
     final profile = ref.read(userProfileProvider).asData?.value;
     if (profile == null) return;
     final todos = ref.read(todosProvider).asData?.value ?? const <Todo>[];
@@ -111,15 +119,87 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
       bgmVolume: profile.radioBgmVolume,
       preferredVariant: variant,
       onCompleted: () {
-        if (mounted) setState(() => _isPlaying = false);
+        if (!mounted) return;
+        _handleEpisodeCompleted();
       },
     );
   }
 
-  Future<void> _stopEpisode() async {
-    await _audio.stopAll();
+  void _handleEpisodeCompleted() {
+    _episodesPlayedInSession++;
+    if (_sleepMode == 3 && _episodesPlayedInSession >= 3) {
+      setState(() {
+        _isPlaying = false;
+        _sleepMode = 0;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Đã hết 3 số Đài hẹn giờ — chúc bạn bình an!')),
+      );
+      return;
+    }
+
+    if (_autoAdvanceEnabled && _isPlaying) {
+      final nextId = adjacentRadioEpisodeId(_selectedEpisodeId, step: 1);
+      _autoNextDelayTimer?.cancel();
+      _autoNextDelayTimer = Timer(const Duration(milliseconds: 1100), () {
+        if (!mounted || !_autoAdvanceEnabled) return;
+        setState(() => _selectedEpisodeId = nextId);
+        unawaited(_startEpisode());
+      });
+      return;
+    }
+
     if (mounted) setState(() => _isPlaying = false);
   }
+
+  Future<void> _skipEpisode(int step) async {
+    _autoNextDelayTimer?.cancel();
+    final nextId = adjacentRadioEpisodeId(_selectedEpisodeId, step: step);
+    setState(() => _selectedEpisodeId = nextId);
+    await _startEpisode(manual: true);
+  }
+
+  Future<void> _stopEpisode() async {
+    _autoNextDelayTimer?.cancel();
+    setState(() => _isPlaying = false);
+    await _audio.stopAll();
+  }
+
+  void _cycleSleepTimer() {
+    _sleepTimer?.cancel();
+    final nextMode = (_sleepMode + 1) % 4;
+    setState(() {
+      _sleepMode = nextMode;
+      _episodesPlayedInSession = 0;
+    });
+    if (nextMode == 1 || nextMode == 2) {
+      final minutes = nextMode == 1 ? 10 : 20;
+      _sleepTimer = Timer(Duration(minutes: minutes), () {
+        if (!mounted) return;
+        unawaited(_stopEpisode());
+        setState(() => _sleepMode = 0);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Đã tự tắt Đài sau $minutes phút hẹn giờ ngủ.')),
+        );
+      });
+    }
+    final label = switch (nextMode) {
+      1 => 'Hẹn tắt sau 10 phút',
+      2 => 'Hẹn tắt sau 20 phút',
+      3 => 'Hẹn tắt sau 3 số Đài',
+      _ => 'Đã tắt hẹn giờ ngủ',
+    };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(label), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  String get _sleepLabel => switch (_sleepMode) {
+        1 => '10p',
+        2 => '20p',
+        3 => '3 số',
+        _ => 'Hẹn giờ',
+      };
 
   Future<void> _pickCustomBgmFile() async {
     try {
@@ -157,80 +237,141 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
   }
 
   void _openEpisodeSheet() {
+    var activeChannel = 'all';
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF1E1B18),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Chọn chuyên đề Đài phát thanh',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFFBF6EE),
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final channel = kRadioChannels.firstWhere(
+              (c) => c.id == activeChannel,
+              orElse: () => kRadioChannels.first,
+            );
+            final filtered = channel.categories.isEmpty
+                ? kRadioEpisodeSpecs
+                : kRadioEpisodeSpecs
+                    .where((e) => channel.categories.contains(e.category))
+                    .toList();
+
+            return SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(ctx).size.height * 0.72,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Chuyên đề Đài phát thanh',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFFFBF6EE),
+                              ),
+                            ),
+                          ),
+                          FilterChip(
+                            selected: _autoAdvanceEnabled,
+                            label: const Text(
+                              'Liên tục',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
+                            onSelected: (v) {
+                              setState(() => _autoAdvanceEnabled = v);
+                              setSheetState(() {});
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: kRadioChannels.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (_, idx) {
+                            final ch = kRadioChannels[idx];
+                            final selected = ch.id == activeChannel;
+                            return ChoiceChip(
+                              selected: selected,
+                              label: Text(
+                                ch.label,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              onSelected: (_) {
+                                setSheetState(() => activeChannel = ch.id);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (_, idx) {
+                            final spec = filtered[idx];
+                            final selected = spec.id == _selectedEpisodeId;
+                            return ListTile(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              tileColor: selected
+                                  ? const Color(0xFFE7A977).withValues(alpha: 0.22)
+                                  : Colors.white.withValues(alpha: 0.05),
+                              leading: Icon(
+                                selected
+                                    ? Icons.graphic_eq_rounded
+                                    : Icons.podcasts_rounded,
+                                color: selected
+                                    ? const Color(0xFFF4C598)
+                                    : Colors.white60,
+                              ),
+                              title: Text(
+                                spec.title,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFFBF6EE),
+                                ),
+                              ),
+                              subtitle: Text(
+                                spec.subtitle,
+                                style: TextStyle(
+                                  fontSize: 11.8,
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                ),
+                              ),
+                              onTap: () {
+                                Navigator.pop(ctx);
+                                setState(() => _selectedEpisodeId = spec.id);
+                                unawaited(_startEpisode(manual: true));
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: kRadioEpisodeSpecs.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 6),
-                    itemBuilder: (_, idx) {
-                      final spec = kRadioEpisodeSpecs[idx];
-                      final selected = spec.id == _selectedEpisodeId;
-                      return ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        tileColor: selected
-                            ? const Color(0xFFE7A977).withValues(alpha: 0.22)
-                            : Colors.white.withValues(alpha: 0.05),
-                        leading: Icon(
-                          selected
-                              ? Icons.graphic_eq_rounded
-                              : Icons.podcasts_rounded,
-                          color: selected
-                              ? const Color(0xFFF4C598)
-                              : Colors.white60,
-                        ),
-                        title: Text(
-                          spec.title,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFFFBF6EE),
-                          ),
-                        ),
-                        subtitle: Text(
-                          spec.subtitle,
-                          style: TextStyle(
-                            fontSize: 11.8,
-                            color: Colors.white.withValues(alpha: 0.65),
-                          ),
-                        ),
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          setState(() => _selectedEpisodeId = spec.id);
-                          unawaited(_startEpisode());
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
@@ -418,6 +559,8 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
     final pendingCount = todos.where((e) => !e.isCompleted).length;
     final episode = _buildCurrentEpisode(profile, pendingCount);
     final palette = _paletteForCategory(episode.category);
+    final epIdx =
+        kRadioEpisodeSpecs.indexWhere((e) => e.id == episode.id) + 1;
     final now = DateTime.now();
     const monthsEn = [
       '',
@@ -457,7 +600,6 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Static RepaintBoundary cinematic backdrop (0 repaints during audio!)
           RepaintBoundary(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -525,6 +667,18 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                           size: 20,
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      GlassPillBadge(
+                        tintColor: Colors.white.withValues(alpha: 0.12),
+                        child: Text(
+                          'Số $epIdx/${kRadioEpisodeSpecs.length}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFFBF6EE),
+                          ),
+                        ),
+                      ),
                       const Spacer(),
                       GlassPillBadge(
                         tintColor: Colors.white.withValues(alpha: 0.14),
@@ -550,7 +704,6 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // Editorial Calendar Centerpiece (like Download.mp4!)
                             Text(
                               monthsEn[now.month],
                               style: TextStyle(
@@ -596,12 +749,12 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                                 color: palette.accent.withValues(alpha: 0.72),
                               ),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 16),
 
-                            // Smooth 24fps Animated Pet Stage
-                            ValueListenableBuilder<bool>(
-                              valueListenable: _audio.isSpeakingNotifier,
-                              builder: (context, speaking, _) {
+                            // Modular 6-Clip + Three-Kingdoms 2.5D Pet Stage with Live Lip-Sync!
+                            ValueListenableBuilder<LipSyncSnapshot>(
+                              valueListenable: _audio.lipSyncNotifier,
+                              builder: (context, lipSync, _) {
                                 return PetCharacterView(
                                   imagePath: activePet != null
                                       ? CompanionOrchestrator
@@ -628,9 +781,15 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                                   winkImagePath: activePet?.isCustom == true
                                       ? null
                                       : sprites['wink'],
+                                  lipSyncEnvelope: lipSync.envelope,
+                                  lipSyncFrameMs: lipSync.frameMs,
+                                  lipSyncStartedAtMs: lipSync.startedAtEpochMs,
                                   isCustomFile: activePet?.isCustom ?? false,
-                                  size: 196,
-                                  isSpeaking: speaking,
+                                  size: 204,
+                                  isSpeaking: lipSync.isSpeaking,
+                                  emotionTag: episode.emotionTag,
+                                  enableThreeKingdoms3dEffect: true,
+                                  showAmbientAura: true,
                                   animationStyle: activeCustom.animationStyle ??
                                       defaultAnimationStyleForPet(
                                         profile.activePetId,
@@ -638,9 +797,9 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                                 );
                               },
                             ),
-                            const SizedBox(height: 22),
+                            const SizedBox(height: 20),
 
-                            // Cinema Glowing Subtitle Stage (ONLY this rebuilds on cue!)
+                            // Cinema Glowing Subtitle Stage
                             SizedBox(
                               height: 126,
                               child: ValueListenableBuilder<List<String>>(
@@ -693,7 +852,7 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                                               maxLines: 3,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                fontSize: 20.5,
+                                                fontSize: 20.0,
                                                 height: 1.42,
                                                 fontWeight: FontWeight.w700,
                                                 color: Color(0xFFFFFAF2),
@@ -737,9 +896,9 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
 
                 // Bottom Cinema Control Dock
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 620),
+                    constraints: const BoxConstraints(maxWidth: 640),
                     child: Column(
                       children: [
                         ValueListenableBuilder<double>(
@@ -758,22 +917,23 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                             );
                           },
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
+                        // Main transport controls: Prev / Play-Pause / Next
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _DockIconBtn(
-                              icon: Icons.queue_music_rounded,
-                              label: 'Chủ đề',
-                              onTap: _openEpisodeSheet,
+                            IconButton(
+                              tooltip: 'Số trước',
+                              onPressed: () => _skipEpisode(-1),
+                              icon: const Icon(
+                                Icons.skip_previous_rounded,
+                                color: Color(0xFFFBF6EE),
+                                size: 30,
+                              ),
                             ),
-                            _DockIconBtn(
-                              icon: Icons.replay_rounded,
-                              label: 'Nghe lại',
-                              onTap: _startEpisode,
-                            ),
+                            const SizedBox(width: 18),
                             GestureDetector(
-                              onTap: _isPlaying ? _stopEpisode : _startEpisode,
+                              onTap: _isPlaying ? _stopEpisode : () => _startEpisode(manual: true),
                               child: Container(
                                 width: 62,
                                 height: 62,
@@ -796,6 +956,48 @@ class _RadioPlayerScreenState extends ConsumerState<RadioPlayerScreen> {
                                   color: const Color(0xFF1F1814),
                                 ),
                               ),
+                            ),
+                            const SizedBox(width: 18),
+                            IconButton(
+                              tooltip: 'Số tiếp theo',
+                              onPressed: () => _skipEpisode(1),
+                              icon: const Icon(
+                                Icons.skip_next_rounded,
+                                color: Color(0xFFFBF6EE),
+                                size: 30,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // Secondary Radio controls
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _DockIconBtn(
+                              icon: Icons.queue_music_rounded,
+                              label: '16 số Đài',
+                              onTap: _openEpisodeSheet,
+                            ),
+                            _DockIconBtn(
+                              icon: _autoAdvanceEnabled
+                                  ? Icons.all_inclusive_rounded
+                                  : Icons.looks_one_rounded,
+                              label: _autoAdvanceEnabled ? 'Liên tục' : '1 số',
+                              highlighted: _autoAdvanceEnabled,
+                              accentColor: palette.accent,
+                              onTap: () {
+                                setState(() {
+                                  _autoAdvanceEnabled = !_autoAdvanceEnabled;
+                                });
+                              },
+                            ),
+                            _DockIconBtn(
+                              icon: Icons.bedtime_rounded,
+                              label: _sleepLabel,
+                              highlighted: _sleepMode != 0,
+                              accentColor: palette.accent,
+                              onTap: _cycleSleepTimer,
                             ),
                             _DockIconBtn(
                               icon: Icons.library_music_rounded,
@@ -827,30 +1029,37 @@ class _DockIconBtn extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.highlighted = false,
+    this.accentColor = const Color(0xFFF4C598),
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool highlighted;
+  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
+    final fg = highlighted
+        ? accentColor
+        : const Color(0xFFFBF6EE).withValues(alpha: 0.78);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: const Color(0xFFFBF6EE), size: 22),
+            Icon(icon, color: fg, size: 20),
             const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
-                fontSize: 10.8,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFFFBF6EE).withValues(alpha: 0.78),
+                color: fg,
               ),
             ),
           ],

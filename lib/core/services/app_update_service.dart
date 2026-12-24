@@ -116,10 +116,10 @@ class AppUpdateStatus {
 class AppUpdateService {
   AppUpdateService({http.Client? client}) : clientOverride = client;
 
-  /// Must stay strictly aligned with `pubspec.yaml` (`version: 0.9.0+16`).
+  /// Must stay strictly aligned with `pubspec.yaml` (`version: 0.9.5+17`).
   /// Enforced by unit test `app_update_service_test.dart`.
-  static const String currentVersion = '0.9.0';
-  static const int currentBuildNumber = 16;
+  static const String currentVersion = '0.9.5';
+  static const int currentBuildNumber = 17;
   static const bool currentIsPrerelease = true;
   static const String currentTagLabel = 'v$currentVersion-beta';
   static const String githubRepo = 'tandzp0o/redawn';

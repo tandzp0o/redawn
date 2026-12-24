@@ -244,16 +244,16 @@ String? linkedPersonaIdForPet(String petId) {
     'attentive_butler' => 'attentive_butler',
     'cold_ceo' => 'cold_ceo_male',
     'mochi_cat' => 'mochi_cat',
-    'cozy_senior' => 'attentive_butler',
+    'cozy_senior' => 'cozy_senior',
     'shiba_pup' => 'cheerful_female',
     'cream_bunny' => 'gentle_female',
     'snow_fox' => 'mochi_cat',
     'red_panda' => 'cheerful_female',
     'cloud_dragon' => 'mochi_cat',
     'cozy_penguin' => 'cheerful_female',
-    'tea_maid' => 'gentle_female',
-    'book_girl' => 'gentle_female',
-    'sunny_junior' => 'attentive_butler',
+    'tea_maid' => 'tea_maid',
+    'book_girl' => 'book_girl',
+    'sunny_junior' => 'sunny_junior',
     _ => null,
   };
 }
@@ -266,6 +266,10 @@ String linkedPetIdForPersona(String personaId) {
     'attentive_butler' => 'attentive_butler',
     'cold_ceo_male' => 'cold_ceo',
     'mochi_cat' => 'mochi_cat',
+    'cozy_senior' => 'cozy_senior',
+    'sunny_junior' => 'sunny_junior',
+    'book_girl' => 'book_girl',
+    'tea_maid' => 'tea_maid',
     _ => 'gentle_female',
   };
 }

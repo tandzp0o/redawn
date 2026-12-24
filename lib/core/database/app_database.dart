@@ -59,6 +59,11 @@ class AppDatabase extends _$AppDatabase {
             await syncBuiltinPersonasAndPets();
           }
         },
+        beforeOpen: (details) async {
+          if (!details.wasCreated) {
+            await syncBuiltinPersonasAndPets();
+          }
+        },
       );
 
   Future<void> syncBuiltinThemesAndCatalog() async {

@@ -29,6 +29,7 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _sending = false;
+  String _selectedPromptCategory = 'mood';
   Timer? _focusTimer;
   int _focusRemainingSec = 0;
 
@@ -184,6 +185,14 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
     final messages =
         ref.watch(chatMessagesProvider(profile.activePetId)).asData?.value ??
             const <ChatMessage>[];
+    final latestEmotionTag = messages
+            .where((m) => m.sender == 'companion')
+            .lastOrNull
+            ?.moodTag ??
+        'neutral';
+    final filteredPrompts = kQuickChatPrompts
+        .where((c) => c.category == _selectedPromptCategory)
+        .toList();
     final activePet = pets.where((e) => e.id == profile.activePetId).firstOrNull;
     final sprites = CompanionOrchestrator.resolvePetSpritesSync(activePet);
     final petName = activeCustom.customDisplayName?.trim().isNotEmpty == true
@@ -243,6 +252,8 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                     isCustomFile: activePet?.isCustom ?? false,
                     size: 42,
                     isSpeaking: lipSync.isSpeaking,
+                    emotionTag: latestEmotionTag,
+                    enableThreeKingdoms3dEffect: true,
                     animationStyle: activeCustom.animationStyle ??
                         defaultAnimationStyleForPet(profile.activePetId),
                   );
@@ -420,6 +431,9 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                                               activePet?.isCustom ?? false,
                                           size: 120,
                                           isSpeaking: lipSync.isSpeaking,
+                                          emotionTag: latestEmotionTag,
+                                          enableThreeKingdoms3dEffect: true,
+                                          showAmbientAura: true,
                                           animationStyle:
                                               activeCustom.animationStyle ??
                                                   defaultAnimationStyleForPet(
@@ -560,16 +574,43 @@ class _CompanionChatScreenState extends ConsumerState<CompanionChatScreen> {
                           ),
                   ),
 
-                  // Quick Mood / Topic Chips
+                  // Categorized Prompt Tabs (3 categories, 18 rich prompts)
                   SizedBox(
-                    height: 44,
+                    height: 34,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      itemCount: kQuickChatPrompts.length,
+                      itemCount: kChatPromptCategories.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (context, idx) {
-                        final chip = kQuickChatPrompts[idx];
+                        final cat = kChatPromptCategories[idx];
+                        final selected = cat.id == _selectedPromptCategory;
+                        return ChoiceChip(
+                          visualDensity: VisualDensity.compact,
+                          selected: selected,
+                          label: Text(
+                            cat.label,
+                            style: const TextStyle(fontSize: 11.6),
+                          ),
+                          onSelected: (_) {
+                            setState(() => _selectedPromptCategory = cat.id);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+
+                  // Quick Mood / Topic Chips
+                  SizedBox(
+                    height: 42,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      itemCount: filteredPrompts.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, idx) {
+                        final chip = filteredPrompts[idx];
                         return ActionChip(
                           label: Text(
                             chip.label,

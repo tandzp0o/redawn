@@ -231,6 +231,7 @@ class VoiceClipRegistry {
   final Map<String, VoiceClipEntry> _exactIndex = {};
   final Map<String, List<VoiceClipEntry>> _byPersona = {};
   final Map<String, String> _lipSyncEnvelopes = {};
+  final Map<String, int> _rotationCursor = {};
   int _lipSyncFrameMs = 33;
   Future<void>? _loadFuture;
   bool _loaded = false;
@@ -362,15 +363,21 @@ class VoiceClipRegistry {
     if (list == null || list.isEmpty) return null;
     final candidates = list.where((e) => e.trigger == triggerReason).toList();
     if (candidates.isNotEmpty) {
+      List<VoiceClipEntry> pool = const [];
       if (preferredVariant != null) {
-        for (final e in candidates) {
-          if (e.variant == preferredVariant) return e;
-        }
+        pool = candidates.where((e) => e.variant == preferredVariant).toList();
       }
-      for (final e in candidates) {
-        if (e.variant != 'co_chu') return e;
+      if (pool.isEmpty) {
+        pool = candidates.where((e) => e.variant != 'co_chu').toList();
       }
-      return candidates.first;
+      if (pool.isEmpty) {
+        pool = candidates;
+      }
+      final cursorKey =
+          '$studioPersonaId::$triggerReason::${preferredVariant ?? "default"}';
+      final idx = _rotationCursor[cursorKey] ?? 0;
+      _rotationCursor[cursorKey] = (idx + 1) % pool.length;
+      return pool[idx % pool.length];
     }
     return sampleClipForPersona(studioPersonaId);
   }

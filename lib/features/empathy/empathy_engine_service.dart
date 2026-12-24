@@ -30,6 +30,7 @@ class EmpathyEngineService {
 
   final AppDatabase _db;
   final Random _rng = Random();
+  final Map<String, List<int>> _recentLineIndices = {};
 
   static const double emaAlpha = 0.2;
 
@@ -238,6 +239,7 @@ class EmpathyEngineService {
 
     final rawText = _pickScriptLine(
       personaConfigJson: persona?.configJson,
+      isBuiltinPersona: persona?.isBuiltin ?? true,
       fallbackPersonaId: profile.activePersonaId,
       triggerReason: triggerReason,
     );
@@ -291,34 +293,61 @@ class EmpathyEngineService {
 
   String _pickScriptLine({
     required String? personaConfigJson,
+    bool isBuiltinPersona = true,
     required String fallbackPersonaId,
     required String triggerReason,
   }) {
-    Map<String, dynamic>? scriptsMap;
+    List<String>? dbLines;
     if (personaConfigJson != null) {
       try {
         final parsed = jsonDecode(personaConfigJson) as Map<String, dynamic>;
-        scriptsMap = parsed['scripts'] as Map<String, dynamic>?;
+        final scriptsMap = parsed['scripts'] as Map<String, dynamic>?;
+        final list = scriptsMap?[triggerReason] as List<dynamic>?;
+        if (list != null && list.isNotEmpty) {
+          dbLines = list.map((e) => e.toString()).toList();
+        }
       } catch (_) {}
-    }
-
-    if (scriptsMap != null) {
-      final list = scriptsMap[triggerReason] as List<dynamic>?;
-      if (list != null && list.isNotEmpty) {
-        return list[_rng.nextInt(list.length)] as String;
-      }
-      final fallbackList = scriptsMap['tap_random'] as List<dynamic>?;
-      if (fallbackList != null && fallbackList.isNotEmpty) {
-        return fallbackList[_rng.nextInt(fallbackList.length)] as String;
-      }
     }
 
     final seed = builtinPersonas.firstWhere(
       (p) => p.id == fallbackPersonaId,
       orElse: () => builtinPersonas.first,
     );
-    final lines = seed.scripts[triggerReason] ?? seed.scripts['tap_random']!;
-    return lines[_rng.nextInt(lines.length)];
+    final seedLines = seed.scripts[triggerReason];
+
+    List<String> pool;
+    if (isBuiltinPersona &&
+        seedLines != null &&
+        seedLines.length >= (dbLines?.length ?? 0)) {
+      pool = seedLines;
+    } else if (dbLines != null && dbLines.isNotEmpty) {
+      pool = dbLines;
+    } else {
+      pool = seedLines ?? seed.scripts['tap_random']!;
+    }
+
+    return _pickWithAntiRepeat('$fallbackPersonaId::$triggerReason', pool);
+  }
+
+  String _pickWithAntiRepeat(String bucketKey, List<String> pool) {
+    if (pool.isEmpty) return '';
+    if (pool.length == 1) return pool.first;
+
+    final history = _recentLineIndices.putIfAbsent(bucketKey, () => <int>[]);
+    final maxRemember = min(3, pool.length - 1);
+    final candidates = <int>[];
+    for (var i = 0; i < pool.length; i++) {
+      if (!history.contains(i)) candidates.add(i);
+    }
+    final chosenIdx = candidates.isNotEmpty
+        ? candidates[_rng.nextInt(candidates.length)]
+        : _rng.nextInt(pool.length);
+
+    history.add(chosenIdx);
+    while (history.length > maxRemember) {
+      history.removeAt(0);
+    }
+    return pool[chosenIdx];
   }
 
   /// Builds pre-interpolated offline fallback lines for the Overlay isolate
@@ -415,6 +444,7 @@ class EmpathyEngineService {
           );
     final raw = _pickScriptLine(
       personaConfigJson: persona?.configJson,
+      isBuiltinPersona: persona?.isBuiltin ?? true,
       fallbackPersonaId: pid,
       triggerReason: triggerReason,
     );

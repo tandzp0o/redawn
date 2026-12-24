@@ -440,6 +440,10 @@ String defaultVoiceIdForPersona(String personaId) {
     'attentive_butler' => 'vn_thien_minh',
     'cold_ceo_male' => 'vn_duc_tri',
     'mochi_cat' => 'vn_my_duyen',
+    'cozy_senior' => 'vn_hai_dang',
+    'sunny_junior' => 'vn_quang_son',
+    'book_girl' => 'vn_ngoc_tran',
+    'tea_maid' => 'vn_thuc_doan',
     _ => 'vn_ngoc_huyen',
   };
 }

@@ -1,55 +1,187 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
+
+import 'package:flutter/services.dart';
 import 'package:redawn/features/empathy/persona_addressing.dart';
 
 class ChatPromptChip {
   const ChatPromptChip({
     required this.id,
+    required this.category,
     required this.label,
     required this.message,
   });
 
   final String id;
+  /// 'mood' | 'work' | 'healing'
+  final String category;
   final String label;
   final String message;
 }
 
+const List<({String id, String label})> kChatPromptCategories = [
+  (id: 'mood', label: 'Tâm trạng'),
+  (id: 'work', label: 'Công việc & Học tập'),
+  (id: 'healing', label: 'Chữa lành & Đêm khuya'),
+];
+
 const List<ChatPromptChip> kQuickChatPrompts = [
+  // Mood
+  ChatPromptChip(
+    id: 'sad',
+    category: 'mood',
+    label: '🌧️ Hơi buồn',
+    message: 'Tự dưng hôm nay lòng chùng xuống, thấy hơi buồn quá.',
+  ),
+  ChatPromptChip(
+    id: 'loneliness',
+    category: 'mood',
+    label: '🫂 Thấy lẻ loi',
+    message: 'Hôm nay mình thấy cô đơn và lẻ loi, chẳng có ai hiểu cả.',
+  ),
+  ChatPromptChip(
+    id: 'self_doubt',
+    category: 'mood',
+    label: '🪞 Tự ti quá',
+    message: 'Mình thấy tự ti và kém cỏi, thua kém mọi người xung quanh.',
+  ),
+  ChatPromptChip(
+    id: 'relationship',
+    category: 'mood',
+    label: '💔 Chuyện tình cảm',
+    message: 'Chuyện tình cảm với người thân bạn bè hôm nay làm mình tổn thương.',
+  ),
+  ChatPromptChip(
+    id: 'small_joy',
+    category: 'mood',
+    label: '🌷 Niềm vui nhỏ',
+    message: 'Hôm nay mình gặp một niềm vui nhỏ rất dễ thương, trời đẹp lắm!',
+  ),
+  ChatPromptChip(
+    id: 'gratitude',
+    category: 'mood',
+    label: '🤍 Cảm ơn nhé',
+    message: 'Cảm ơn cậu nhiều lắm, nghe xong thấy ấm lòng hơn hẳn.',
+  ),
+
+  // Work & Study
   ChatPromptChip(
     id: 'stress',
-    label: '😮‍💨 Áp lực quá',
-    message: 'Hôm nay công việc áp lực và nhiều thứ dồn lại quá...',
+    category: 'work',
+    label: '😮‍💨 Áp lực deadline',
+    message: 'Hôm nay công việc áp lực deadline và nhiều thứ dồn lại quá...',
+  ),
+  ChatPromptChip(
+    id: 'burnout',
+    category: 'work',
+    label: '🔥 Kiệt sức rồi',
+    message: 'Mình thấy kiệt sức kéo dài, trống rỗng và chỉ muốn bỏ cuộc thôi.',
   ),
   ChatPromptChip(
     id: 'tired',
-    label: '🪫 Hết pin rồi',
-    message: 'Mình thấy mệt mỏi và cạn năng lượng quá, chẳng muốn làm gì.',
-  ),
-  ChatPromptChip(
-    id: 'sad',
-    label: '🌧️ Hơi buồn',
-    message: 'Tự dưng hôm nay lòng chùng xuống, thấy hơi buồn và cô đơn.',
+    category: 'work',
+    label: '🪫 Hết pin',
+    message: 'Mình thấy mệt mỏi và cạn năng lượng quá, đau lưng mỏi mắt rồi.',
   ),
   ChatPromptChip(
     id: 'procrastinate',
-    label: '🌀 Chưa muốn bắt đầu',
+    category: 'work',
+    label: '🌀 Đang trì hoãn',
     message: 'Biết có việc cần làm nhưng cứ trì hoãn mãi không bắt đầu nổi.',
   ),
   ChatPromptChip(
+    id: 'need_discipline',
+    category: 'work',
+    label: '⏰ Nhắc tập trung',
+    message: 'Nhắc mình nghiêm khắc để quay lại tập trung làm việc ngay đi!',
+  ),
+  ChatPromptChip(
     id: 'proud',
+    category: 'work',
     label: '✨ Vừa xong việc!',
     message: 'Mình vừa hoàn thành xong một việc khá quan trọng rồi đó!',
   ),
+
+  // Healing & Late Night
+  ChatPromptChip(
+    id: 'overthinking',
+    category: 'healing',
+    label: '💭 Suy nghĩ nhiều',
+    message: 'Đầu óc mình cứ suy nghĩ quá nhiều, lo quẩn quanh không dừng được.',
+  ),
+  ChatPromptChip(
+    id: 'anxiety_future',
+    category: 'healing',
+    label: '🌫️ Lo tương lai',
+    message: 'Mình thấy hoang mang tương lai, sợ thất bại và mất phương hướng.',
+  ),
   ChatPromptChip(
     id: 'insomnia',
+    category: 'healing',
     label: '🌙 Khó ngủ',
-    message: 'Khuya rồi mà đầu óc vẫn suy nghĩ nhiều, khó ngủ quá.',
+    message: 'Khuya rồi mà đầu óc vẫn trằn trọc, khó ngủ quá.',
   ),
   ChatPromptChip(
-    id: 'story',
-    label: '📻 Động viên mình đi',
-    message: 'Nói vài lời thật dịu dàng động viên mình hôm nay đi.',
+    id: 'night_reflection',
+    category: 'healing',
+    label: '🕯️ Tổng kết ngày',
+    message: 'Cuối ngày rồi, cùng mình nhìn lại hôm nay chút nhé.',
+  ),
+  ChatPromptChip(
+    id: 'morning_checkin',
+    category: 'healing',
+    label: '🌤️ Chào buổi sáng',
+    message: 'Chào buổi sáng, hôm nay cùng nhau bắt đầu ngày mới nhẹ nhàng nhé.',
+  ),
+  ChatPromptChip(
+    id: 'radio',
+    category: 'healing',
+    label: '📻 Bật Đài chữa lành',
+    message: 'Bật đài phát thanh động viên chữa lành cho mình nghe đi.',
   ),
 ];
+
+class ChatCatalogEntry {
+  const ChatCatalogEntry({
+    required this.personaId,
+    required this.variant,
+    required this.intent,
+    required this.turnIndex,
+    required this.emotionTag,
+    required this.text,
+    required this.asset,
+    required this.durationMs,
+    this.suggestedActionType,
+    this.suggestedActionLabel,
+  });
+
+  final String personaId;
+  final String variant;
+  final String intent;
+  final int turnIndex;
+  final String emotionTag;
+  final String text;
+  final String asset;
+  final int durationMs;
+  final String? suggestedActionType;
+  final String? suggestedActionLabel;
+
+  factory ChatCatalogEntry.fromJson(Map<String, dynamic> json) {
+    return ChatCatalogEntry(
+      personaId: json['personaId'] as String? ?? '',
+      variant: json['variant'] as String? ?? 'default',
+      intent: json['intent'] as String? ?? 'general',
+      turnIndex: (json['turnIndex'] as num?)?.toInt() ?? 0,
+      emotionTag: json['emotionTag'] as String? ?? 'comforting',
+      text: json['text'] as String? ?? '',
+      asset: json['asset'] as String? ?? '',
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      suggestedActionType: json['suggestedActionType'] as String?,
+      suggestedActionLabel: json['suggestedActionLabel'] as String?,
+    );
+  }
+}
 
 class ChatReply {
   const ChatReply({
@@ -58,6 +190,8 @@ class ChatReply {
     this.suggestedActionType,
     this.suggestedActionLabel,
     this.triggerReason = 'tap_random',
+    this.audioAssetPath,
+    this.emotionTag = 'comforting',
   });
 
   final String text;
@@ -66,49 +200,253 @@ class ChatReply {
   final String? suggestedActionType;
   final String? suggestedActionLabel;
   final String triggerReason;
+
+  /// Exact matching pre-rendered Studio `.m4a` asset path when available so
+  /// chat bubble text and spoken voice match 100% word-for-word.
+  final String? audioAssetPath;
+
+  /// Emotion cue forwarded to [PetCharacterView] for matched one-shot acting.
+  final String emotionTag;
 }
 
 /// 100% local, zero-telemetry Vietnamese empathetic multi-turn conversation
-/// engine. Classifies mood/topic from free Vietnamese text and responds in
-/// rich multi-sentence character voice with helpful follow-up questions &
-/// actionable micro-tools.
+/// engine supporting 19 nuanced life/emotional intents × 3 progressive turns
+/// (`turn_0 -> turn_1 -> turn_2`) synced 1:1 with `chat_catalog.json`.
 class LocalChatEngineService {
-  static final Random _rng = Random();
+  static const String catalogAssetPath = 'assets/audio/voices/chat_catalog.json';
+  static const List<String> allIntents = [
+    'stress',
+    'burnout',
+    'sad',
+    'loneliness',
+    'self_doubt',
+    'overthinking',
+    'relationship',
+    'anxiety_future',
+    'tired',
+    'procrastinate',
+    'need_discipline',
+    'insomnia',
+    'proud',
+    'small_joy',
+    'morning_checkin',
+    'night_reflection',
+    'gratitude',
+    'radio_request',
+    'general',
+  ];
 
-  static String detectIntent(String rawText) {
+  static final Random _rng = Random();
+  static final Map<String, List<ChatCatalogEntry>> _catalogIndex = {};
+  static bool _catalogLoaded = false;
+  static Future<void>? _catalogLoadFuture;
+
+  static bool get isCatalogLoaded => _catalogLoaded;
+  static int get catalogEntryCount =>
+      _catalogIndex.values.fold<int>(0, (sum, list) => sum + list.length);
+
+  static Future<void> ensureCatalogLoaded() {
+    if (_catalogLoaded) return Future.value();
+    return _catalogLoadFuture ??= _loadCatalogAsync();
+  }
+
+  static Future<void> _loadCatalogAsync() async {
+    try {
+      final raw = await rootBundle.loadString(catalogAssetPath);
+      loadCatalogFromJsonString(raw);
+    } catch (_) {
+      _tryLoadCatalogFromDiskSync();
+    } finally {
+      _catalogLoaded = true;
+      _catalogLoadFuture = null;
+    }
+  }
+
+  static void _tryLoadCatalogFromDiskSync() {
+    if (_catalogIndex.isNotEmpty) return;
+    try {
+      final f = File(catalogAssetPath);
+      if (f.existsSync()) {
+        loadCatalogFromJsonString(f.readAsStringSync());
+      }
+    } catch (_) {}
+  }
+
+  static void loadCatalogFromJsonString(String raw) {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final entries = decoded['entries'] as List<dynamic>? ?? const [];
+    _catalogIndex.clear();
+    for (final item in entries) {
+      if (item is! Map) continue;
+      final entry = ChatCatalogEntry.fromJson(Map<String, dynamic>.from(item));
+      if (entry.personaId.isEmpty ||
+          entry.intent.isEmpty ||
+          entry.text.isEmpty ||
+          entry.asset.isEmpty) {
+        continue;
+      }
+      final key = '${entry.personaId}::${entry.variant}::${entry.intent}';
+      _catalogIndex.putIfAbsent(key, () => <ChatCatalogEntry>[]).add(entry);
+    }
+    for (final list in _catalogIndex.values) {
+      list.sort((a, b) => a.turnIndex.compareTo(b.turnIndex));
+    }
+    _catalogLoaded = true;
+  }
+
+  static List<ChatCatalogEntry> catalogEntriesFor({
+    required String personaId,
+    required String variant,
+    required String intent,
+  }) {
+    if (!_catalogLoaded) _tryLoadCatalogFromDiskSync();
+    final exactKey = '$personaId::$variant::$intent';
+    final exact = _catalogIndex[exactKey];
+    if (exact != null && exact.isNotEmpty) return exact;
+    final defaultKey = '$personaId::default::$intent';
+    final def = _catalogIndex[defaultKey];
+    if (def != null && def.isNotEmpty) return def;
+    final fallbackKey = '$personaId::cau_chu::$intent';
+    final fb = _catalogIndex[fallbackKey];
+    if (fb != null && fb.isNotEmpty) return fb;
+    return const [];
+  }
+
+  static String detectIntent(String rawText, {String? previousIntent}) {
     final s = rawText.toLowerCase().trim();
     if (s.isEmpty) return 'general';
 
     bool hasAny(List<String> keys) => keys.any((k) => s.contains(k));
 
-    if (hasAny(['ngủ', 'khuya', 'mất ngủ', 'đêm', 'chăn', 'nằm mãi'])) {
+    // Short conversational continuation keeps the ongoing thread alive.
+    if (previousIntent != null &&
+        previousIntent.isNotEmpty &&
+        previousIntent != 'general' &&
+        previousIntent != 'radio' &&
+        s.length <= 24 &&
+        hasAny([
+          'ừ',
+          'uh',
+          'uk',
+          'đúng rồi',
+          'đúng vậy',
+          'vẫn thế',
+          'vẫn vậy',
+          'kể tiếp',
+          'nói tiếp',
+          'rồi sao',
+          'tiếp đi',
+          'vâng',
+          'dạ',
+          'thật sự',
+          'chắc vậy',
+        ])) {
+      return previousIntent;
+    }
+
+    if (hasAny(['động viên', 'radio', 'đài', 'phát thanh', 'chữa lành'])) {
+      return 'radio_request';
+    }
+    if (hasAny(['khó ngủ', 'mất ngủ', 'trằn trọc', 'chăn', 'nằm mãi', 'ngủ không được', 'thức khuya'])) {
       return 'insomnia';
+    }
+    if (hasAny(['kiệt sức', 'burnout', 'bỏ cuộc', 'trống rỗng', 'hết chịu nổi', 'rã rời hết'])) {
+      return 'burnout';
+    }
+    if (hasAny(['tự ti', 'kém cỏi', 'thua kém', 'vô dụng', 'tệ hại', 'không giỏi', 'tự trách'])) {
+      return 'self_doubt';
+    }
+    if (hasAny(['suy nghĩ quá nhiều', 'nghĩ nhiều', 'overthink', 'quẩn quanh', 'lo nghĩ mãi', 'ám ảnh'])) {
+      return 'overthinking';
+    }
+    if (hasAny(['người yêu', 'tình cảm', 'gia đình', 'bố mẹ', 'bạn bè', 'cãi nhau', 'tổn thương', 'chia tay', 'bạn thân'])) {
+      return 'relationship';
+    }
+    if (hasAny(['tương lai', 'hoang mang', 'sợ thất bại', 'mất phương hướng', 'không biết đi đâu', 'áp lực chọn'])) {
+      return 'anxiety_future';
     }
     if (hasAny(['áp lực', 'stress', 'deadline', 'sếp', 'ngợp', 'quá tải', 'rối', 'nhiều việc', 'dồn'])) {
       return 'stress';
     }
-    if (hasAny(['buồn', 'khóc', 'cô đơn', 'tủi', 'chán đời', 'trống rỗng', 'chùng xuống', 'tệ', 'thất vọng'])) {
+    if (hasAny(['buồn', 'khóc', 'tủi', 'chán đời', 'chùng xuống', 'thất vọng', 'tệ quá'])) {
       return 'sad';
     }
-    if (hasAny(['mệt', 'cạn pin', 'kiệt sức', 'oải', 'buồn ngủ', 'đuối', 'hết sức', 'hết pin'])) {
+    if (hasAny(['cô đơn', 'lẻ loi', 'trống trải', 'một mình', 'không ai hiểu', 'chẳng có ai'])) {
+      return 'loneliness';
+    }
+    if (hasAny(['mệt', 'cạn pin', 'oải', 'buồn ngủ', 'đuối', 'hết sức', 'hết pin', 'đau lưng', 'mỏi mắt'])) {
       return 'tired';
+    }
+    if (hasAny(['nghiêm khắc', 'thúc giục', 'mắng mình', 'tập trung ngay', 'kỷ luật', 'đừng lơ là'])) {
+      return 'need_discipline';
     }
     if (hasAny(['lười', 'trì hoãn', 'không muốn làm', 'chưa muốn', 'mất tập trung', 'chán làm'])) {
       return 'procrastinate';
     }
-    if (hasAny(['xong rồi', 'hoàn thành', 'vui', 'hạnh phúc', 'tốt lắm', 'đạt được', 'thành công', 'đỉnh', 'tuyệt'])) {
+    if (hasAny(['xong rồi', 'hoàn thành', 'đạt được', 'thành công', 'đỉnh', 'tự hào', 'khoe'])) {
       return 'proud';
     }
-    if (hasAny(['động viên', 'radio', 'đài', 'an ủi', 'kể chuyện', 'lời chúc', 'chữa lành'])) {
-      return 'radio_request';
+    if (hasAny(['niềm vui nhỏ', 'trời đẹp', 'món ngon', 'vui quá', 'dễ thương', 'hạnh phúc', 'tuyệt vời'])) {
+      return 'small_joy';
     }
-    if (hasAny(['cảm ơn', 'thanks', 'iu', 'yêu', 'thương', 'tốt quá'])) {
+    if (hasAny(['chào buổi sáng', 'buổi sáng', 'dậy rồi', 'bắt đầu ngày mới'])) {
+      return 'morning_checkin';
+    }
+    if (hasAny(['tổng kết', 'cuối ngày', 'tối muộn', 'nhìn lại hôm nay', 'hôm nay thế nào'])) {
+      return 'night_reflection';
+    }
+    if (hasAny(['cảm ơn', 'thanks', 'ấm lòng', 'iu', 'yêu', 'thương', 'tốt quá'])) {
       return 'gratitude';
     }
     if (hasAny(['chào', 'hello', 'hi ', 'ê ', 'ơi'])) {
-      return 'greeting';
+      return 'morning_checkin';
     }
     return 'general';
+  }
+
+  static String _emotionTagForIntent(String intent) {
+    return switch (intent) {
+      'proud' || 'small_joy' || 'morning_checkin' || 'gratitude' => 'happy',
+      'need_discipline' => 'strict',
+      'procrastinate' => 'procrastinate',
+      'radio_request' => 'radio',
+      _ => 'comforting',
+    };
+  }
+
+  static String? _defaultActionType(String intent) {
+    return switch (intent) {
+      'stress' || 'burnout' => 'reschedule_light',
+      'overthinking' || 'anxiety_future' => 'breathing',
+      'procrastinate' || 'need_discipline' => 'focus_15',
+      'sad' ||
+      'loneliness' ||
+      'self_doubt' ||
+      'relationship' ||
+      'tired' ||
+      'insomnia' ||
+      'proud' ||
+      'night_reflection' ||
+      'radio_request' ||
+      'general' =>
+        'open_radio',
+      _ => null,
+    };
+  }
+
+  static String? _defaultActionLabel(String intent) {
+    return switch (intent) {
+      'stress' || 'burnout' => 'Dời 2 việc nhẹ sang mai',
+      'overthinking' || 'anxiety_future' => 'Thở dịu 4-7-8 (1 phút)',
+      'procrastinate' || 'need_discipline' => 'Khởi động tập trung 15p',
+      'insomnia' => 'Mở Đài Đêm Khuya 26s',
+      'proud' => 'Nghe Đài chúc mừng 24s',
+      'tired' => 'Nghe Đài nạp pin 22s',
+      'radio_request' => 'Phát Đài chữa lành ngay',
+      'sad' || 'loneliness' || 'self_doubt' || 'relationship' => 'Nghe Đài chữa lành 26s',
+      'night_reflection' || 'general' => 'Nghe 1 số Đài nhẹ nhàng',
+      _ => null,
+    };
   }
 
   static ChatReply generateReply({
@@ -117,49 +455,96 @@ class LocalChatEngineService {
     required PersonaAddressing addr,
     required int pendingCount,
     List<String> recentCompanionReplies = const [],
+    String? studioPersonaId,
+    String? preferredVariant,
+    bool useCustomPronouns = false,
+    String? previousIntent,
   }) {
-    final intent = detectIntent(userText);
-    final g = addr.greetingCall;
-    final u = addr.userPronoun;
-    final c = addr.companionPronoun;
+    final intent = detectIntent(userText, previousIntent: previousIntent);
+    final effectiveStudioId = studioPersonaId ?? personaId;
+    final effectiveVariant = preferredVariant ??
+        VoiceClipRegistryFallback.variantFor(effectiveStudioId, addr);
 
-    final candidates = _buildCandidates(
+    // Priority 1: Exact 1:1 pre-rendered Studio chat entry (100% text == audio!).
+    if (!useCustomPronouns) {
+      final catalogEntries = catalogEntriesFor(
+        personaId: effectiveStudioId,
+        variant: effectiveVariant,
+        intent: intent,
+      );
+      if (catalogEntries.isNotEmpty) {
+        final chosen = _pickProgressiveEntry(
+          entries: catalogEntries,
+          recentCompanionReplies: recentCompanionReplies,
+        );
+        return ChatReply(
+          text: chosen.text,
+          moodTag: intent,
+          suggestedActionType:
+              chosen.suggestedActionType ?? _defaultActionType(intent),
+          suggestedActionLabel:
+              chosen.suggestedActionLabel ?? _defaultActionLabel(intent),
+          triggerReason: 'chat_$intent',
+          audioAssetPath: chosen.asset,
+          emotionTag: chosen.emotionTag.isNotEmpty
+              ? chosen.emotionTag
+              : _emotionTagForIntent(intent),
+        );
+      }
+    }
+
+    // Priority 2: Dynamic pronoun-interpolated fallback (e.g. custom pronouns
+    // or pure ONNX dynamic voice).
+    final candidates = _buildDynamicCandidates(
       intent: intent,
       personaId: personaId,
-      g: g,
-      u: u,
-      c: c,
+      g: addr.greetingCall,
+      u: addr.userPronoun,
+      c: addr.companionPronoun,
       pendingCount: pendingCount,
       userText: userText,
     );
 
-    // Avoid repeating the immediately previous response so multi-turn chat feels fresh.
     final fresh = candidates
-        .where((r) => !recentCompanionReplies.take(3).contains(r.text))
+        .where((r) => !recentCompanionReplies.take(4).contains(r.text))
         .toList();
     final pool = fresh.isNotEmpty ? fresh : candidates;
     final chosen = pool[_rng.nextInt(pool.length)];
-    final chatTrigger = switch (intent) {
-      'stress' => 'chat_stress',
-      'sad' => 'chat_sad',
-      'tired' => 'chat_tired',
-      'procrastinate' => 'chat_procrastinate',
-      'proud' => 'chat_proud',
-      'insomnia' => 'chat_insomnia',
-      'greeting' => 'chat_greeting',
-      'gratitude' => 'chat_gratitude',
-      _ => 'chat_general',
-    };
     return ChatReply(
       text: chosen.text,
-      moodTag: chosen.moodTag,
+      moodTag: intent,
       suggestedActionType: chosen.suggestedActionType,
       suggestedActionLabel: chosen.suggestedActionLabel,
-      triggerReason: chatTrigger,
+      triggerReason: 'chat_$intent',
+      emotionTag: chosen.emotionTag,
     );
   }
 
-  static List<ChatReply> _buildCandidates({
+  static ChatCatalogEntry _pickProgressiveEntry({
+    required List<ChatCatalogEntry> entries,
+    required List<String> recentCompanionReplies,
+  }) {
+    final recentSet = recentCompanionReplies.take(12).toSet();
+    final seenCount = entries.where((e) => recentSet.contains(e.text)).length;
+
+    // Prefer the next unvisited turn sequentially: turn_0 -> turn_1 -> turn_2!
+    for (final entry in entries) {
+      if (!recentSet.contains(entry.text)) {
+        return entry;
+      }
+    }
+    // If all 3 turns were already seen recently, advance by rotating away from
+    // the most recent match.
+    final lastIdx = entries.indexWhere(
+      (e) => recentCompanionReplies.isNotEmpty && e.text == recentCompanionReplies.first,
+    );
+    if (lastIdx >= 0) {
+      return entries[(lastIdx + 1) % entries.length];
+    }
+    return entries[seenCount % entries.length];
+  }
+
+  static List<ChatReply> _buildDynamicCandidates({
     required String intent,
     required String personaId,
     required String g,
@@ -170,224 +555,110 @@ class LocalChatEngineService {
   }) {
     final isCeo = personaId == 'cold_ceo_male';
     final isButler = personaId == 'attentive_butler';
-    final isMochi = personaId == 'mochi_cat';
-    final isCheer = personaId == 'cheerful_female';
+    final emotion = _emotionTagForIntent(intent);
+    final actionType = _defaultActionType(intent);
+    final actionLabel = _defaultActionLabel(intent);
+    final snippet = userText.trim().length > 42
+        ? '${userText.trim().substring(0, 42)}...'
+        : userText.trim();
 
-    switch (intent) {
-      case 'stress':
-        if (isCeo) {
-          return [
-            ChatReply(
-              text:
-                  'Nghe anh này, em đang ôm quá nhiều thứ cùng lúc rồi đấy. Không ai bắt em phải giải quyết xong tất cả ngay lập tức đâu.\n\nNói anh nghe: trong mớ việc đó, thứ gì đang làm em nặng đầu nhất? Chọn đúng 1 thứ thôi, còn mấy việc nhẹ để anh gạt sang mai cho.',
-              moodTag: 'stress',
-              suggestedActionType: 'reschedule_light',
-              suggestedActionLabel: 'Dời 2 việc nhẹ sang mai',
-              triggerReason: 'manual_mood_overwhelmed',
-            ),
-            const ChatReply(
-              text:
-                  'Dừng gõ bàn phím 1 phút đi em. Hít một hơi sâu rồi thả lỏng vai xuống.\n\nÁp lực chỉ đáng sợ khi em nhìn cả tảng đá lớn. Bẻ nó ra thành một bước nhỏ 10 phút — anh ngồi ngay đây canh giờ cho em.',
-              moodTag: 'stress',
-              suggestedActionType: 'breathing',
-              suggestedActionLabel: 'Thở dịu 4-7-8 (1 phút)',
-              triggerReason: 'manual_mood_overwhelmed',
-            ),
-          ];
-        }
-        if (isButler) {
-          return [
-            ChatReply(
-              text:
-                  'Thưa $g, $c hiểu cảm giác mọi thứ dồn dập cùng lúc thật sự rất ngột ngạt ạ.\n\nXin $u cho phép $c dời bớt các việc phụ sang ngày mai, để hôm nay $u chỉ cần tập trung vào duy nhất 1 hạng mục ưu tiên. Hiện điều gì đang khiến $g bận lòng nhất ạ?',
-              moodTag: 'stress',
-              suggestedActionType: 'reschedule_light',
-              suggestedActionLabel: 'Dời 2 việc nhẹ sang mai',
-              triggerReason: 'manual_mood_overwhelmed',
-            ),
-          ];
-        }
-        return [
-          ChatReply(
-            text:
-                'Thương $g quá... nghe thôi $c đã thấy vai $u đang căng cứng lên rồi.\n\nMình tạm dừng 30 giây nhé, không cần cố tỏ ra ổn đâu. Kể $c nghe chuyện gì đang làm $u áp lực nhất nào, hay tụi mình dời bớt mấy việc nhẹ sang mai cho thoáng đầu trước nhé?',
-            moodTag: 'stress',
-            suggestedActionType: 'reschedule_light',
-            suggestedActionLabel: 'Dời 2 việc nhẹ sang mai',
-            triggerReason: 'manual_mood_overwhelmed',
-          ),
-          ChatReply(
-            text:
-                'Khi áp lực dồn tới, đầu óc mình giống như mở 20 tab trình duyệt cùng lúc vậy đó $g.\n\nThử hít sâu cùng $c vài nhịp cho dịu tim lại đã, rồi mình đóng bớt 19 tab lại — chỉ làm đúng 1 việc nhỏ nhất thôi nhé!',
-            moodTag: 'stress',
-            suggestedActionType: 'breathing',
-            suggestedActionLabel: 'Thở chậm 4-7-8 cùng nhau',
-            triggerReason: 'manual_mood_overwhelmed',
-          ),
-        ];
-
-      case 'sad':
-        if (isCeo) {
-          return [
-            const ChatReply(
-              text:
-                  'Lại đây. Hôm nay không cần phải cười gượng hay giải thích gì hết.\n\nEm có quyền thấy buồn, có quyền thấy mệt. Ngồi yên một lát, nghe một đoạn đài ngắn có nhạc dịu cho nhẹ lòng — anh ở ngay đây, không đi đâu cả.',
-              moodTag: 'sad',
-              suggestedActionType: 'open_radio',
-              suggestedActionLabel: 'Nghe Đài chữa lành 25s',
-              triggerReason: 'manual_mood_low',
-            ),
-          ];
-        }
-        if (isMochi) {
-          return [
-            ChatReply(
-              text:
-                  'Meo... sao $g lại buồn vậy nè? Lại đây $c dụi đầu vào tay $u rồi phát tiếng rừ rừ sưởi ấm cho nha.\n\n$u có muốn kể nhỏ cho $c nghe chuyện hôm nay không, hay mình mở Đài phát thanh có nhạc êm nghe cho đỡ chông chênh nhé?',
-              moodTag: 'sad',
-              suggestedActionType: 'open_radio',
-              suggestedActionLabel: 'Mở Đài chữa lành 25s',
-              triggerReason: 'manual_mood_low',
-            ),
-          ];
-        }
-        return [
-          ChatReply(
-            text:
-                '$g ơi, ôm $u một cái thật chặt qua màn hình nhé.\n\nNhững ngày lòng tự dưng chùng xuống thật sự rất khó gọi tên... $u không hề cô đơn đâu, có $c ở ngay đây nghe $u kể mọi thứ, dù vụn vặt đến mấy.',
-            moodTag: 'sad',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe Đài chữa lành 25s',
-            triggerReason: 'manual_mood_low',
-          ),
-          ChatReply(
-            text:
-                'Cảm ơn $g vì đã nói thật cảm xúc của mình thay vì giấu kín.\n\nNếu muốn khóc một chút hay im lặng một chút cũng hoàn toàn ổn mà. $u có muốn nghe một đoạn Đài phát thanh dịu nhẹ kèm tiếng mưa cho lòng êm lại không?',
-            moodTag: 'sad',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe Đài mưa rơi 25s',
-            triggerReason: 'manual_mood_low',
-          ),
-        ];
-
-      case 'tired':
-        return [
-          ChatReply(
-            text: isCeo
-                ? 'Kiệt sức rồi thì nghỉ. Cơ thể đang báo động mà em còn cố gồng làm gì?\n\nUống một ly nước ấm, tựa lưng nhắm mắt 10 phút. Mấy việc nhẹ để mai giải quyết, nghe lời anh đi.'
-                : 'Pin trong người báo đỏ rồi đó $g ơi. Hôm nay $u đã đi một chặng đủ dài rồi.\n\nĐừng tự trách mình vì thấy mệt nhé — điện thoại hết pin còn phải cắm sạc nữa là con người. Uống ngụm nước ấm, nghe chút nhạc dịu rồi nghỉ ngơi nha?',
-            moodTag: 'tired',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe Đài nạp pin 20s',
-            triggerReason: 'manual_mood_low',
-          ),
-          ChatReply(
-            text:
-                'Hôm nay còn $pendingCount việc nhưng sức khỏe của $g vẫn đứng số 1.\n\nHay mình cho phép hôm nay làm ở chế độ tiết kiệm pin: dời bớt việc nhẹ sang mai và chỉ giữ lại 1 việc bé xíu thôi, $u thấy nhẹ người hơn không?',
-            moodTag: 'tired',
-            suggestedActionType: 'reschedule_light',
-            suggestedActionLabel: 'Dời 2 việc nhẹ sang mai',
-            triggerReason: 'manual_mood_low',
-          ),
-        ];
-
-      case 'procrastinate':
-        return [
-          ChatReply(
-            text: isCheer
-                ? 'Hihi bắt quả tang $g đang rơi vào vòng xoáy "để 5 phút nữa làm" rồi nha!\n\nBí kíp siêu dễ nè: đừng nghĩ phải làm xong hết, chỉ giao kèo với $c mở ra làm đúng 5 phút thôi. Hết 5 phút muốn nghỉ $c cho nghỉ liền!'
-                : 'Trì hoãn thường không phải vì $g lười đâu, mà vì bộ não đang thấy việc đó hơi lớn hoặc hơi mệt để khởi động.\n\nThử làm bản nháp thật xấu trong đúng 10 phút thôi nhé? $c bật hẹn giờ nhẹ cùng $u nha.',
-            moodTag: 'procrastinate',
-            suggestedActionType: 'focus_15',
-            suggestedActionLabel: 'Khởi động nhẹ 10–15p',
-            triggerReason: 'task_reschedule_pileup',
-          ),
-        ];
-
-      case 'proud':
-        return [
-          ChatReply(
-            text: isCeo
-                ? 'Khá lắm. Anh biết em làm được mà — nhìn cách em kiên trì xử lý xong việc đó thật sự rất đáng khen.\n\nGiờ thì đừng vội lao vào việc tiếp theo ngay. Ngồi thở 5 phút rồi tự thưởng cho mình một chút gì ngon đi.'
-                : 'Woaaa giỏi quá trời luôn $g ơi!! Nghe tin này mà $c vui rạng rỡ cả lên luôn nè!\n\n$u nhớ dừng lại vài giây để thật sự cảm nhận niềm vui này nhé — $u hoàn toàn xứng đáng được khen ngợi. Tối nay định tự thưởng gì cho mình nào?',
-            moodTag: 'proud',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe Đài chúc mừng 20s',
-            triggerReason: 'heavy_task_completed',
-          ),
-        ];
-
-      case 'insomnia':
-        return [
-          ChatReply(
-            text: isCeo
-                ? 'Đầu óc em lại quay cuồng chuyện ngày mai nữa rồi phải không?\n\nChuyện ngày mai để sáng mai thức dậy rồi tính. Giờ đặt điện thoại sang bên, mở Đài Đêm Khuya nghe hộp nhạc nhẹ rồi nhắm mắt lại cho anh.'
-                : 'Đêm khuya thường làm mọi suy nghĩ nhỏ bé trở nên to lớn hơn thực tế đó $g.\n\nThử viết hết điều đang làm $u trăn trở vào đây coi như gửi $c giữ hộ tới sáng mai nhé. Rồi mình mở Đài Đêm Khuya nghe hộp nhạc ru ngủ nha?',
-            moodTag: 'insomnia',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Mở Đài Đêm Khuya 24s',
-            triggerReason: 'late_night_overtime',
-          ),
-        ];
-
-      case 'radio_request':
-        return [
-          ChatReply(
-            text:
-                'Để $c bật ngay một số **Đài phát thanh ReDawn** riêng cho $g nhé!\n\nCó nhạc nền dịu nhẹ kèm lời chúc bình an dài 20–25 giây — $u cứ thả lỏng vai rồi lắng nghe trọn vẹn nha.',
-            moodTag: 'radio',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Phát Đài động lực ngay',
-            triggerReason: 'morning_greeting',
-          ),
-        ];
-
-      case 'gratitude':
-        return [
-          ChatReply(
-            text: isCeo
-                ? 'Không cần khách sáo với anh. Em thấy nhẹ lòng hơn là tốt rồi — có chuyện gì cứ quay lại nói với anh bất cứ lúc nào.'
-                : 'Nghe $g nói vậy mà $c thấy ấm lòng quá luôn nè! $c luôn ở ngay đây bất cứ khi nào $u cần một người lắng nghe nhé.',
-            moodTag: 'warm',
-            triggerReason: 'closing',
-          ),
-        ];
-
-      case 'greeting':
-        return [
-          ChatReply(
-            text:
-                'Chào $g! $c đang chờ $u đây nè. Hôm nay tâm trạng của $u từ 1 đến 10 đang ở mức nào rồi? Có chuyện gì vui hay hơi mệt cứ kể $c nghe nha.',
-            moodTag: 'greeting',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe số Đài hôm nay',
-            triggerReason: 'morning_greeting',
-          ),
-        ];
-
-      default:
-        final snippet = userText.trim().length > 42
-            ? '${userText.trim().substring(0, 42)}...'
-            : userText.trim();
-        return [
-          ChatReply(
-            text: isCeo
-                ? 'Anh nghe rồi — "$snippet".\n\nCứ nói tiếp đi, anh đang lắng nghe em đây. Chuyện này khiến em thấy nhẹ nhõm hơn hay đang làm em băn khoăn điều gì?'
-                : '$c đã nghe kỹ điều $g vừa chia sẻ rồi nè: "$snippet".\n\nCảm ơn $u đã tâm sự cùng $c. Sau khi nói ra điều này, trong lòng $u có thấy nhẹ hơn một chút không? Kể tiếp cho $c nghe nếu $u muốn nhé!',
-            moodTag: 'general',
-            suggestedActionType: 'open_radio',
-            suggestedActionLabel: 'Nghe 1 số Đài nhẹ nhàng',
-            triggerReason: 'tap_random',
-          ),
-          ChatReply(
-            text:
-                'Mình hiểu mà $g... nhiều khi chỉ cần có một góc thật riêng tư để gõ ra hết những gì trong đầu là đã đỡ nặng lòng đi một nửa rồi.\n\nHiện $u còn $pendingCount việc hôm nay — $u muốn tụi mình trò chuyện thêm một lát hay bật Đài phát thanh kèm nhạc êm để nghỉ đầu?',
-            moodTag: 'general',
-            suggestedActionType: 'breathing',
-            suggestedActionLabel: 'Thở chậm thư giãn 1 phút',
-            triggerReason: 'tap_random',
-          ),
-        ];
+    if (isCeo) {
+      return [
+        ChatReply(
+          text:
+              'Anh nghe rồi — "$snippet". Hôm nay em cứ thả lỏng đi, không cần tự ép mình gồng hết mọi thứ một mình. Nghe anh nói: chọn đúng một bước nhỏ nhất trước, còn lại để anh lo cùng em.',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+        ChatReply(
+          text:
+              'Vẫn chưa nhẹ lòng hơn à em? Lại đây, tạm gác công việc xuống năm phút đi. Hít thở thật sâu rồi nói anh nghe điều gì đang làm em nặng đầu nhất.',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+        ChatReply(
+          text:
+              'Tốt lắm, cứ bình tĩnh từng nhịp một thôi em. Mệt thì nghỉ, cần thì gọi anh — anh luôn đứng sau lưng em.',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+      ];
     }
+
+    if (isButler) {
+      return [
+        ChatReply(
+          text:
+              'Thưa $g, $c đã lắng nghe trọn vẹn điều $u chia sẻ rồi ạ. Xin $u cho phép bản thân chậm lại một nhịp, hít thở thật đều và bớt tự trách mình nhé.',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+        ChatReply(
+          text:
+              'Mọi nút thắt rồi cũng có cách tháo gỡ ạ, thưa $g. Hôm nay $u còn $pendingCount việc, hay mình tạm gác bớt việc phụ để giữ gìn sức khỏe trước nhé?',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+        ChatReply(
+          text:
+              '$c vẫn luôn túc trực nơi đây sẵn sàng nghe $g tâm sự bất cứ lúc nào ạ. Chúc lòng $u sớm dịu lại và bình an.',
+          moodTag: intent,
+          suggestedActionType: actionType,
+          suggestedActionLabel: actionLabel,
+          emotionTag: emotion,
+        ),
+      ];
+    }
+
+    return [
+      ChatReply(
+        text:
+            '$c thương $g quá... nghe điều $u vừa kể mà $c muốn ôm $u một cái thật ấm. Không sao đâu, những cảm xúc này đều rất thật và xứng đáng được lắng nghe.',
+        moodTag: intent,
+        suggestedActionType: actionType,
+        suggestedActionLabel: actionLabel,
+        emotionTag: emotion,
+      ),
+      ChatReply(
+        text:
+            'Cảm ơn $g vì đã tin tưởng mở lòng cùng $c thay vì giữ kín một mình. Khi mọi thứ hơi rối, mình cứ gỡ từng sợi nhỏ một — không cần vội vàng đâu nhé.',
+        moodTag: intent,
+        suggestedActionType: actionType,
+        suggestedActionLabel: actionLabel,
+        emotionTag: emotion,
+      ),
+      ChatReply(
+        text:
+            'Bây giờ $g thử hít một hơi thật sâu, uống một ngụm nước ấm rồi cho bản thân nghỉ vài phút nha. Có $c ở ngay đây đồng hành cùng $u nè!',
+        moodTag: intent,
+        suggestedActionType: actionType,
+        suggestedActionLabel: actionLabel,
+        emotionTag: emotion,
+      ),
+    ];
+  }
+}
+
+class VoiceClipRegistryFallback {
+  static String variantFor(String studioPersonaId, PersonaAddressing addr) {
+    if (studioPersonaId == 'attentive_butler') {
+      final low = addr.userPronoun.toLowerCase();
+      return (low.contains('cô') || low.contains('phu nhân'))
+          ? 'co_chu'
+          : 'cau_chu';
+    }
+    if (studioPersonaId == 'cold_ceo_male') return 'anh_em';
+    if (studioPersonaId == 'mochi_cat') return 'mochi_sen';
+    return 'default';
   }
 }
