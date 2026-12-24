@@ -1,21 +1,19 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 60fps Anchored Anime Rig (pure Flutter, Android + iOS, zero whole-body bounce).
+/// Smooth 24fps Anchored Anime Companion (pure Flutter, Android + iOS + Windows).
 ///
-/// Key guarantees:
-/// - **Torso / position / scale stay 100% FIXED** (no continuous jumping, bobbing,
-///   tilting, or zooming).
-/// - **Detailed 4-shape anime lip-sync** (`0` closed, `1` narrow `'e/i'`, `2` round
-///   `'o/u'`, `3` wide open `'a'`) driven by a true 60fps [Ticker] synced directly
-///   to real audio RMS envelopes ([lipSyncEnvelope] + [lipSyncStartedAtMs]).
-/// - **Natural anime eye blinking** (`blinkImagePath`) at rest and during pauses.
-/// - **Anchored hand/head gestures** ([waveImagePath], [winkImagePath]) played
-///   gently while torso stays completely fixed.
-/// - **Native animated `.gif` / `.webp`** playback for user-uploaded custom pets.
+/// Rendering priority:
+/// 1. **User-uploaded custom pet file** (`.gif` / `.webp` / `.png`) via `Image.file`.
+/// 2. **Genuine 24fps seamless ping-pong RGBA Animated WebP loops** (`idle_loop.webp`
+///    and `talk_loop.webp`) generated straight from the original Google Flow
+///    `Veo 3.1 - Lite` videos — smooth natural 1.0× speed breathing, blinking,
+///    hand gestures, and mouth movement with ZERO strobing/fast-forwarding!
+/// 3. **Graceful static sprite stack fallback** if a pet folder doesn't contain
+///    the `.webp` loop files (e.g. in isolated widget tests).
 class PetCharacterView extends StatefulWidget {
   const PetCharacterView({
     super.key,
@@ -71,8 +69,8 @@ class _PetCharacterViewState extends State<PetCharacterView>
   Timer? _waveTimer;
   Timer? _waveResetTimer;
 
-  // Frame slot indices inside the GPU-cached IndexedStack:
-  // 0 = idle (closed), 1 = talk_small, 2 = talk_mid, 3 = talk_open,
+  // Frame slot indices for fallback static sprite IndexedStack:
+  // 0 = idle, 1 = talk_small, 2 = talk_mid, 3 = talk_open,
   // 4 = blink, 5 = wave, 6 = wink
   int _activeSlot = 0;
   int _currentViseme = 0;
@@ -82,18 +80,47 @@ class _PetCharacterViewState extends State<PetCharacterView>
   bool _isWaving = false;
   bool _isWinking = false;
   bool _preferWinkNext = false;
+  bool _webpUnavailableForCurrentPet = false;
   String? _lastPrecachedKey;
+  String? _lastPetDir;
+
+  String? get _petDir {
+    if (widget.isCustomFile || !widget.imagePath.startsWith('assets/pets/')) {
+      return null;
+    }
+    final slash = widget.imagePath.lastIndexOf('/');
+    if (slash <= 0) return null;
+    return widget.imagePath.substring(0, slash);
+  }
+
+  String? get _idleLoopPath {
+    final dir = _petDir;
+    return dir != null ? '$dir/idle_loop.webp' : null;
+  }
+
+  String? get _talkLoopPath {
+    final dir = _petDir;
+    return dir != null ? '$dir/talk_loop.webp' : null;
+  }
+
+  bool get _useSmoothWebp =>
+      !widget.isCustomFile &&
+      widget.enableLifeMotion &&
+      !_webpUnavailableForCurrentPet &&
+      _idleLoopPath != null &&
+      _talkLoopPath != null;
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_onTick);
-    if (widget.enableLifeMotion) {
+    _lastPetDir = _petDir;
+    if (widget.enableLifeMotion && !_useSmoothWebp) {
       _scheduleNextBlink();
       _scheduleNextWave();
     }
-    if (widget.isSpeaking) {
-      _beginSpeaking();
+    if (widget.isSpeaking && !_useSmoothWebp) {
+      _beginSpeakingFallback();
     }
   }
 
@@ -106,6 +133,12 @@ class _PetCharacterViewState extends State<PetCharacterView>
   @override
   void didUpdateWidget(covariant PetCharacterView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final nextDir = _petDir;
+    if (nextDir != _lastPetDir) {
+      _lastPetDir = nextDir;
+      _webpUnavailableForCurrentPet = false;
+    }
+
     if (oldWidget.imagePath != widget.imagePath ||
         oldWidget.talkSmallImagePath != widget.talkSmallImagePath ||
         oldWidget.talkMidImagePath != widget.talkMidImagePath ||
@@ -116,19 +149,22 @@ class _PetCharacterViewState extends State<PetCharacterView>
       _precacheAllLayers();
     }
 
+    if (_useSmoothWebp) {
+      _cancelFallbackTimers();
+      if (_ticker.isActive) _ticker.stop();
+      return;
+    }
+
     if (oldWidget.enableLifeMotion != widget.enableLifeMotion) {
       if (widget.enableLifeMotion) {
         _scheduleNextBlink();
         _scheduleNextWave();
       } else {
-        _blinkTimer?.cancel();
-        _blinkResetTimer?.cancel();
-        _waveTimer?.cancel();
-        _waveResetTimer?.cancel();
+        _cancelFallbackTimers();
         _isBlinking = false;
         _isWaving = false;
         _isWinking = false;
-        _stopSpeaking();
+        _stopSpeakingFallback();
       }
     }
 
@@ -138,17 +174,26 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
     if (oldWidget.isSpeaking != widget.isSpeaking || envelopeRestarted) {
       if (widget.isSpeaking) {
-        _beginSpeaking();
+        _beginSpeakingFallback();
       } else {
-        _stopSpeaking();
+        _stopSpeakingFallback();
       }
     }
+  }
+
+  void _cancelFallbackTimers() {
+    _blinkTimer?.cancel();
+    _blinkResetTimer?.cancel();
+    _waveTimer?.cancel();
+    _waveResetTimer?.cancel();
   }
 
   void _precacheAllLayers() {
     if (widget.isCustomFile) return;
     final key = [
       widget.imagePath,
+      _idleLoopPath ?? '',
+      _talkLoopPath ?? '',
       widget.talkSmallImagePath ?? '',
       widget.talkMidImagePath ?? '',
       widget.talkImagePath ?? '',
@@ -158,12 +203,21 @@ class _PetCharacterViewState extends State<PetCharacterView>
     ].join('|');
     if (key == _lastPrecachedKey) return;
     _lastPrecachedKey = key;
-    for (final p in _uniqueAssetPaths()) {
+
+    if (_idleLoopPath != null && _talkLoopPath != null) {
+      unawaited(
+        precacheImage(AssetImage(_idleLoopPath!), context).catchError((_) {}),
+      );
+      unawaited(
+        precacheImage(AssetImage(_talkLoopPath!), context).catchError((_) {}),
+      );
+    }
+    for (final p in _uniqueStaticAssetPaths()) {
       unawaited(precacheImage(AssetImage(p), context).catchError((_) {}));
     }
   }
 
-  List<String> _uniqueAssetPaths() {
+  List<String> _uniqueStaticAssetPaths() {
     final set = <String>{widget.imagePath};
     for (final opt in [
       widget.talkSmallImagePath,
@@ -178,16 +232,11 @@ class _PetCharacterViewState extends State<PetCharacterView>
     return set.toList();
   }
 
-  void _beginSpeaking() {
+  void _beginSpeakingFallback() {
     _blinkResetTimer?.cancel();
     _isBlinking = false;
     _speakFallbackStartMs = DateTime.now().millisecondsSinceEpoch;
     _lastVisemeSwitchMs = 0;
-
-    // Subtle greeting hand wave right as speech begins (if character has a wave frame).
-    if (_hasValidWave && widget.enableLifeMotion) {
-      _triggerBriefWave(durationMs: 780);
-    }
 
     if (!_ticker.isActive && !widget.isCustomFile) {
       _ticker.start();
@@ -195,7 +244,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
     _recomputeSlot(updateState: true);
   }
 
-  void _stopSpeaking() {
+  void _stopSpeakingFallback() {
     if (_ticker.isActive) {
       _ticker.stop();
     }
@@ -209,7 +258,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
   }
 
   void _onTick(Duration _) {
-    if (!mounted || !widget.isSpeaking || widget.isCustomFile) {
+    if (!mounted || !widget.isSpeaking || widget.isCustomFile || _useSmoothWebp) {
       if (_ticker.isActive) _ticker.stop();
       return;
     }
@@ -234,18 +283,17 @@ class _PetCharacterViewState extends State<PetCharacterView>
       }
     } else {
       final elapsed = max(0, nowMs - _speakFallbackStartMs);
-      final step = (elapsed ~/ 105) % _fallbackCadence.length;
+      final step = (elapsed ~/ 135) % _fallbackCadence.length;
       desired = _fallbackCadence[step];
     }
 
-    // Clamp desired viseme cleanly to available sprite frames.
     desired = _mapToAvailableViseme(desired);
 
-    // Subtle anti-chatter guard (~46ms minimum non-zero hold), while snapping to
-    // closed `0` promptly on real silence/end-of-audio so lip-sync feels crisp.
+    // Calmer 95ms minimum viseme hold for fallback static PNG mode so mouth
+    // never flickers or feels fast-forwarded.
     final sinceSwitch = nowMs - _lastVisemeSwitchMs;
     if (desired != _currentViseme &&
-        (desired == 0 || sinceSwitch >= 46 || _lastVisemeSwitchMs == 0)) {
+        (sinceSwitch >= 95 || _lastVisemeSwitchMs == 0)) {
       _currentViseme = desired;
       _lastVisemeSwitchMs = nowMs;
       _recomputeSlot(updateState: true);
@@ -289,11 +337,11 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
   void _scheduleNextBlink() {
     _blinkTimer?.cancel();
-    if (!widget.enableLifeMotion || !_hasValidBlink) return;
+    if (!widget.enableLifeMotion || !_hasValidBlink || _useSmoothWebp) return;
 
-    final delayMs = 2600 + _rng.nextInt(2800);
+    final delayMs = 2800 + _rng.nextInt(2600);
     _blinkTimer = Timer(Duration(milliseconds: delayMs), () {
-      if (!mounted) return;
+      if (!mounted || _useSmoothWebp) return;
       if (widget.isSpeaking || _isWaving || _isWinking) {
         _scheduleNextBlink();
         return;
@@ -302,7 +350,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
       _recomputeSlot(updateState: true);
       _blinkResetTimer?.cancel();
       _blinkResetTimer = Timer(
-        Duration(milliseconds: 125 + _rng.nextInt(45)),
+        Duration(milliseconds: 140 + _rng.nextInt(45)),
         () {
           if (!mounted) return;
           _isBlinking = false;
@@ -315,17 +363,21 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
   void _scheduleNextWave() {
     _waveTimer?.cancel();
-    if (!widget.enableLifeMotion || (!_hasValidWave && !_hasValidWink)) return;
+    if (!widget.enableLifeMotion ||
+        (!_hasValidWave && !_hasValidWink) ||
+        _useSmoothWebp) {
+      return;
+    }
 
-    final delayMs = 6400 + _rng.nextInt(4200);
+    final delayMs = 7000 + _rng.nextInt(4200);
     _waveTimer = Timer(Duration(milliseconds: delayMs), () {
-      if (!mounted) return;
+      if (!mounted || _useSmoothWebp) return;
       if (!widget.isSpeaking && !_isBlinking) {
         if (_hasValidWink && (!_hasValidWave || _preferWinkNext)) {
-          _triggerBriefWink(durationMs: 680);
+          _triggerBriefWink(durationMs: 750);
           _preferWinkNext = false;
         } else if (_hasValidWave) {
-          _triggerBriefWave(durationMs: 780);
+          _triggerBriefWave(durationMs: 850);
           _preferWinkNext = true;
         }
       }
@@ -383,10 +435,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
 
   @override
   void dispose() {
-    _blinkTimer?.cancel();
-    _blinkResetTimer?.cancel();
-    _waveTimer?.cancel();
-    _waveResetTimer?.cancel();
+    _cancelFallbackTimers();
     _ticker.dispose();
     super.dispose();
   }
@@ -401,6 +450,7 @@ class _PetCharacterViewState extends State<PetCharacterView>
       height: widget.size,
       fit: BoxFit.contain,
       gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
       errorBuilder: (_, _, _) => Image.asset(
         widget.imagePath,
         width: widget.size,
@@ -414,6 +464,36 @@ class _PetCharacterViewState extends State<PetCharacterView>
           fit: BoxFit.contain,
         ),
       ),
+    );
+  }
+
+  Widget _buildWebpLoopSlot(String assetPath) {
+    return Image.asset(
+      assetPath,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) {
+        if (!_webpUnavailableForCurrentPet) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && !_webpUnavailableForCurrentPet) {
+              setState(() {
+                _webpUnavailableForCurrentPet = true;
+                if (widget.enableLifeMotion) {
+                  _scheduleNextBlink();
+                  _scheduleNextWave();
+                }
+                if (widget.isSpeaking) {
+                  _beginSpeakingFallback();
+                }
+              });
+            }
+          });
+        }
+        return _buildAssetSlot(widget.imagePath);
+      },
     );
   }
 
@@ -432,10 +512,22 @@ class _PetCharacterViewState extends State<PetCharacterView>
           errorBuilder: (_, _, _) => _buildAssetSlot(null),
         ),
       );
+    } else if (_useSmoothWebp) {
+      // Smooth 1.0x 24fps boomerang RGBA Animated WebP loops extracted straight
+      // from Google Flow Veo 3.1 - Lite videos! Both stay hot in GPU cache.
+      body = SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: IndexedStack(
+          index: widget.isSpeaking ? 1 : 0,
+          alignment: Alignment.bottomCenter,
+          children: [
+            _buildWebpLoopSlot(_idleLoopPath!),
+            _buildWebpLoopSlot(_talkLoopPath!),
+          ],
+        ),
+      );
     } else {
-      // IndexedStack keeps every expression frame hot in the GPU raster tree
-      // for sub-millisecond 60/120fps mouth/eye/hand switches with ZERO flicker
-      // and ZERO whole-body bounce.
       body = SizedBox(
         width: widget.size,
         height: widget.size,
@@ -455,10 +547,12 @@ class _PetCharacterViewState extends State<PetCharacterView>
       );
     }
 
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: widget.opacity.clamp(0.35, 1.0),
-      child: body,
+    return RepaintBoundary(
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: widget.opacity.clamp(0.35, 1.0),
+        child: body,
+      ),
     );
   }
 }
