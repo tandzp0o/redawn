@@ -314,19 +314,19 @@ void main() {
       expect(roundTrip['gentle_female']?.strictVoiceLock, isTrue);
     });
 
-    test('all 9 built-in pets have verified Google Flow expressions and lip_sync.json covers all 108 clips', () async {
-      expect(builtinPets.length, 9);
-      const flagshipIds = {
-        'gentle_female',
-        'cheerful_female',
-        'attentive_butler',
-        'cold_ceo',
-        'mochi_cat',
-      };
+    test('all 15 built-in pets have full Google Flow Veo 3.1 Lite expressions and lip_sync.json covers all 108 clips', () async {
+      expect(builtinPets.length, 15);
+      const requiredKeys = [
+        'idle',
+        'talk_small',
+        'talk_mid',
+        'talk',
+        'blink',
+        'wave',
+        'wink',
+        'avatar',
+      ];
       for (final pet in builtinPets) {
-        final requiredKeys = flagshipIds.contains(pet.id)
-            ? const ['idle', 'talk_small', 'talk_mid', 'talk', 'blink', 'wave', 'wink', 'avatar']
-            : const ['idle', 'talk_mid', 'talk', 'blink', 'wink', 'avatar'];
         for (final key in requiredKeys) {
           final path = pet.sprites[key];
           expect(path, isNotNull, reason: 'Missing $key sprite for ${pet.id}');

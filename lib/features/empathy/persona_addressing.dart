@@ -178,6 +178,54 @@ PersonaAddressing resolvePersonaAddressing({
         shortTag: 'Bạch – bạn',
       );
 
+    case 'red_panda':
+      return PersonaAddressing(
+        userPronoun: 'cậu',
+        companionPronoun: 'Hạt Dẻ',
+        greetingCall: hasRealName ? trimmed : 'cậu',
+        shortTag: 'Hạt Dẻ – cậu',
+      );
+
+    case 'cloud_dragon':
+      return PersonaAddressing(
+        userPronoun: 'bạn',
+        companionPronoun: 'Mây',
+        greetingCall: hasRealName ? trimmed : 'bạn',
+        shortTag: 'Mây – bạn',
+      );
+
+    case 'cozy_penguin':
+      return PersonaAddressing(
+        userPronoun: 'cậu',
+        companionPronoun: 'Pingu',
+        greetingCall: hasRealName ? trimmed : 'cậu',
+        shortTag: 'Pingu – cậu',
+      );
+
+    case 'tea_maid':
+      return PersonaAddressing(
+        userPronoun: 'Chủ nhân',
+        companionPronoun: 'em',
+        greetingCall: hasRealName ? trimmed : 'Chủ nhân',
+        shortTag: 'em – Chủ nhân',
+      );
+
+    case 'book_girl':
+      return PersonaAddressing(
+        userPronoun: 'cậu',
+        companionPronoun: 'mình',
+        greetingCall: hasRealName ? trimmed : 'cậu',
+        shortTag: 'mình – cậu',
+      );
+
+    case 'sunny_junior':
+      return PersonaAddressing(
+        userPronoun: 'tiền bối',
+        companionPronoun: 'em',
+        greetingCall: hasRealName ? trimmed : 'tiền bối',
+        shortTag: 'em – tiền bối',
+      );
+
     default:
       return PersonaAddressing(
         userPronoun: 'bạn',
@@ -200,6 +248,12 @@ String? linkedPersonaIdForPet(String petId) {
     'shiba_pup' => 'cheerful_female',
     'cream_bunny' => 'gentle_female',
     'snow_fox' => 'mochi_cat',
+    'red_panda' => 'cheerful_female',
+    'cloud_dragon' => 'mochi_cat',
+    'cozy_penguin' => 'cheerful_female',
+    'tea_maid' => 'gentle_female',
+    'book_girl' => 'gentle_female',
+    'sunny_junior' => 'attentive_butler',
     _ => null,
   };
 }
@@ -238,7 +292,13 @@ String? builtinAvatarAssetForPet(String petId) {
     'shiba_pup' ||
     'cream_bunny' ||
     'snow_fox' ||
-    'cozy_senior' =>
+    'cozy_senior' ||
+    'red_panda' ||
+    'cloud_dragon' ||
+    'cozy_penguin' ||
+    'tea_maid' ||
+    'book_girl' ||
+    'sunny_junior' =>
       'assets/pets/$petId/avatar.png',
     _ => null,
   };

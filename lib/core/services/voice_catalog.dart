@@ -399,6 +399,12 @@ String defaultVoiceIdForPet(String petId) {
     'cream_bunny' => 'vn_ngoc_huyen',
     'snow_fox' => 'vn_my_duyen',
     'cozy_senior' => 'vn_thien_minh',
+    'red_panda' => 'vn_my_duyen',
+    'cloud_dragon' => 'vn_my_duyen',
+    'cozy_penguin' => 'vn_truc_ly',
+    'tea_maid' => 'vn_ngoc_huyen',
+    'book_girl' => 'vn_ngoc_huyen',
+    'sunny_junior' => 'vn_thien_minh',
     _ => 'vn_ngoc_huyen',
   };
 }
@@ -414,6 +420,12 @@ String defaultAnimationStyleForPet(String petId) {
     'cream_bunny' => 'gentle',
     'snow_fox' => 'cat_playful',
     'cozy_senior' => 'poised',
+    'red_panda' => 'bouncy',
+    'cloud_dragon' => 'cat_playful',
+    'cozy_penguin' => 'bouncy',
+    'tea_maid' => 'poised',
+    'book_girl' => 'gentle',
+    'sunny_junior' => 'bouncy',
     _ => 'gentle',
   };
 }
